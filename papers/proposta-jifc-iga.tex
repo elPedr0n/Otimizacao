@@ -1,0 +1,346 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+
+\title{INF05010 -- Otimiza\c{c}\~ao Combinat\'oria \\
+Proposta de Implementa\c{c}\~ao \\
+O Jardim Imperial das Flores Caprichosas (JIFC) \\
+Algoritmo Guloso Iterado (IGA)}
+\author{Pedro Henrique Moreira de Andrade Jacinto \\ Rayan Raddatz de Matos}
+\date{2 de setembro de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introdu\c{c}\~ao}
+
+Este documento explica, de forma simples, como o nosso grupo pretende
+resolver o problema \emph{O Jardim Imperial das Flores Caprichosas} (JIFC)
+usando a meta-heur\'istica escolhida: um \textbf{Algoritmo Guloso Iterado}
+(\emph{Iterated Greedy}, IGA), na linha do algoritmo cl\'assico de Ruiz e
+St\"utzle~\cite{ruiz2007}, adaptado aqui para um problema de subgrafo
+conexo com restri\c{c}\~ao de capacidade em vez de um problema de
+sequenciamento. A ideia \'e mostrar, com um exemplo pequeno,
+como a solu\c{c}\~ao \'e montada e melhorada passo a passo, antes de
+implementar o c\'odigo de verdade. A formula\c{c}\~ao matem\'atica completa
+(programa linear inteiro) fica para a pr\'oxima entrega (14 de outubro de
+2026); aqui o foco \'e s\'o a heur\'istica.
+
+\section{O problema, em palavras simples}
+
+Pense no Jardim como um conjunto de \textbf{salas} (setores) ligadas por
+\textbf{portas} (port\~oes). Uma das salas \'e o \textbf{Pal\'acio}, que
+sempre precisa estar cultivada. Queremos escolher quais outras salas
+tamb\'em vamos cultivar, respeitando duas regras:
+
+\begin{itemize}
+  \item \textbf{Regra da conex\~ao:} toda sala escolhida precisa conseguir
+        chegar at\'e o Pal\'acio passando só por portas entre salas
+        tamb\'em escolhidas. Ou seja, não pode existir um grupo de salas
+        "isolado" do resto.
+  \item \textbf{Regra da \'agua:} cada sala escolhida gasta uma quantidade
+        normal de \'agua, mas pode -- sem avisar -- entrar em um
+        "florescimento caprichoso" e passar a gastar \emph{mais} \'agua.
+        Sabemos que isso nunca acontece em mais de duas salas ao mesmo
+        tempo. O aqueduto tem uma capacidade fixa $H$, que precisa dar
+        conta at\'e do pior caso poss\'ivel (as duas salas que mais
+        gastariam a mais, floradas ao mesmo tempo).
+\end{itemize}
+
+Cada sala escolhida d\'a alguns pontos de \textbf{esplendor}. Queremos
+escolher o conjunto de salas que \textbf{maximiza os pontos}, sem violar
+as duas regras acima.
+
+\subsection{Um exemplo pequeno}
+\label{sec:exemplo}
+
+Para tornar tudo concreto, vamos usar este exemplo com 5 salas ao longo de
+todo o documento: a sala 1 \'e o Pal\'acio (raiz), e as portas s\~ao
+$1\!-\!2$, $1\!-\!3$, $2\!-\!4$, $3\!-\!5$ e $4\!-\!5$. Note que isso forma
+um "cruzamento" de caminhos: da sala 2 tamb\'em d\'a para chegar \`a sala 5
+passando pela 4, e da sala 3 tamb\'em se chega \`a 5 diretamente.
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=2.2cm,
+  sala/.style={circle, draw, thick, minimum size=9mm, font=\small},
+  raiz/.style={sala, fill=yellow!40},
+  porta/.style={thick}
+]
+  \node[raiz] (n1) {1};
+  \node[sala, above right=1.4cm and 2.0cm of n1] (n2) {2};
+  \node[sala, below right=1.4cm and 2.0cm of n1] (n3) {3};
+  \node[sala, right=3.2cm of n2] (n4) {4};
+  \node[sala, right=3.2cm of n3] (n5) {5};
+  \draw[porta] (n1) -- (n2);
+  \draw[porta] (n1) -- (n3);
+  \draw[porta] (n2) -- (n4);
+  \draw[porta] (n3) -- (n5);
+  \draw[porta] (n4) -- (n5);
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Sala $i$ & 1 (Pal\'acio) & 2 & 3 & 4 & 5 \\
+\midrule
+Esplendor $e_i$ & 0 & 10 & 8 & 6 & 9 \\
+\'Agua normal $a_i$ & 2 & 3 & 2 & 4 & 3 \\
+\'Agua extra (se florada) $f_i$ & 0 & 5 & 1 & 2 & 6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Capacidade do aqueduto: $H = 13$.
+
+\subsection{A regra da \'agua, sem complica\c{c}\~ao}
+
+A regra diz que precisamos estar preparados para o pior caso: as
+\textbf{duas} salas escolhidas com maior gasto extra $f_i$ florescendo ao
+mesmo tempo. Isso quer dizer que, na pr\'atica, basta somar a \'agua normal
+de todas as salas escolhidas com os \textbf{dois maiores} valores de $f_i$
+entre elas -- não precisamos testar todas as combina\c{c}\~oes poss\'iveis
+de salas floradas. Ou seja, para o conjunto $C$ de salas escolhidas:
+\[
+  \underbrace{\sum_{i \in C} a_i}_{\text{\'agua normal de todo mundo}}
+  \; + \;
+  \underbrace{\text{(maior } f_i \text{ em } C) + \text{(segundo maior } f_i \text{ em } C)}_{\text{pior caso poss\'ivel}}
+  \; \leq \; H.
+\]
+Essa observa\c{c}\~ao \'e importante para a implementa\c{c}\~ao: para saber
+se uma solu\c{c}\~ao \'e v\'alida, ou se cabe adicionar mais uma sala,
+basta guardar a soma da \'agua normal e os dois maiores $f_i$ -- uma
+verifica\c{c}\~ao r\'apida, sem precisar testar sub-conjuntos.
+
+\section{A ideia geral da nossa heur\'istica}
+
+O IGA funciona em duas fases que se repetem:
+
+\begin{enumerate}
+  \item \textbf{Montar} uma boa solu\c{c}\~ao de forma gulosa (sempre
+        escolhendo a sala mais "vantajosa" no momento);
+  \item \textbf{Estragar de prop\'osito} um peda\c{c}o da solu\c{c}\~ao
+        atual (tirar algumas salas) e \textbf{remontar} essa parte,
+        tentando um caminho diferente. Se o resultado for melhor, ficamos
+        com ele; se n\~ao, tentamos de novo.
+\end{enumerate}
+
+A ideia \'e parecida com resolver um quebra-cabe\c{c}a: montamos uma parte
+razo\'avel rapidamente, e depois vamos desmontando e remontando peda\c{c}os
+pequenos, na esperan\c{c}a de melhorar aos poucos, sem jogar tudo fora a
+cada tentativa.
+
+\section{Como guardamos uma solu\c{c}\~ao no computador}
+
+Na pr\'atica, uma solu\c{c}\~ao \'e simplesmente a \textbf{lista de salas
+escolhidas}, $C$. \'E s\'o isso que importa para contar os pontos
+(esplendor) e para checar a \'agua.
+
+Um detalhe que j\'a discutimos: como não h\'a nenhum custo em usar uma
+porta, \textbf{n\~ao importa quais portas exatamente conectam as salas
+escolhidas} -- só importa que elas estejam todas conectadas ao Pal\'acio de
+alguma forma. No nosso exemplo, se as salas 2, 3, 4 e 5 fossem todas
+escolhidas, existiria at\'e um "loop" entre elas ($2 \to 4 \to 5 \to 3 \to
+1 \to 2$), e isso seria perfeitamente v\'alido -- o esplendor total seria o
+mesmo de qualquer forma, pois só depende de quais salas foram escolhidas,
+não de quais portas foram usadas.
+
+Ainda assim, \textbf{internamente} (só para o programa ser r\'apido),
+guardamos para cada sala escolhida (exceto o Pal\'acio) \emph{uma} porta
+pela qual ela se conecta ao resto -- como se fosse um "fio" ligando cada
+sala de volta ao Pal\'acio. Isso \'e s\'o um truque de implementa\c{c}\~ao
+para verificar conex\~ao instantaneamente, e n\~ao uma regra do problema:
+se existirem outras portas entre salas escolhidas al\'em desse "fio", elas
+simplesmente n\~ao s\~ao usadas na conta, mas continuam l\'a e continuam
+v\'alidas.
+
+\section{Como montamos uma solu\c{c}\~ao do zero}
+\label{sec:construcao}
+
+Come\c{c}amos s\'o com o Pal\'acio escolhido e vamos, a cada passo,
+adicionando a sala "mais vantajosa" dentre as que est\~ao \textbf{coladas}
+a alguma sala j\'a escolhida (ou seja, alcan\c{c}\'aveis diretamente por
+uma porta) -- desde que ela caiba na \'agua dispon\'ivel. "Mais vantajosa"
+significa: mais esplendor por unidade de \'agua que ela realmente vai
+consumir. Paramos quando nenhuma sala colada couber mais.
+
+\paragraph{Exemplo passo a passo (usando os dados da Se\c{c}\~ao~\ref{sec:exemplo}).}
+
+\begin{description}
+  \item[In\'icio:] $C = \{1\}$. \'Agua usada: 2. Sobra bastante.
+  \item[Passo 1:] as salas coladas a $C$ s\~ao 2 e 3. A sala 3 tem melhor
+        rela\c{c}\~ao esplendor/\'agua ($8$ pontos por pouca \'agua) do que
+        a sala 2, ent\~ao escolhemos a sala \textbf{3}. Agora $C =
+        \{1,3\}$, \'agua usada $= 2+2=4$, mais o pior caso de
+        florescimento ($f_3=1$) $= 5$ no total -- ainda cabe f\'acil nos
+        13 dispon\'iveis.
+  \item[Passo 2:] agora as salas coladas s\~ao 2 (colada a 1) e 5 (colada a
+        3, que acabou de entrar). A sala \textbf{2} cabe (usando 13 de 13
+        no pior caso -- no limite!), mas a sala 5 \textbf{n\~ao cabe} (o
+        pior caso passaria de 13). Escolhemos a sala 2. Agora $C =
+        \{1,2,3\}$, esplendor acumulado $= 0+10+8=18$.
+  \item[Passo 3:] restam coladas as salas 4 e 5. Testamos as duas: nenhuma
+        cabe mais (o gasto de \'agua no pior caso passaria de 13 em
+        qualquer uma delas). \textbf{Paramos aqui.}
+\end{description}
+
+Solu\c{c}\~ao inicial: $C = \{1,2,3\}$, com \textbf{18 pontos de
+esplendor}. Note que paramos mesmo sobrando salas "coladas" \`a solu\c{c}\~ao
+(4 e 5) -- simplesmente n\~ao cabiam mais na \'agua dispon\'ivel.
+
+Essa constru\c{c}\~ao \'e sempre igual quando repetida (determin\'istica).
+Na fase de "remontar" do IGA (Se\c{c}\~ao~\ref{sec:iga}), sorteamos entre
+as melhores op\c{c}\~oes em vez de escolher sempre a \'unica melhor --
+assim cada tentativa de remontagem pode seguir por um caminho diferente.
+
+\section{Como tentamos melhorar uma solu\c{c}\~ao pronta}
+
+Depois de montar uma solu\c{c}\~ao, tentamos dois tipos simples de
+ajuste:
+
+\begin{itemize}
+  \item \textbf{Adicionar:} se sobrou espa\c{c}o de \'agua e alguma sala
+        colada couber, sempre vale a pena adicion\'a-la (mais salas nunca
+        pioram o esplendor, s\'o melhoram).
+  \item \textbf{Trocar:} tirar uma sala "de ponta" (que n\~ao segura
+        nenhuma outra) e, no lugar dela, tentar encaixar uma sala vizinha
+        de mais esplendor que antes n\~ao cabia.
+\end{itemize}
+
+No nosso exemplo, ap\'os o Passo 3 n\~ao h\'a mais nada para adicionar. J\'a
+uma troca -- tirar a sala 3 (8 pontos) para tentar encaixar a sala 5 (9
+pontos) -- continua n\~ao cabendo na \'agua, ent\~ao a solu\c{c}\~ao
+$\{1,2,3\}$ j\'a \'e um \'otimo local para esses dois ajustes.
+
+\section{O algoritmo completo: montar, estragar e remontar}
+\label{sec:iga}
+
+Juntando as pe\c{c}as anteriores, o algoritmo funciona assim:
+
+\begin{enumerate}
+  \item Monte uma solu\c{c}\~ao inicial (Se\c{c}\~ao~\ref{sec:construcao})
+        e melhore-a com os ajustes de adicionar/trocar.
+  \item Repita, enquanto houver tempo/paci\^encia:
+  \begin{enumerate}
+    \item \textbf{Estrague um peda\c{c}o:} escolha algumas salas ao acaso
+          (uma fra\c{c}\~ao $\beta$ da solu\c{c}\~ao atual) e remova-as --
+          junto com qualquer outra sala que só se conectava ao Pal\'acio
+          \emph{atrav\'es} delas.
+    \item \textbf{Remonte:} use a mesma ideia gulosa da
+          Se\c{c}\~ao~\ref{sec:construcao} para preencher de novo o que
+          faltou, sorteando entre as melhores op\c{c}\~oes em vez de
+          seguir sempre a mesma escolha.
+    \item \textbf{Ajuste fino:} aplique os ajustes de adicionar/trocar na
+          solu\c{c}\~ao remontada.
+    \item Se a solu\c{c}\~ao remontada \'e melhor que a melhor j\'a vista,
+          guarde-a como a nova melhor.
+    \item Se a solu\c{c}\~ao remontada n\~ao \'e pior que a atual, ela
+          passa a ser a "atual" (mesmo que n\~ao tenha batido a melhor de
+          todas) -- isso ajuda a explorar caminhos diferentes.
+  \end{enumerate}
+  \item Devolva a melhor solu\c{c}\~ao encontrada em toda a busca.
+\end{enumerate}
+
+Removemos "junto com quem s\'o se conectava atrav\'es delas" para garantir
+que a solu\c{c}\~ao que sobra continua conectada ao Pal\'acio sem
+precisarmos checar isso de novo -- \'e exatamente para isso que serve o
+"fio" (vetor de pais) mencionado na Se\c{c}\~ao 4.
+
+\subsection{Vers\~ao resumida em pseudoc\'odigo}
+
+Para refer\^encia, o mesmo procedimento acima, de forma compacta:
+
+\begin{algorithm}[h]
+\caption{Algoritmo Guloso Iterado para o JIFC}
+\begin{algorithmic}[1]
+\State $C \leftarrow$ ConstrucaoGulosa($\emptyset$) \Comment{monta do zero, Se\c{c}\~ao~\ref{sec:construcao}}
+\State $C \leftarrow$ AjusteFino($C$) \Comment{adicionar / trocar}
+\State $C^\ast \leftarrow C$ \Comment{melhor solu\c{c}\~ao vista at\'e agora}
+\State $\textit{sem\_melhora} \leftarrow 0$
+\While{$\textit{sem\_melhora} < \textit{limite}$ \textbf{e} \textbf{n\~ao} acabou o tempo}
+    \State $C' \leftarrow$ Estragar($C$, $\beta$) \Comment{remove salas ao acaso, com quem depende delas}
+    \State $C' \leftarrow$ ConstrucaoGulosa($C'$) \Comment{remonta, com sorteio entre as melhores op\c{c}\~oes}
+    \State $C' \leftarrow$ AjusteFino($C'$)
+    \If{esplendor($C'$) $>$ esplendor($C^\ast$)}
+        \State $C^\ast \leftarrow C'$; \quad $\textit{sem\_melhora} \leftarrow 0$
+    \Else
+        \State $\textit{sem\_melhora} \leftarrow \textit{sem\_melhora} + 1$
+    \EndIf
+    \If{esplendor($C'$) $\geq$ esplendor($C$)}
+        \State $C \leftarrow C'$
+    \EndIf
+\EndWhile
+\State \Return $C^\ast$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Quando o algoritmo para}
+
+Paramos quando uma das duas coisas acontece primeiro:
+
+\begin{itemize}
+  \item passamos um n\'umero m\'aximo de tentativas seguidas
+        \textbf{sem melhorar} a melhor solu\c{c}\~ao encontrada; ou
+  \item o tempo de execu\c{c}\~ao atinge um limite m\'aximo.
+\end{itemize}
+
+\section{Par\^ametros do algoritmo}
+
+\begin{center}
+\begin{tabular}{@{}l p{10.5cm}@{}}
+\toprule
+Par\^ametro & O que controla \\
+\midrule
+$\alpha$ & o quanto sorteamos vs. sempre escolhemos a melhor sala na
+            remontagem (mais sorteio = mais varia\c{c}\~ao entre tentativas) \\[2pt]
+$\beta$ & quanto da solu\c{c}\~ao atual "estragamos" a cada rodada (pouco =
+           mudan\c{c}as pequenas; muito = quase recome\c{c}a do zero) \\[2pt]
+\textit{limite} & quantas tentativas seguidas sem melhora toleramos antes
+                    de parar \\[2pt]
+\textit{tempo m\'aximo} & tempo total de execu\c{c}\~ao permitido \\[2pt]
+\textit{semente} & n\'umero inicial do sorteio aleat\'orio, para os
+                     experimentos poderem ser repetidos \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Vamos testar diferentes valores de $\alpha$ e $\beta$ nos experimentos,
+para ver o efeito de cada um na qualidade da solu\c{c}\~ao e no tempo
+gasto -- da mesma forma que foi feito no exemplo de trabalho
+disponibilizado na p\'agina da disciplina.
+
+\section{Pr\'oximos passos}
+
+\begin{itemize}
+  \item Implementar a estrutura que guarda a solu\c{c}\~ao (Se\c{c}\~ao~4)
+        e a montagem gulosa (Se\c{c}\~ao~\ref{sec:construcao}).
+  \item Implementar o ciclo de estragar/remontar e os ajustes de
+        adicionar/trocar.
+  \item Testar nas inst\^ancias \texttt{jifc01}--\texttt{jifc12} da
+        disciplina.
+  \item Escrever a formula\c{c}\~ao matem\'atica (programa linear inteiro),
+        entrega de 14 de outubro de 2026.
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{ruiz2007}
+Ruiz, R., St\"utzle, T.:
+\emph{A simple and effective iterated greedy algorithm for the permutation
+flowshop scheduling problem}.
+European Journal of Operational Research, 177(3), 2033--2049 (2007).
+
+\end{thebibliography}
+
+\end{document}
