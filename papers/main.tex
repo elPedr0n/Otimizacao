@@ -105,20 +105,22 @@ Formulação Matemática JIFC + IGA\\[.15cm]
 %-------------------------------
 \section*{Dados e vari\'aveis}
 
-Setores $S = [n]$, com Pal\'acio $p \in S$; port\~oes $E$ (arestas $\{i,j\}$).
-Cada setor $i$ tem esplendor $e_i$, consumo normal $a_i$ e consumo extra no
-florescimento $f_i$ (todos $\ge 0$); $H$ \'e a capacidade do aqueduto.
-Como o fluxo tem sentido e os port\~oes n\~ao, cada port\~ao $\{i,j\}$ \'e
-representado por dois arcos opostos, formando
-$A = \{(i,j),(j,i) : \{i,j\} \in E\}$; $\delta^-(i)$ e $\delta^+(i)$ denotam os
-arcos que entram e saem de $i$. O conjunto $A$ serve apenas de suporte
-\`as vari\'aveis de fluxo.
-A vari\'avel $x_i \in \{0,1\}$ vale $1$ se e somente se o setor $i$ \'e
-cultivado ($i \in C$). A vari\'avel cont\'inua $g_{ij} \ge 0$ \'e a
+Setores $S = [n]$, com Pal\'acio $p \in S$; port\~oes $E$ (arestas
+$\{i,j\}$).  Cada setor $i$ tem esplendor $e_i$, com consumo normal de
+água $a_i$ e consumo extra no florescimento $f_i$ (todos $\ge 0$). $H$
+\'e a capacidade do aqueduto.  Como o fluxo tem sentido e os port\~oes
+n\~ao, cada port\~ao $\{i,j\}$ \'e representado por dois arcos que
+modelam os sentidos opostos, formando
+$A = \{(i,j),(j,i) : \{i,j\} \in E\}$. Definimos também $\delta^-(i)$
+e $\delta^+(i)$ como os arcos que entram e saem de $i$,
+respectivamente. O conjunto $A$ serve apenas de suporte \`as
+vari\'aveis de fluxo.  A vari\'avel $x_i \in \{0,1\}$ vale $1$ se e
+somente se o setor $i$ \'e cultivado ($i \in C$) e $0$ caso não seja
+cultivado. Por fim, a vari\'avel cont\'inua $g_{ij} \ge 0$ \'e a
 quantidade de fluxo enviada de $i$ para $j$. Ela n\~ao tem custo no
 objetivo e \'e determinada pelo solver simultaneamente a $x$: qualquer
-valor que satisfa\c{c}a (\ref{eq:fluxo})--(\ref{eq:dom}) \'e admiss\'ivel, e
-em geral existem v\'arios. Sua fun\c{c}\~ao \'e certificar a conectividade:
+valor que satisfa\c{c}a (\ref{eq:fluxo})--(\ref{eq:dom}) \'e
+admiss\'ivel, sendo fun\c{c}\~ao apenas certificar a conectividade:
 para um dado $x$, existe $g$ vi\'avel se e somente se $C$ \'e conexo e
 cont\'em $p$.
 
@@ -139,40 +141,20 @@ cont\'em $p$.
 \section*{Restri\c{c}\~oes}
 \setlength{\parskip}{2pt}
 
-\textbf{(\ref{eq:obj})} Esplendor total dos setores cultivados.
-\textbf{(\ref{eq:palacio})} O Pal\'acio pertence a $C$.
+\textbf{(\ref{eq:obj})} Maximiza o esplendor total dos setores cultivados.
 
-\textbf{(\ref{eq:agua})} Capacidade do aqueduto. Como o termo $f_j x_j$ \'e
-nulo se $j \notin C$, a restri\c{c}\~ao de cada $T$ corresponde a
-$F = T \cap C$. Se $n \ge 2$, $T$ percorre todos os pares de setores; se
-$n = 1$, $T = \{p\}$. Em ambos os casos, todo $F \subseteq C$ com
-$|F| \le 2$ est\'a contido em algum $T$, e como $f \ge 0$ a restri\c{c}\~ao
-de $T$ implica a de $F$. Portanto (\ref{eq:agua}) \'e equivalente a exigir
-$\sum_{i \in C} a_i + \sum_{i \in F} f_i \le H$ para todo $F \subseteq C$ com
-$|F| \le 2$, cujo caso mais restritivo \'e $F$ formado pelos dois maiores
-$f_i$ de $C$.
+\textbf{(\ref{eq:palacio})} Obriga o Palácio ($x_p$) a pertencer ao conjunto final.
 
-\textbf{(\ref{eq:fluxo})} Conserva\c{c}\~ao de fluxo. Para todo $i \ne p$, o
-fluxo de entrada menos o de sa\'ida \'e $x_i$: um setor cultivado consome
-uma unidade e um n\~ao cultivado tem balan\c{c}o nulo. O Pal\'acio \'e a
-fonte e n\~ao possui restri\c{c}\~ao de balan\c{c}o; ele envia
-$\sum_{i \ne p} x_i = |C| - 1$ unidades.
+\textbf{(\ref{eq:agua})} Para cada par $T$ de setores, soma o consumo normal dos setores cultivados e o consumo extra dos setores de $T$ que também são cultivados, já que $x_j = 0$ anula o termo $f_j$ dos não cultivados. Como $T$ percorre todos os pares de $S$, a restrição cobre todo $F \subseteq C$ com $|F| = 2$. Os casos $|F| \le 1$ são dominados, pois $f \ge 0$; para $n = 1$, o único conjunto é $T = \{p\}$.
 
-\textbf{(\ref{eq:capi})--(\ref{eq:capj})} Bloqueio de arcos. Se $x_i = 0$, a
-restri\c{c}\~ao (\ref{eq:capi}) imp\~oe $g_{ij} = 0$ (nada sai de $i$); se
-$x_j = 0$, (\ref{eq:capj}) imp\~oe $g_{ij} = 0$ (nada entra em $j$). Sem elas, um setor n\~ao cultivado poderia receber e
-repassar fluxo com balan\c{c}o nulo, satisfazendo (\ref{eq:fluxo}) e
-conectando setores de $C$ por um caminho fora de $C$. Se $x_i = x_j = 1$, o
-limite $g_{ij} \le n-1$ n\~ao restringe nenhuma solu\c{c}\~ao, pois o fluxo
-total \'e $|C| - 1 \le n - 1$. O coeficiente $n-1$ \'e o menor valor com
-essa propriedade; valores maiores tamb\'em s\~ao corretos, mas enfraquecem
-a relaxa\c{c}\~ao linear.
+\textbf{(\ref{eq:fluxo})} Exige que cada setor $i \ne p$ receba saldo líquido de fluxo igual a $x_i$: uma unidade se for cultivado, zero caso contrário. O Palácio não tem restrição de balanço e é, portanto, a única fonte de fluxo.
 
-\textbf{Corretude da conectividade.} Se $(x,g)$ \'e vi\'avel, todo setor de
-$C$ recebe fluxo de $p$ por arcos com ambas as extremidades em $C$, logo
-existe caminho em $C$ at\'e $p$. Reciprocamente, se $C$ \'e conexo, uma
-\'arvore geradora de $C$ enraizada em $p$, com $g_{ij}$ igual ao n\'umero de
-setores na sub\'arvore de $j$, satisfaz (\ref{eq:fluxo})--(\ref{eq:dom}).
+\textbf{(\ref{eq:capj})} Impede que fluxo entre em setor não cultivado. Com (\ref{eq:fluxo}), que zera o saldo desse setor, também impede que fluxo saia dele. Assim, todo fluxo percorre apenas arcos com as duas extremidades em $C$.
+
+\textbf{(\ref{eq:capi})} É redundante para soluções inteiras, pelo argumento acima, mas é mantida porque fortalece a relaxação linear.
+
+\textbf{Corretude.} ($\Rightarrow$) Seja $(x,g)$ viável e suponha uma componente conexa $K$ de $C$ com $p \notin K$. Por (\ref{eq:capi})--(\ref{eq:capj}), nenhum arco com fluxo positivo entra em $K$ ou sai dele, logo o saldo líquido de $K$ é $0$. Mas somando (\ref{eq:fluxo}) sobre $K$ esse saldo é $|K| > 0$, uma contradição. Portanto $C$ é conexo e contém $p$. ($\Leftarrow$) Se $C$ é conexo e contém $p$, tome uma árvore geradora de $C$ enraizada em $p$ e envie, em cada arco da árvore orientado para longe de $p$, fluxo igual ao número de vértices da subárvore abaixo dele. Esse valor é no máximo $|C| - 1 \le n - 1$, e (\ref{eq:fluxo})--(\ref{eq:dom}) são satisfeitas.
+
 
 
 \bigskip
