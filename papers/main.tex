@@ -105,9 +105,7 @@ Formulação Matemática JIFC + IGA\\[.15cm]
 %-------------------------------
 \section*{Dados e vari\'aveis}
 
-Setores $S = [n]$, com Palácio $p \in S$, onde supomos $n \ge 2$
-(se $n = 1$, a única candidata é $C = \{p\}$, viável se e somente se
-$a_p + f_p \le H$, e o problema se resolve diretamente); port\~oes $E$ (arestas $\{i,j\}$).
+Setores $S = [n]$, com Pal\'acio $p \in S$; port\~oes $E$ (arestas $\{i,j\}$).
 Cada setor $i$ tem esplendor $e_i$, consumo normal $a_i$ e consumo extra no
 florescimento $f_i$ (todos $\ge 0$); $H$ \'e a capacidade do aqueduto.
 Como o fluxo tem sentido e os port\~oes n\~ao, cada port\~ao $\{i,j\}$ \'e
@@ -130,7 +128,7 @@ cont\'em $p$.
   \max \quad & \sum_{i \in S} e_i x_i \label{eq:obj}\\
   \text{s.a.} \quad
   & x_p = 1 \label{eq:palacio}\\
-  & \sum_{i \in S} a_i x_i + f_j x_j + f_k x_k \le H & \forall j, k \in S,\ j < k \label{eq:agua}\\
+  & \sum_{i \in S} a_i x_i + \sum_{j \in T} f_j x_j \le H & \forall T \subseteq S,\ |T| = \min(2, n) \label{eq:agua}\\
   & \sum_{(j,i) \in \delta^-(i)} g_{ji} - \sum_{(i,j) \in \delta^+(i)} g_{ij} = x_i
     & \forall i \in S \setminus \{p\} \label{eq:fluxo}\\
   & g_{ij} \le (n-1)\, x_i & \forall (i,j) \in A \label{eq:capi}\\
@@ -144,12 +142,12 @@ cont\'em $p$.
 \textbf{(\ref{eq:obj})} Esplendor total dos setores cultivados.
 \textbf{(\ref{eq:palacio})} O Pal\'acio pertence a $C$.
 
-\textbf{(\ref{eq:agua})} Capacidade do aqueduto. Para cada par $\{j,k\}$ de
-setores, o termo $f_j x_j$ \'e nulo se $j \notin C$; logo a restri\c{c}\~ao
-corresponde a $F = \{j,k\}$ se $j,k \in C$, a $F = \{j\}$ se apenas
-$j \in C$, e a $F = \emptyset$ se $j,k \notin C$. Como $f \ge 0$ e $n \ge 2$, todo $F$ com $|F| \le 1$ está contido em
-algum par $\{j,k\}$, e os casos $|F| \le 1$ são implicados pela
-restrição desse par. Portanto (\ref{eq:agua}) \'e equivalente a exigir
+\textbf{(\ref{eq:agua})} Capacidade do aqueduto. Como o termo $f_j x_j$ \'e
+nulo se $j \notin C$, a restri\c{c}\~ao de cada $T$ corresponde a
+$F = T \cap C$. Se $n \ge 2$, $T$ percorre todos os pares de setores; se
+$n = 1$, $T = \{p\}$. Em ambos os casos, todo $F \subseteq C$ com
+$|F| \le 2$ est\'a contido em algum $T$, e como $f \ge 0$ a restri\c{c}\~ao
+de $T$ implica a de $F$. Portanto (\ref{eq:agua}) \'e equivalente a exigir
 $\sum_{i \in C} a_i + \sum_{i \in F} f_i \le H$ para todo $F \subseteq C$ com
 $|F| \le 2$, cujo caso mais restritivo \'e $F$ formado pelos dois maiores
 $f_i$ de $C$.
