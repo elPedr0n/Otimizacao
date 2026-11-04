@@ -105,7 +105,9 @@ Formulação Matemática JIFC + IGA\\[.15cm]
 %-------------------------------
 \section*{Dados e vari\'aveis}
 
-Setores $S = [n]$, com Pal\'acio $p \in S$; port\~oes $E$ (arestas $\{i,j\}$).
+Setores $S = [n]$, com Palácio $p \in S$, onde supomos $n \ge 2$
+(se $n = 1$, a única candidata é $C = \{p\}$, viável se e somente se
+$a_p + f_p \le H$, e o problema se resolve diretamente); port\~oes $E$ (arestas $\{i,j\}$).
 Cada setor $i$ tem esplendor $e_i$, consumo normal $a_i$ e consumo extra no
 florescimento $f_i$ (todos $\ge 0$); $H$ \'e a capacidade do aqueduto.
 Como o fluxo tem sentido e os port\~oes n\~ao, cada port\~ao $\{i,j\}$ \'e
@@ -145,9 +147,9 @@ cont\'em $p$.
 \textbf{(\ref{eq:agua})} Capacidade do aqueduto. Para cada par $\{j,k\}$ de
 setores, o termo $f_j x_j$ \'e nulo se $j \notin C$; logo a restri\c{c}\~ao
 corresponde a $F = \{j,k\}$ se $j,k \in C$, a $F = \{j\}$ se apenas
-$j \in C$, e a $F = \emptyset$ se $j,k \notin C$. Como $f \ge 0$, os casos
-$|F| \le 1$ s\~ao implicados por qualquer par que contenha $F$, inclusive
-quando $C = S$. Portanto (\ref{eq:agua}) \'e equivalente a exigir
+$j \in C$, e a $F = \emptyset$ se $j,k \notin C$. Como $f \ge 0$ e $n \ge 2$, todo $F$ com $|F| \le 1$ está contido em
+algum par $\{j,k\}$, e os casos $|F| \le 1$ são implicados pela
+restrição desse par. Portanto (\ref{eq:agua}) \'e equivalente a exigir
 $\sum_{i \in C} a_i + \sum_{i \in F} f_i \le H$ para todo $F \subseteq C$ com
 $|F| \le 2$, cujo caso mais restritivo \'e $F$ formado pelos dois maiores
 $f_i$ de $C$.
@@ -160,8 +162,7 @@ $\sum_{i \ne p} x_i = |C| - 1$ unidades.
 
 \textbf{(\ref{eq:capi})--(\ref{eq:capj})} Bloqueio de arcos. Se $x_i = 0$, a
 restri\c{c}\~ao (\ref{eq:capi}) imp\~oe $g_{ij} = 0$ (nada sai de $i$); se
-$x_j = 0$, (\ref{eq:capj}) imp\~oe $g_{ij} = 0$ (nada entra em $j$). Ambas
-s\~ao necess\'arias: sem elas, um setor n\~ao cultivado poderia receber e
+$x_j = 0$, (\ref{eq:capj}) imp\~oe $g_{ij} = 0$ (nada entra em $j$). Sem elas, um setor n\~ao cultivado poderia receber e
 repassar fluxo com balan\c{c}o nulo, satisfazendo (\ref{eq:fluxo}) e
 conectando setores de $C$ por um caminho fora de $C$. Se $x_i = x_j = 1$, o
 limite $g_{ij} \le n-1$ n\~ao restringe nenhuma solu\c{c}\~ao, pois o fluxo
