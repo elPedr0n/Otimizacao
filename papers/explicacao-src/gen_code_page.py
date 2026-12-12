@@ -149,21 +149,24 @@ i j           ← m portões
 <li>{r(L["ig_init"], L["ig_si"])}: solução inicial gulosa → <b>SI</b> (antes da busca local)</li>
 <li>{r(L["ig_ls0"], L["ig_bt0"])}: busca local; a melhor C* começa nela</li>
 <li>{r(L["ig_w1"], L["ig_w2"])}: <b>parada</b>: N iterações seguidas sem melhorar C* (padrão 1000) ou tempo (padrão 60 s)</li>
-<li>{r(L["copy_loop"], L["ig_ls"])}: estraga uma <b>cópia</b> da atual, remonta com α, ajuste fino</li>
+<li>{r(L["ig_b1"], L["ig_b2"])}: β desta iteração. Padrão: o β fixo. Com <code>--beta-max</code>, β dobra a cada <code>beta_step</code> (200) iterações seguidas sem melhorar C*, até <code>beta_max</code>; como depende de <code>non_improving</code>, volta ao β base assim que C* melhora</li>
+<li>{r(L["ig_a1"], L["ig_a2"])}: α desta iteração. Padrão: o α fixo. Com <code>--alpha-end</code>, α vai em linha reta de α até <code>alpha_end</code> conforme a fração do tempo limite já usada</li>
+<li>{r(L["copy_loop"], L["ig_ls"])}: estraga uma <b>cópia</b> da atual (com <code>b</code>), remonta com <code>a</code>, ajuste fino</li>
 <li>{r(L["ig_imp"], L["ig_ni"])}: melhorou C*? guarda e zera o contador. Senão, conta +1</li>
 <li>{r(L["ig_acc"], L["ig_acc2"])}: <b>aceitação</b>: a nova vira atual se não for pior (≥)</li>
 <li>{r(L["ig_tr"], L["ig_tr2"])}: se recebeu uma lista <code>trace</code>, anota (iteração, tempo, nova, atual, melhor) a cada volta</li>
 <li>{r(L["ig_st"], L["ig_ret"])}: estatísticas para a tabela: SI, SF, iterações, tempo total e tempo até achar a melhor</li></ul>
+<p>As duas variações de α e β ({r(L["ig_doc"], L["ig_doc"] + 3)}) vêm <b>desligadas</b> e ficaram assim: no teste da calibração (jifc01, 06 e 11, sementes 125 e 625, 60 s) os parâmetros fixos deram desvio médio do BKV de 0,00%, contra 0,03% com β crescente e 0,14% com α decrescente (<code>results/analysis/variants-2026-12-12-variants.csv</code>). Desligadas, o laço faz exatamente as mesmas contas e sorteios de antes.</p>
 <p>Os valores padrão dos argumentos (<code>destroy_mode="leaves"</code>, <code>refill=False</code>) não são os do programa. Quem decide é {mn}<code>main</code></a>.</p>"""),
 
 ("main", "main: linha de comando, entrada e saída",
- f"""<ul><li>{r(L["mn_a"], L["mn_b"])}: argumentos. O 1º posicional é o arquivo da solução (regra do professor); o resto tem valor padrão: α 0,7, β 0,05, 1000 iterações sem melhora, 60 s, semente 125, <code>--destroy budget</code> (linha {L["mn_de"]}), <code>--refill</code> ligado (linha {L["mn_rf"]}, desliga com <code>--no-refill</code>)</li>
+ f"""<ul><li>{r(L["mn_a"], L["mn_b"])}: argumentos. O 1º posicional é o arquivo da solução (regra do professor); o resto tem valor padrão: α 0,7, β 0,05, 1000 iterações sem melhora, 60 s, semente 125, <code>--destroy budget</code> (linha {L["mn_de"]}), <code>--refill</code> ligado (linha {L["mn_rf"]}, desliga com <code>--no-refill</code>); {r(L["mn_ae"], L["mn_bs"] + 1)}: <code>--alpha-end</code>, <code>--beta-max</code> e <code>--beta-step</code>, as variações de α e β, desligadas por padrão</li>
 <li>{L["mn_in"]}: instância lida do <b>stdin</b></li>
 <li>{r(L["mn_r1"], L["mn_r2"])}: roda o IGA. Com <code>--trace arquivo.csv</code> (linha {L["mn_tr"]}) passa uma lista para guardar a trajetória</li>
 <li>{r(L["mn_t1"], L["mn_t2"])}: grava essa trajetória em CSV: <code>iteration,time,new,current,best</code></li>
 <li>{L["iv_call"]}: <code>is_valid</code> no resultado</li>
 <li>{r(L["mn_o1"], L["mn_o2"])}: grava a solução no arquivo e imprime no <b>stdout</b> (ids em ordem, numa linha)</li>
-<li>{r(L["mn_e1"], L["mn_e2"])}: estatísticas e parâmetros usados no <b>stderr</b>, para não misturar com a solução</li></ul>"""),
+<li>{r(L["mn_e1"], L["mn_e2"])}: estatísticas e parâmetros usados no <b>stderr</b> (inclusive <code>alpha_end</code>, <code>beta_max</code>, <code>beta_step</code>; <code>None</code> = desligado), para não misturar com a solução</li></ul>"""),
 ]
 
 assert [b[0] for b in B] == list(R), "blocks and ranges out of sync"
@@ -180,6 +183,7 @@ concept = [
  ("Busca local: repor", "refill_move()", "refill_move"),
  ("Estragar, β e os 3 modos", "destroy()", "destroy"),
  ("Aceitação e melhor solução", f"iterated_greedy() linhas {r(L['ig_imp'], L['ig_acc2'])}", "iterated_greedy"),
+ ("α e β variáveis (desligado)", f"iterated_greedy() linhas {r(L['ig_b1'], L['ig_a2'])}", "iterated_greedy"),
  ("Critério de parada", f"iterated_greedy() linhas {r(L['ig_w1'], L['ig_w2'])}", "iterated_greedy"),
  ("SI e SF", f"iterated_greedy() linhas {L['ig_si']} e {L['ig_sf']}", "iterated_greedy"),
  ("Semente", f"random.Random(seed), linha {L['seed']}", "iterated_greedy"),
