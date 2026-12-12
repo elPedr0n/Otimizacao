@@ -119,3 +119,12 @@ Execuções que param pelos 60 s dependem da velocidade da máquina.
     `src/ilp.py` foi feito agora para fechar o trabalho. Alinhar com ele.
 12. As páginas HTML de explicação foram atualizadas para o código final
     (geradores em `papers/explicacao-src/`).
+13. **Declaração de IA** (fim do relatório): descreve o uso real (agentes
+    implementaram código, experimentos e rascunhos). Ajustar a redação com o
+    Pedro antes de entregar; ela diz que os autores revisaram tudo.
+14. **Arquivos antigos** `src/jifc_iga.py` e `src/solucao.py` continuam no
+    repositório (não foram apagados); não são usados.
+15. **SBPO**: a primeira página não tem e-mails nem "Tópicos"; adicionar se
+    o professor exigir.
+16. **Branch**: tudo está em `trabalho-final` (a partir de `iga-rewrite`),
+    sem push e sem merge.
