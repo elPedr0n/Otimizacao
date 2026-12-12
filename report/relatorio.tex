@@ -340,7 +340,9 @@ com seis execuções simultâneas. O IGA foi implementado em Python 3.13. O
 experimento final rodou na mesma máquina, também com seis execuções
 simultâneas, e a calibração rodou em um Apple M4 com quatro execuções
 simultâneas. As sementes são 125, 625, 3125, 15625 e 78125 (125 seguida
-de potências de 5). Toda solução foi verificada pelo
+de potências de 5). Com a mesma semente, uma execução que termina pelo
+critério de iterações é idêntica nas duas máquinas; as que terminam
+pelos 60~s dependem da velocidade da máquina. Toda solução foi verificada pelo
 programa \texttt{src/check.py}, que testa a conectividade por busca em
 largura e a restrição de água por enumeração de todos os $F \subseteq
 C$ com $|F| \le 2$. Como o problema é de maximização, a melhoria é
