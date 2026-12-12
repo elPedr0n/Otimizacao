@@ -36,7 +36,7 @@
 <main>
 
 <h1>IGA para o JIFC</h1>
-<p>O que foi feito em <code>src/iga.py</code>, por que cada parte existe e em que ordem ler o código. Versão final, com os valores padrão da calibração: branch <code>trabalho-final</code>, commit <code>d324f8e</code>, 12/12/2026.</p>
+<p>O que foi feito em <code>src/iga.py</code>, por que cada parte existe e em que ordem ler o código. Versão final, com os valores padrão da calibração: branch <code>trabalho-final</code>, commit <code>022b82c</code> do <code>src/iga.py</code>, 12/12/2026.</p>
 <nav><p>
 <a href="#problema">1 Problema</a> ·
 <a href="#agua">2 Água</a> ·
@@ -147,6 +147,7 @@
   <li><b>Melhor:</b> se esplendor(C′) &gt; esplendor(C*), C* ← C′ e zera o contador sem melhora.</li>
   <li><b>Atual:</b> se esplendor(C′) ≥ esplendor(C), C ← C′. Aceitar empates ajuda a andar entre soluções diferentes de mesmo valor.</li>
   <li><b>Parada:</b> <code>--max-time</code> (60 s) ou <code>--max-non-improving</code> (1000), o que vier primeiro.</li>
+  <li><b>α e β fixos:</b> os mesmos em todas as iterações. O código tem duas variações opcionais, desligadas por padrão: <code>--alpha-end</code> (α vai em linha reta até esse valor ao longo do tempo limite) e <code>--beta-max</code> (β dobra a cada <code>--beta-step</code> = 200 iterações sem melhorar C*, até esse valor, e volta ao β base quando C* melhora). No teste (jifc01, 06 e 11, sementes 125 e 625, 60 s) nenhuma melhorou: desvio médio do BKV 0,00% fixo, 0,03% com β crescente e 0,14% com α de 0,9 a 0,3 (<code>results/analysis/variants-2026-12-12-variants.csv</code>).</li>
 </ul>
 <p>Por que três modos: a árvore de pais é profunda. Medido no jifc01 (300 destruições por caso, <code>results/analysis/destroy-fraction.csv</code>), o modo <code>subtree</code> tira em média 92% de C com β = 0,3 e 52% com β = 0,05. Cada iteração virava quase uma construção nova. O <code>budget</code> com β = 0,05 tira 24% em média, e o <code>leaves</code> tira exatamente k.</p>
 
@@ -156,18 +157,18 @@
   <tr><td>instância pela entrada padrão</td><td><code>read_instance(sys.stdin)</code></td></tr>
   <tr><td>1º argumento = arquivo da melhor solução</td><td>argumento posicional <code>output</code></td></tr>
   <tr><td>melhor solução na saída padrão</td><td>ids dos setores, em ordem, numa linha</td></tr>
-  <tr><td>parâmetros pela linha de comando</td><td><code>--alpha 0.7 --beta 0.05 --max-non-improving 1000 --max-time 60 --seed 125 --destroy budget --refill</code> (estes são os padrões); também <code>--no-refill</code>, <code>--no-local-search</code> e <code>--trace arquivo.csv</code></td></tr>
+  <tr><td>parâmetros pela linha de comando</td><td><code>--alpha 0.7 --beta 0.05 --max-non-improving 1000 --max-time 60 --seed 125 --destroy budget --refill</code> (estes são os padrões); também <code>--no-refill</code>, <code>--no-local-search</code>, <code>--trace arquivo.csv</code> e as variações desligadas <code>--alpha-end</code>, <code>--beta-max</code>, <code>--beta-step</code></td></tr>
 </table>
 <pre><code>python3 src/iga.py melhor.sol &lt; instances/jifc01.dat
 # stdout: 1 7 10 15 16 ...
-# stderr: SI 82135 SF 87001 water 37728/37728 size 126 iterations 3399 time 60.00 time_best 46.03 seed 125 alpha 0.7 beta 0.05 destroy budget refill 1</code></pre>
+# stderr: SI 82135 SF 87001 water 37728/37728 size 126 iterations 3337 time 60.02 time_best 46.63 seed 125 alpha 0.7 beta 0.05 destroy budget refill 1 alpha_end None beta_max None beta_step 200</code></pre>
 
 <h2 id="resultados"><small>11 · Teste rápido</small>Valores padrão, semente 125, 60 s</h2>
 <table>
   <tr><th>Instância</th><th>SI</th><th>SF</th><th>BKV</th><th>Desvio do BKV</th><th>Tempo</th></tr>
   <tr><td>exemplo da proposta</td><td>18</td><td>18</td><td>–</td><td>–</td><td>0,01 s</td></tr>
-  <tr><td>jifc01</td><td>82135</td><td>87001</td><td>88063</td><td>1,2 %</td><td>60 s (3399 iterações)</td></tr>
-  <tr><td>jifc04</td><td>201738</td><td>227307</td><td>209722</td><td>−8,4 % (acima do BKV)</td><td>60 s (253 iterações)</td></tr>
+  <tr><td>jifc01</td><td>82135</td><td>87001</td><td>88063</td><td>1,2 %</td><td>60 s (3337 iterações)</td></tr>
+  <tr><td>jifc04</td><td>201738</td><td>226025</td><td>209722</td><td>−7,8 % (acima do BKV)</td><td>60 s (244 iterações)</td></tr>
 </table>
 <p>Desvio = (BKV − SF) / BKV, já que o problema é de máximo. Uma execução só por instância, com o comando da seção 10; o experimento completo está no relatório. Como a parada é por tempo, o número de iterações muda um pouco de uma máquina para outra. A solução do jifc04 foi conferida por um script à parte (Palácio, conexão e água ≤ H).</p>
 <p>A calibração (três rodadas em jifc01, jifc06 e jifc11, sementes 125 e 625) escolheu <code>budget</code>, α = 0,7, β = 0,05 e reposição ligada. Dados em <code>results/analysis/calibration-summary.csv</code> e figura em <code>report/figures/calibracao.pdf</code>.</p>
@@ -179,10 +180,10 @@
   <tr><td>2</td><td><code>Solution</code></td><td>76–220</td><td><code>extra_water</code>, <code>_insert</code>, <code>remove_subtree</code></td></tr>
   <tr><td>3</td><td><code>greedy_construct</code></td><td>225–256</td><td>razão e RCL com α</td></tr>
   <tr><td>4</td><td><code>swap_move</code>, <code>refill_move</code>, <code>local_search</code></td><td>259–319</td><td>teste de conexão sem i: <code>cnt[j] − [j vizinho de i] &gt; 0</code>; desfazer da reposição</td></tr>
-  <tr><td>5</td><td><code>destroy</code>, <code>iterated_greedy</code></td><td>322–400</td><td>os três modos de destruição; aceitação ≥ e contador sem melhora</td></tr>
-  <tr><td>6</td><td><code>main</code></td><td>405–458</td><td>argumentos e padrões, stdout, stderr, <code>--trace</code></td></tr>
+  <tr><td>5</td><td><code>destroy</code>, <code>iterated_greedy</code></td><td>322–412</td><td>os três modos de destruição; α e β da iteração (fixos por padrão); aceitação ≥ e contador sem melhora</td></tr>
+  <tr><td>6</td><td><code>main</code></td><td>417–481</td><td>argumentos e padrões, stdout, stderr, <code>--trace</code></td></tr>
 </table>
-<p>As linhas valem para o commit <code>d324f8e</code>. A página <a href="explicacao-iga-codigo.html">explicacao-iga-codigo.html</a> é gerada do arquivo e sempre tem os números certos.</p>
+<p>As linhas valem para o commit <code>022b82c</code> do <code>src/iga.py</code>. A página <a href="explicacao-iga-codigo.html">explicacao-iga-codigo.html</a> é gerada do arquivo e sempre tem os números certos.</p>
 
 </main>
 </body>
