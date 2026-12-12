@@ -63,6 +63,11 @@ Rodar uma instância isolada:
 .venv/bin/python src/ilp.py melhor.sol --time-limit 3600 --log run.log < instances/jifc01.dat
 ```
 
+Reprodutibilidade: com a mesma semente, uma execução que para pelas 1000
+iterações sem melhora é idêntica em qualquer máquina (conferido: jifc05,
+semente 125, Mac e adapa dão a mesma solução, SF 63050, 2243 iterações).
+Execuções que param pelos 60 s dependem da velocidade da máquina.
+
 ## Resultados principais
 
 - HiGHS (3600 s, 1 thread): ótimo só na jifc01 (88063 = BKV, 833 s). Acima do

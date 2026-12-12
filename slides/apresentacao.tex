@@ -42,13 +42,11 @@
 \newcommand{\pendente}[1]{%
   \parbox[c][0.6\textheight][c]{0.8\textwidth}{\centering
   \textcolor{red}{\Large Figura pendente:\\[2mm] \texttt{#1}}}}
-% \figura[altura]{nome em portugues}{nome alternativo usado no relatorio}
-\newcommand{\figura}[3][0.72\textheight]{%
+% \figura[altura]{nome}: ../report/figures/nome.pdf ou aviso em vermelho
+\newcommand{\figura}[2][0.72\textheight]{%
   \IfFileExists{../report/figures/#2.pdf}{%
     \includegraphics[height=#1,width=\textwidth,keepaspectratio]{../report/figures/#2.pdf}}{%
-  \IfFileExists{../report/figures/#3.pdf}{%
-    \includegraphics[height=#1,width=\textwidth,keepaspectratio]{../report/figures/#3.pdf}}{%
-    \pendente{../report/figures/#2.pdf}}}}
+    \pendente{../report/figures/#2.pdf}}}
 \newcommand{\capa}[1]{%
   \section{#1}
   \begin{frame}
@@ -314,7 +312,7 @@
 
   \vspace{3mm}
   \small inserção até não caber; troca enquanto houver;
-  reposição quando a troca esgota \todo{reposição na configuração final?}
+  reposição quando a troca esgota (usada na configuração final)
 \end{frame}
 
 \begin{frame}{Como destruir uma parte de $C$?}
@@ -355,17 +353,17 @@
       every axis plot/.append style={thick,mark size=2pt},
       clip=false,
     ]
-      \addplot[rmv,mark=*] coordinates {(0.05,0.52) (0.1,0.70) (0.2,0.86) (0.3,0.92)}
+      \addplot[rmv,mark=*] coordinates {(0.05,0.520) (0.1,0.699) (0.2,0.857) (0.3,0.921)}
         node[right,font=\small] {$k$ subárvores};
-      \addplot[fro,mark=square*] coordinates {(0.05,0.24) (0.1,0.31) (0.2,0.41) (0.3,0.50)}
+      \addplot[fro,mark=square*] coordinates {(0.05,0.243) (0.1,0.309) (0.2,0.412) (0.3,0.501)}
         node[right,font=\small] {subárvores até $k$};
-      \addplot[acc,mark=triangle*] coordinates {(0.05,0.05) (0.1,0.10) (0.2,0.20) (0.3,0.30)}
+      \addplot[acc,mark=triangle*] coordinates {(0.05,0.052) (0.1,0.104) (0.2,0.200) (0.3,0.304)}
         node[right,font=\small] {folhas};
     \end{axis}
   \end{tikzpicture}
 
-  \small jifc01: com $\beta = 0{,}3$, \emph{$k$ subárvores} remove 92\% de $C$ e quase recomeça do zero
-  \todo{número de destruições medidas}
+  \small com $\beta = 0{,}3$, \emph{$k$ subárvores} remove 92\% de $C$: quase uma nova construção\\
+  {\color{cinza}300 destruições por modo e $\beta$ de uma solução da jifc01 (semente 125)}
 \end{frame}
 
 \begin{frame}{Quando aceitar e quando parar?}
@@ -398,82 +396,105 @@
 
 \begin{frame}{Como foram feitos os testes?}
   \begin{columns}[T]
-    \begin{column}{0.42\textwidth}
+    \begin{column}{0.46\textwidth}
       \textbf{Modelo}
       \begin{itemize}
-        \item HiGHS 1.16.1\\{\small (Huangfu e Hall, 2018)}
+        \item HiGHS 1.16.1\\(Huangfu e Hall, 2018)
         \item 1 thread, limite de 3600 s
-        \item AMD Ryzen AI 7 350
       \end{itemize}
-      \vspace{3mm}
-      \textbf{Instâncias}
-      \begin{itemize}
-        \item jifc01 a jifc12, $n$ de 500 a 2000
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.56\textwidth}
+      \vspace{2mm}
       \textbf{IGA}
       \begin{itemize}
-        \item Python 3.13 \todo{máquina do IGA}
-        \item sementes 125, 625, 3125, 15625, 78125
+        \item Python 3.13
         \item 60 s ou 1000 iterações sem melhora
+        \item sementes 125, 625, 3125, 15625, 78125
       \end{itemize}
-      \vspace{3mm}
+    \end{column}
+    \begin{column}{0.52\textwidth}
       \textbf{Calibração}
       \begin{itemize}
-        \item $\alpha \in \{0;\ 0{,}1;\ 0{,}3\}$
-        \item $\beta \in \{0{,}05;\ 0{,}1;\ 0{,}2;\ 0{,}3\}$
-        \item 3 modos de destruição
-        \item jifc01, jifc06, jifc11; sementes 125, 625
+        \item jifc01, jifc06, jifc11; sementes 125 e 625
+        \item Apple M4, 4 execuções simultâneas
+        \item rodada 1: $\alpha \in \{0;\ 0{,}1;\ 0{,}3\}$,
+              $\beta \in \{0{,}05;\ 0{,}1;\ 0{,}2;\ 0{,}3\}$, 3 modos, sem reposição
+        \item rodada 2: $\alpha \in \{0{,}5;\ 0{,}7\}$ e reposição
+        \item rodada 3: $\alpha = 0{,}9$
+      \end{itemize}
+      \vspace{2mm}
+      \textbf{Experimento final (modelo e IGA)}
+      \begin{itemize}
+        \item AMD Ryzen AI 7 350, 6 execuções simultâneas
+        \item jifc01 a jifc12, $n$ de 500 a 2000
       \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
 
 \begin{frame}{Qual configuração usar?}
-  \centering
-  \figura{calibracao}{calibration}
+  \begin{columns}[c]
+    \begin{column}{0.73\textwidth}
+      \centering
+      \figura[0.84\textheight]{calibracao}
+    \end{column}
+    \begin{column}{0.25\textwidth}
+      \raggedright\small
+      reposição reduz o desvio em 17 de 18 pares; as 12 melhores a usam
 
-  \todo{conclusão da calibração: modo, $\alpha$ e $\beta$ escolhidos}
+      \vspace{3mm}
+      melhor: subárvores até $k$, $\alpha = 0{,}7$, $\beta = 0{,}05$, com reposição: 0,04\%
+
+      \vspace{3mm}
+      {\color{cinza}seguintes: 0,09\% e 0,17\%, diferença menor que a variação entre sementes}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-\begin{frame}{IGA e solver em cada instância}
+\begin{frame}{Quem encontra a melhor solução?}
   \centering
-  \IfFileExists{../report/tables/results.tex}{%
-    {\renewenvironment{table}[1][]{}{}%
-     \renewcommand{\caption}[2][]{}%
-     \renewcommand{\label}[1]{}%
-     \adjustbox{max width=\textwidth,max totalheight=0.72\textheight}{\input{../report/tables/results.tex}}}}{%
+  \IfFileExists{tabela-resultados.tex}{%
+    {\footnotesize\renewcommand{\arraystretch}{0.9}\input{tabela-resultados.tex}}}{%
     \parbox[c][0.6\textheight][c]{0.8\textwidth}{\centering
-      \textcolor{red}{\Large Tabela pendente:\\[2mm] \texttt{../report/tables/results.tex}}}}
+      \textcolor{red}{\Large Tabela pendente:\\[2mm] \texttt{tabela-resultados.tex}}}}
 
-  \vspace{2mm}
-  \todo{observação principal da tabela}
+  \vspace{1mm}
+  \small IGA melhor que o HiGHS em 9 de 12, com 60 s contra 3600 s
+  {\color{cinza}(desvio negativo: acima do BKV)}
 \end{frame}
 
-\begin{frame}{Quão longe o IGA fica do BKV?}
+\begin{frame}{Quão longe do BKV fica cada método?}
   \centering
-  \figura{desvio}{deviation}
+  \figura[0.56\textheight]{desvio}
 
-  \todo{observação sobre o desvio}
+  \footnotesize
+  \begin{tabular}{@{}l@{\ \ }l@{}}
+    HiGHS: & ótimo só na jifc01 (833 s, igual ao BKV); supera o BKV em 02, 05 e 10 \\
+           & com $n \ge 1500$: gap de 161\% na 04; esplendor $\le 377$ em 07, 08, 11 e 12 \\[1mm]
+    IGA:   & média das sementes acima do BKV em 7 instâncias, melhor semente em 9 \\
+           & desvio médio $-1{,}50$\%; na jifc01, 1,33\% abaixo do ótimo
+  \end{tabular}
 \end{frame}
 
-\begin{frame}{Quando o IGA encontra sua melhor solução?}
+\begin{frame}{O tempo limita o IGA?}
   \centering
-  \figura{convergencia}{convergence}
+  \figura[0.68\textheight]{convergencia}
 
-  \todo{observação sobre a convergência}
+  \small 45 de 60 execuções param pelos 60 s; só com $n = 500$ param por 1000 iterações\\
+  com $n = 2000$ ainda melhora perto de 60 s (jifc08: melhor solução aos 56,9 s, em média)
 \end{frame}
 
 % ====================================================================
-\capa{Conclusão}
-
 \begin{frame}{O que concluímos?}
   \begin{itemize}
-    \item \todo{modelo: quantas instâncias resolvidas ou com gap}
-    \item \todo{IGA: desvio médio do BKV e tempo}
-    \item \todo{IGA contra solver no mesmo tempo}
-    \item \todo{trabalho futuro}
+    \item HiGHS, 1 hora: prova o ótimo de 1 instância e supera o BKV em 3, todas com $n \le 1000$; nas maiores, gaps de 11,87\% a mais de 100000\%
+    \item IGA, 60 s: 1,33\% do ótimo na jifc01, acima do BKV em 7 instâncias (média das sementes), melhor que o solver em 9
+    \item o modo de destruição da proposta remove quase toda a solução; a reposição foi o que mais reduziu o desvio
+  \end{itemize}
+  \vspace{3mm}
+  \textbf{Trabalhos futuros}
+  \begin{itemize}
+    \item limite mais justo que $n - 1$ na capacidade do fluxo
+    \item solução do IGA como solução inicial do solver
+    \item IGA em C: nas maiores instâncias a busca ainda melhora perto de 60 s
   \end{itemize}
 \end{frame}
 
