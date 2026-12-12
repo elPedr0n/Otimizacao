@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>iga.py comentado</title><style>
+:root{--ink:#14213D;--soft:#46516A;--paper:#F7F6F2;--card:#FFFDF8;--line:#D5DAE3;--o:#C8611B;--b:#2F63A8}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 -apple-system,"Segoe UI",Arial,sans-serif}
+header{max-width:1400px;margin:0 auto;padding:40px 24px 8px}
+h1{font-size:34px;margin:0 0 6px}
+.wrap{max-width:1400px;margin:0 auto;padding:0 24px 80px}
+.top{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:16px 0 32px}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:15px}
+th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#ECEFF4}
+code{font-family:Menlo,monospace;font-size:14px;color:var(--b)}
+a{color:var(--b)}
+pre{font-family:Menlo,monospace;font-size:13.5px;line-height:1.5;margin:0}
+.tree{background:var(--ink);color:#E6ECF5;padding:16px 18px;border-radius:10px;overflow-x:auto}
+.block{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0;margin:0 0 28px;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.block h2{grid-column:1/3;margin:0;padding:10px 16px;font-size:20px;background:#ECEFF4;border-bottom:2px solid var(--line)}
+.block h2 small{color:var(--o);font-weight:600;font-size:14px;margin-left:8px}
+.code{background:var(--ink);color:#E6ECF5;padding:14px 0 14px 8px;overflow-x:auto}
+.ln{color:#6F7F9C;user-select:none}
+.exp{padding:14px 20px;color:var(--soft)}
+.exp p{margin:0 0 10px}.exp ul{margin:0 0 10px;padding-left:20px}.exp li{margin:0 0 4px}
+.exp pre{background:#ECEFF4;color:var(--ink);padding:8px 10px;border-radius:6px;margin:0 0 10px}
+.exp table{margin:0 0 10px}
+.o{color:var(--o);font-weight:600}.b{color:var(--b);font-weight:600}
+@media(max-width:1000px){.top,.block{grid-template-columns:1fr}.block h2{grid-column:1}}
+</style></head>
+<body><header><h1>src/iga.py comentado</h1>
+<p>O código real, bloco a bloco, com a explicação de cada trecho ao lado. Gerado a partir do arquivo (458 linhas); os números de linha batem com o editor. Para gerar de novo: <code>papers/explicacao-src/README.md</code>.</p></header>
+<div class="wrap">
+<div class="top">
+<div><h3>Onde está cada coisa</h3><table><tr><th>Conceito</th><th>Onde (clique)</th></tr><tr><td>Objetivo Σ eᵢ</td><td><a href="#_insert"><code>splendor em _insert / remove_subtree</code></a></td></tr><tr><td>Palácio x_p = 1</td><td><a href="#solution"><code>Solution.__init__ (linha 97)</code></a></td></tr><tr><td>Água: todo par T</td><td><a href="#extra_water"><code>water(), extra_water()</code></a></td></tr><tr><td>Conexão (fluxo g)</td><td><a href="#_insert"><code>add() pendura em vizinho de C; remove_subtree()</code></a></td></tr><tr><td>Representação da solução</td><td><a href="#solution"><code>classe Solution</code></a></td></tr><tr><td>Construção gulosa e α</td><td><a href="#greedy_construct"><code>greedy_construct()</code></a></td></tr><tr><td>Busca local: adicionar</td><td><a href="#local_search"><code>local_search() → greedy_construct(α=0)</code></a></td></tr><tr><td>Busca local: trocar</td><td><a href="#swap_move"><code>swap_move()</code></a></td></tr><tr><td>Busca local: repor</td><td><a href="#refill_move"><code>refill_move()</code></a></td></tr><tr><td>Estragar, β e os 3 modos</td><td><a href="#destroy"><code>destroy()</code></a></td></tr><tr><td>Aceitação e melhor solução</td><td><a href="#iterated_greedy"><code>iterated_greedy() linhas 381–388</code></a></td></tr><tr><td>Critério de parada</td><td><a href="#iterated_greedy"><code>iterated_greedy() linhas 374–375</code></a></td></tr><tr><td>SI e SF</td><td><a href="#iterated_greedy"><code>iterated_greedy() linhas 366 e 395</code></a></td></tr><tr><td>Semente</td><td><a href="#iterated_greedy"><code>random.Random(seed), linha 362</code></a></td></tr><tr><td>Trajetória (--trace)</td><td><a href="#main"><code>iterated_greedy() linhas 389–391, main()</code></a></td></tr><tr><td>stdin / arquivo / stdout</td><td><a href="#main"><code>main()</code></a></td></tr><tr><td>Validação final</td><td><a href="#is_valid"><code>is_valid()</code></a></td></tr></table></div>
+<div><h3>Quem chama quem</h3><pre class="tree">main
+└─ iterated_greedy
+   ├─ greedy_construct (α=0)          → SI
+   ├─ local_search
+   │   ├─ greedy_construct (α=0)      &quot;adicionar&quot;
+   │   ├─ swap_move                   &quot;trocar&quot;
+   │   │   ├─ remove_subtree
+   │   │   └─ add → _insert
+   │   └─ refill_move                 &quot;repor&quot;
+   │       ├─ remove_subtree
+   │       ├─ greedy_construct (α=0, record)
+   │       └─ desfaz: remove_subtree, _insert
+   └─ laço até parar:
+       ├─ copy
+       ├─ destroy (budget | subtree | leaves)
+       │   └─ remove_subtree
+       ├─ greedy_construct (α)        &quot;remontar&quot;
+       └─ local_search
+└─ is_valid</pre>
+<p>Leia de baixo para cima: primeiro <a href="#solution">Solution</a> (as estruturas), depois as fases, por fim <a href="#iterated_greedy">iterated_greedy</a> e <a href="#main">main</a>.</p></div>
+</div>
+<section class="block" id="cabecalho"><h2>Cabeçalho e imports<small>linhas 1–37</small></h2><div class="code"><pre><span class="ln">  1</span> #!/usr/bin/env python3
+<span class="ln">  2</span> &quot;&quot;&quot;Iterated Greedy (IGA) for the JIFC problem (INF05010, 2026/2).
+<span class="ln">  3</span> 
+<span class="ln">  4</span> Follows papers/proposta-jifc-iga.tex:
+<span class="ln">  5</span>   - solution: set C of cultivated sectors, plus a parent pointer per sector
+<span class="ln">  6</span>     (a spanning tree rooted at the palace) used only to keep C connected;
+<span class="ln">  7</span>   - water: sum(a_i, i in C) + two largest f_i in C &lt;= H;
+<span class="ln">  8</span>   - construction: add the frontier sector with the best ratio
+<span class="ln">  9</span>     e_j / (extra water it really costs), RCL controlled by alpha;
+<span class="ln"> 10</span>   - local search: &quot;add&quot; (fill remaining water), &quot;swap&quot; (remove a leaf,
+<span class="ln"> 11</span>     insert a better neighbor that fits) and &quot;refill&quot; (remove a leaf, fill
+<span class="ln"> 12</span>     greedily, keep if better; added after the calibration);
+<span class="ln"> 13</span>   - destroy: remove a fraction beta of C, then rebuild. Three modes:
+<span class="ln"> 14</span>     &quot;subtree&quot; (literal proposal: beta|C| sectors with their subtrees),
+<span class="ln"> 15</span>     &quot;budget&quot; (subtrees until beta|C| sectors are gone) and &quot;leaves&quot;;
+<span class="ln"> 16</span>   - acceptance: the new solution replaces the current one if not worse;
+<span class="ln"> 17</span>   - stop: max_time seconds or max_non_improving iterations without
+<span class="ln"> 18</span>     improving the best.
+<span class="ln"> 19</span> 
+<span class="ln"> 20</span> Conventions (course rules):
+<span class="ln"> 21</span>   - instance read from stdin;
+<span class="ln"> 22</span>   - argv[1] = file where the best solution is written;
+<span class="ln"> 23</span>   - best solution printed to stdout (sorted sector ids, one line);
+<span class="ln"> 24</span>   - statistics printed to stderr.
+<span class="ln"> 25</span> 
+<span class="ln"> 26</span> Defaults are the calibrated configuration (experiments/, analysis/):
+<span class="ln"> 27</span> alpha 0.7, beta 0.05, destroy budget, refill on, 60 s or 1000 iterations.
+<span class="ln"> 28</span> 
+<span class="ln"> 29</span> Usage:
+<span class="ln"> 30</span>   python3 src/iga.py best.sol --seed 125 &lt; instances/jifc01.dat
+<span class="ln"> 31</span> &quot;&quot;&quot;
+<span class="ln"> 32</span> 
+<span class="ln"> 33</span> import argparse
+<span class="ln"> 34</span> import math
+<span class="ln"> 35</span> import random
+<span class="ln"> 36</span> import sys
+<span class="ln"> 37</span> import time</pre></div><div class="exp"><p>A docstring resume o algoritmo, as convenções do professor e os valores padrão escolhidos na calibração (α = 0,7, β = 0,05, destruição <code>budget</code>, reposição ligada). Leia ela por último, como checklist.</p>
+<p><code>random</code> é o único gerador aleatório. Ele é criado uma vez com a semente (<a href="#iterated_greedy">linha 362</a>) e passado como <code>rng</code> para todas as funções. Por isso a mesma semente dá sempre o mesmo resultado.</p></div></section><section class="block" id="instance"><h2>Instance: os dados, só leitura<small>linhas 42–52</small></h2><div class="code"><pre><span class="ln"> 42</span> class Instance:
+<span class="ln"> 43</span>     &quot;&quot;&quot;JIFC instance: n sectors (1..n), palace p, capacity H, gates adj.&quot;&quot;&quot;
+<span class="ln"> 44</span> 
+<span class="ln"> 45</span>     def __init__(self, n, p, H, e, a, f, adj):
+<span class="ln"> 46</span>         self.n = n
+<span class="ln"> 47</span>         self.p = p
+<span class="ln"> 48</span>         self.H = H
+<span class="ln"> 49</span>         self.e = e      # splendor, index 1..n
+<span class="ln"> 50</span>         self.a = a      # normal water
+<span class="ln"> 51</span>         self.f = f      # extra water when blooming
+<span class="ln"> 52</span>         self.adj = adj  # adjacency lists (undirected gates)</pre></div><div class="exp"><p>Guarda a instância e nunca muda. Vetores indexados de <b>1 a n</b> (posição 0 sobra) para casar com os ids do arquivo.</p>
+<ul><li><code>e[i]</code>: esplendor eᵢ</li><li><code>a[i]</code>: água normal aᵢ</li><li><code>f[i]</code>: água extra fᵢ</li>
+<li><code>adj[i]</code>: lista de vizinhos de i (portões, nos dois sentidos)</li><li><code>p</code>: Palácio, <code>H</code>: capacidade</li></ul></div></section><section class="block" id="read_instance"><h2>read_instance: lê o formato do professor<small>linhas 55–71</small></h2><div class="code"><pre><span class="ln"> 55</span> def read_instance(stream):
+<span class="ln"> 56</span>     &quot;&quot;&quot;Format: &#x27;n m p H&#x27;, n lines &#x27;e a f&#x27;, m lines &#x27;i j&#x27;.&quot;&quot;&quot;
+<span class="ln"> 57</span>     tok = stream.read().split()
+<span class="ln"> 58</span>     it = iter(tok)
+<span class="ln"> 59</span>     n, m, p, H = (int(next(it)) for _ in range(4))
+<span class="ln"> 60</span>     e = [0] * (n + 1)
+<span class="ln"> 61</span>     a = [0] * (n + 1)
+<span class="ln"> 62</span>     f = [0] * (n + 1)
+<span class="ln"> 63</span>     for i in range(1, n + 1):
+<span class="ln"> 64</span>         e[i], a[i], f[i] = int(next(it)), int(next(it)), int(next(it))
+<span class="ln"> 65</span>     adj = [[] for _ in range(n + 1)]
+<span class="ln"> 66</span>     for _ in range(m):
+<span class="ln"> 67</span>         i, j = int(next(it)), int(next(it))
+<span class="ln"> 68</span>         if i != j:
+<span class="ln"> 69</span>             adj[i].append(j)
+<span class="ln"> 70</span>             adj[j].append(i)
+<span class="ln"> 71</span>     return Instance(n, p, H, e, a, f, adj)</pre></div><div class="exp"><p>Lê todo o stdin e quebra em tokens. Formato:</p>
+<pre>n m p H
+e₁ a₁ f₁      ← n linhas
+...
+i j           ← m portões
+...</pre>
+<p>Cada portão entra em <code>adj</code> nos dois sentidos (linhas 69–70), porque o portão não tem direção. Laço <code>i == j</code> é ignorado.</p></div></section><section class="block" id="solution"><h2>Solution: o estado de uma solução<small>linhas 76–97</small></h2><div class="code"><pre><span class="ln"> 76</span> class Solution:
+<span class="ln"> 77</span>     &quot;&quot;&quot;Set C with parent tree, water totals and frontier kept incrementally.
+<span class="ln"> 78</span> 
+<span class="ln"> 79</span>     cnt[j]   : number of neighbors of j inside C
+<span class="ln"> 80</span>     frontier : sectors outside C with cnt &gt; 0 (candidates to enter C)
+<span class="ln"> 81</span>     f1 &gt;= f2 : two largest f among C (0 when missing)
+<span class="ln"> 82</span>     &quot;&quot;&quot;
+<span class="ln"> 83</span> 
+<span class="ln"> 84</span>     def __init__(self, inst):
+<span class="ln"> 85</span>         self.inst = inst
+<span class="ln"> 86</span>         n = inst.n
+<span class="ln"> 87</span>         self.inC = [False] * (n + 1)
+<span class="ln"> 88</span>         self.parent = [0] * (n + 1)
+<span class="ln"> 89</span>         self.children = [set() for _ in range(n + 1)]
+<span class="ln"> 90</span>         self.cnt = [0] * (n + 1)
+<span class="ln"> 91</span>         self.frontier = set()
+<span class="ln"> 92</span>         self.size = 0
+<span class="ln"> 93</span>         self.splendor = 0
+<span class="ln"> 94</span>         self.sum_a = 0
+<span class="ln"> 95</span>         self.f1 = 0
+<span class="ln"> 96</span>         self.f2 = 0
+<span class="ln"> 97</span>         self._insert(inst.p, 0)</pre></div><div class="exp"><p>Representa o conjunto <b>C</b> e mais algumas estruturas que deixam tudo rápido. <span class="o">Só duas funções alteram esses campos:</span> <a href="#_insert"><code>_insert</code></a> e <a href="#remove_subtree"><code>remove_subtree</code></a>.</p>
+<table><tr><th>campo</th><th>significado</th></tr>
+<tr><td><code>inC[i]</code></td><td>i ∈ C? (é o xᵢ da formulação)</td></tr>
+<tr><td><code>parent[i]</code></td><td>vizinho em C pelo qual i foi pendurado (0 = Palácio/fora)</td></tr>
+<tr><td><code>children[i]</code></td><td>setores pendurados em i</td></tr>
+<tr><td><code>cnt[j]</code></td><td>quantos vizinhos de j estão em C</td></tr>
+<tr><td><code>frontier</code></td><td>setores fora de C com cnt &gt; 0 = candidatos</td></tr>
+<tr><td><code>splendor</code></td><td>Σ eᵢ em C (objetivo)</td></tr>
+<tr><td><code>sum_a</code>, <code>f1</code>, <code>f2</code></td><td>Σ aᵢ em C e os dois maiores f em C</td></tr></table>
+<p>Linha 97: toda solução nasce com o Palácio dentro → restrição <b>x_p = 1</b>.</p></div></section><section class="block" id="copy"><h2>copy: cópia independente<small>linhas 99–112</small></h2><div class="code"><pre><span class="ln"> 99</span>     def copy(self):
+<span class="ln">100</span>         s = Solution.__new__(Solution)
+<span class="ln">101</span>         s.inst = self.inst
+<span class="ln">102</span>         s.inC = self.inC[:]
+<span class="ln">103</span>         s.parent = self.parent[:]
+<span class="ln">104</span>         s.children = [set(c) for c in self.children]
+<span class="ln">105</span>         s.cnt = self.cnt[:]
+<span class="ln">106</span>         s.frontier = set(self.frontier)
+<span class="ln">107</span>         s.size = self.size
+<span class="ln">108</span>         s.splendor = self.splendor
+<span class="ln">109</span>         s.sum_a = self.sum_a
+<span class="ln">110</span>         s.f1 = self.f1
+<span class="ln">111</span>         s.f2 = self.f2
+<span class="ln">112</span>         return s</pre></div><div class="exp"><p>Duplica todos os campos. Usada no laço do IGA para estragar uma cópia sem perder a solução atual (<a href="#iterated_greedy">linha 377</a>) e para guardar a melhor (linhas 369 e 382).</p>
+<p><code>Solution.__new__</code> cria o objeto sem rodar <code>__init__</code>, que inseriria o Palácio de novo.</p></div></section><section class="block" id="members"><h2>members e water<small>linhas 114–119</small></h2><div class="code"><pre><span class="ln">114</span>     def members(self):
+<span class="ln">115</span>         return [i for i in range(1, self.inst.n + 1) if self.inC[i]]
+<span class="ln">116</span> 
+<span class="ln">117</span>     def water(self):
+<span class="ln">118</span>         &quot;&quot;&quot;Worst-case water: normal water plus the two largest f in C.&quot;&quot;&quot;
+<span class="ln">119</span>         return self.sum_a + self.f1 + self.f2</pre></div><div class="exp"><p><code>members()</code>: a lista de C, em ordem crescente. É o que vai para a saída.</p>
+<p><code>water()</code>: a água do <b>pior caso</b> = <span class="b">sum_a</span> + <span class="o">f1 + f2</span>. É a restrição de água da formulação: como f ≥ 0, entre todos os pares T o pior é o dos dois maiores f.</p></div></section><section class="block" id="extra_water"><h2>extra_water: quanto custa colocar j<small>linhas 121–133</small></h2><div class="code"><pre><span class="ln">121</span>     def extra_water(self, j):
+<span class="ln">122</span>         &quot;&quot;&quot;Increase of worst-case water if j enters C.&quot;&quot;&quot;
+<span class="ln">123</span>         fj = self.inst.f[j]
+<span class="ln">124</span>         if fj &gt; self.f1:
+<span class="ln">125</span>             top2 = fj + self.f1
+<span class="ln">126</span>         elif fj &gt; self.f2:
+<span class="ln">127</span>             top2 = self.f1 + fj
+<span class="ln">128</span>         else:
+<span class="ln">129</span>             top2 = self.f1 + self.f2
+<span class="ln">130</span>         return self.inst.a[j] + top2 - (self.f1 + self.f2)
+<span class="ln">131</span> 
+<span class="ln">132</span>     def fits(self, j):
+<span class="ln">133</span>         return self.water() + self.extra_water(j) &lt;= self.inst.H</pre></div><div class="exp"><p>Calcula, <b>sem inserir</b>, quanto <code>water()</code> subiria se j entrasse.</p>
+<ul><li>fⱼ &gt; f1 → o novo par é (fⱼ, f1)</li><li>f1 ≥ fⱼ &gt; f2 → o novo par é (f1, fⱼ)</li><li>senão o par não muda</li></ul>
+<p>Resultado: aⱼ + (novo par − par atual). Exemplo: f1 = 5, f2 = 1, fⱼ = 6, aⱼ = 3 → 3 + (6+5 − 6) = 8.</p>
+<p><code>fits(j)</code> é o teste "cabe?". Hoje ninguém chama ela: <code>greedy_construct</code> faz a mesma conta direto (<a href="#greedy_construct">linha 239</a>).</p></div></section><section class="block" id="_insert"><h2>_insert e add: colocar um setor em C<small>linhas 135–158</small></h2><div class="code"><pre><span class="ln">135</span>     def _insert(self, j, par):
+<span class="ln">136</span>         inst = self.inst
+<span class="ln">137</span>         self.inC[j] = True
+<span class="ln">138</span>         self.parent[j] = par
+<span class="ln">139</span>         if par:
+<span class="ln">140</span>             self.children[par].add(j)
+<span class="ln">141</span>         self.size += 1
+<span class="ln">142</span>         self.splendor += inst.e[j]
+<span class="ln">143</span>         self.sum_a += inst.a[j]
+<span class="ln">144</span>         fj = inst.f[j]
+<span class="ln">145</span>         if fj &gt; self.f1:
+<span class="ln">146</span>             self.f1, self.f2 = fj, self.f1
+<span class="ln">147</span>         elif fj &gt; self.f2:
+<span class="ln">148</span>             self.f2 = fj
+<span class="ln">149</span>         self.frontier.discard(j)
+<span class="ln">150</span>         for k in inst.adj[j]:
+<span class="ln">151</span>             self.cnt[k] += 1
+<span class="ln">152</span>             if not self.inC[k]:
+<span class="ln">153</span>                 self.frontier.add(k)
+<span class="ln">154</span> 
+<span class="ln">155</span>     def add(self, j):
+<span class="ln">156</span>         &quot;&quot;&quot;Insert frontier sector j, hanging it on any neighbor in C.&quot;&quot;&quot;
+<span class="ln">157</span>         par = next(k for k in self.inst.adj[j] if self.inC[k])
+<span class="ln">158</span>         self._insert(j, par)</pre></div><div class="exp"><p><code>_insert(j, par)</code> faz a atualização incremental:</p>
+<ul><li>137–140: marca j em C e pendura j em <code>par</code> na árvore</li>
+<li>141–143: soma tamanho, esplendor e água normal</li>
+<li>144–148: atualiza o par f1 ≥ f2 em O(1)</li>
+<li>149–153: j sai da fronteira; cada vizinho ganha +1 em <code>cnt</code> e, se estiver fora de C, vira candidato</li></ul>
+<p><code>add(j)</code> acha um vizinho de j que já está em C e usa como pai (linha 157). <span class="o">É isto que garante a conexão</span>: todo setor entra ligado a alguém de C, então sempre existe caminho até o Palácio. Substitui as restrições de fluxo da formulação.</p>
+<p><code>refill_move</code> chama <code>_insert(i, par)</code> direto para devolver uma folha ao mesmo pai de antes.</p></div></section><section class="block" id="remove_subtree"><h2>remove_subtree: tirar i e quem depende dele<small>linhas 160–189</small></h2><div class="code"><pre><span class="ln">160</span>     def remove_subtree(self, i):
+<span class="ln">161</span>         &quot;&quot;&quot;Remove i and every sector hanging below it in the parent tree.&quot;&quot;&quot;
+<span class="ln">162</span>         inst = self.inst
+<span class="ln">163</span>         stack = [i]
+<span class="ln">164</span>         removed = []
+<span class="ln">165</span>         while stack:
+<span class="ln">166</span>             u = stack.pop()
+<span class="ln">167</span>             removed.append(u)
+<span class="ln">168</span>             stack.extend(self.children[u])
+<span class="ln">169</span>         par = self.parent[i]
+<span class="ln">170</span>         if par:
+<span class="ln">171</span>             self.children[par].discard(i)
+<span class="ln">172</span>         for u in removed:
+<span class="ln">173</span>             self.inC[u] = False
+<span class="ln">174</span>             self.children[u] = set()
+<span class="ln">175</span>             self.parent[u] = 0
+<span class="ln">176</span>             self.size -= 1
+<span class="ln">177</span>             self.splendor -= inst.e[u]
+<span class="ln">178</span>             self.sum_a -= inst.a[u]
+<span class="ln">179</span>             for k in inst.adj[u]:
+<span class="ln">180</span>                 self.cnt[k] -= 1
+<span class="ln">181</span>         # frontier and top-2 f are rebuilt locally
+<span class="ln">182</span>         for u in removed:
+<span class="ln">183</span>             if self.cnt[u] &gt; 0:
+<span class="ln">184</span>                 self.frontier.add(u)
+<span class="ln">185</span>             for k in inst.adj[u]:
+<span class="ln">186</span>                 if not self.inC[k] and self.cnt[k] == 0:
+<span class="ln">187</span>                     self.frontier.discard(k)
+<span class="ln">188</span>         self._recompute_top2()
+<span class="ln">189</span>         return removed</pre></div><div class="exp"><p>Remove i e todos os setores pendurados abaixo dele na árvore. Assim C continua conexo sem precisar testar nada.</p>
+<ul><li>163–168: busca em profundidade pelos <code>children</code> e junta a subárvore em <code>removed</code></li>
+<li>169–171: desliga i do pai</li>
+<li>173–180: desfaz o que <code>_insert</code> fez, setor por setor</li>
+<li>181–187: arruma a fronteira: setor removido que ainda tem vizinho em C volta a ser candidato; vizinho que ficou sem nenhum vizinho em C deixa de ser</li>
+<li>188: recalcula f1 e f2, porque não dá para saber o novo segundo maior sem olhar C inteiro</li></ul>
+<p>Se i é folha, sai só i. É assim que <code>swap_move</code>, <code>refill_move</code> e o modo <code>leaves</code> de <code>destroy</code> usam a função. Nos modos <code>budget</code> e <code>subtree</code> a subárvore inteira sai, inclusive setores que tinham outro caminho até p por portões fora da árvore. A remontagem pode recolocá-los.</p></div></section><section class="block" id="_recompute_top2"><h2>_recompute_top2<small>linhas 191–201</small></h2><div class="code"><pre><span class="ln">191</span>     def _recompute_top2(self):
+<span class="ln">192</span>         f = self.inst.f
+<span class="ln">193</span>         f1 = f2 = 0
+<span class="ln">194</span>         for i in range(1, self.inst.n + 1):
+<span class="ln">195</span>             if self.inC[i]:
+<span class="ln">196</span>                 fi = f[i]
+<span class="ln">197</span>                 if fi &gt; f1:
+<span class="ln">198</span>                     f1, f2 = fi, f1
+<span class="ln">199</span>                 elif fi &gt; f2:
+<span class="ln">200</span>                     f2 = fi
+<span class="ln">201</span>         self.f1, self.f2 = f1, f2</pre></div><div class="exp"><p>Percorre C e acha os dois maiores f. O(n). Só é chamada na remoção.</p></div></section><section class="block" id="is_valid"><h2>is_valid: conferência independente<small>linhas 203–220</small></h2><div class="code"><pre><span class="ln">203</span>     def is_valid(self):
+<span class="ln">204</span>         &quot;&quot;&quot;Full check from scratch: palace, connectivity, every |F| &lt;= 2.&quot;&quot;&quot;
+<span class="ln">205</span>         inst = self.inst
+<span class="ln">206</span>         C = self.members()
+<span class="ln">207</span>         if not self.inC[inst.p]:
+<span class="ln">208</span>             return False
+<span class="ln">209</span>         seen = {inst.p}
+<span class="ln">210</span>         stack = [inst.p]
+<span class="ln">211</span>         while stack:
+<span class="ln">212</span>             u = stack.pop()
+<span class="ln">213</span>             for k in inst.adj[u]:
+<span class="ln">214</span>                 if self.inC[k] and k not in seen:
+<span class="ln">215</span>                     seen.add(k)
+<span class="ln">216</span>                     stack.append(k)
+<span class="ln">217</span>         if len(seen) != len(C):
+<span class="ln">218</span>             return False
+<span class="ln">219</span>         fs = sorted((inst.f[i] for i in C), reverse=True)
+<span class="ln">220</span>         return sum(inst.a[i] for i in C) + sum(fs[:2]) &lt;= inst.H</pre></div><div class="exp"><p>Refaz tudo do zero, <b>sem usar</b> os campos incrementais, para pegar bugs:</p>
+<ul><li>207: o Palácio está em C</li><li>209–218: busca no grafo a partir de p andando só dentro de C; se não alcança todos, C está desconexo</li>
+<li>219–220: ordena f, soma os dois maiores e compara com H</li></ul>
+<p>É chamada uma vez no fim (<a href="#main">linha 443</a>). Se falhar, o programa para com erro.</p></div></section><section class="block" id="greedy_construct"><h2>greedy_construct: montar / remontar / adicionar<small>linhas 225–256</small></h2><div class="code"><pre><span class="ln">225</span> def greedy_construct(sol, rng, alpha, record=False):
+<span class="ln">226</span>     &quot;&quot;&quot;Add frontier sectors by ratio e_j / extra water until none fits.
+<span class="ln">227</span> 
+<span class="ln">228</span>     alpha = 0 is pure greedy; otherwise pick at random from the RCL
+<span class="ln">229</span>     {j : ratio_j &gt;= best - alpha * (best - worst)}.
+<span class="ln">230</span>     &quot;&quot;&quot;
+<span class="ln">231</span>     e = sol.inst.e
+<span class="ln">232</span>     H = sol.inst.H
+<span class="ln">233</span>     added = []
+<span class="ln">234</span>     while True:
+<span class="ln">235</span>         w = sol.water()
+<span class="ln">236</span>         cands = []
+<span class="ln">237</span>         for j in sol.frontier:
+<span class="ln">238</span>             dw = sol.extra_water(j)
+<span class="ln">239</span>             if w + dw &lt;= H:
+<span class="ln">240</span>                 ratio = math.inf if dw == 0 else e[j] / dw
+<span class="ln">241</span>                 cands.append((ratio, j))
+<span class="ln">242</span>         if not cands:
+<span class="ln">243</span>             return added if record else sol
+<span class="ln">244</span>         if alpha &lt;= 0:
+<span class="ln">245</span>             j = max(cands)[1]
+<span class="ln">246</span>         else:
+<span class="ln">247</span>             best = max(c[0] for c in cands)
+<span class="ln">248</span>             worst = min(c[0] for c in cands)
+<span class="ln">249</span>             if math.isinf(best):
+<span class="ln">250</span>                 rcl = [j for r, j in cands if math.isinf(r)]
+<span class="ln">251</span>             else:
+<span class="ln">252</span>                 thr = best - alpha * (best - worst)
+<span class="ln">253</span>                 rcl = [j for r, j in cands if r &gt;= thr]
+<span class="ln">254</span>             j = rng.choice(sorted(rcl))
+<span class="ln">255</span>         sol.add(j)
+<span class="ln">256</span>         added.append(j)</pre></div><div class="exp"><p>Repete até nenhum candidato caber:</p>
+<ul><li>237–241: para cada j da fronteira, <code>dw = extra_water(j)</code>. Se cabe, nota = <b>eⱼ / dw</b> (∞ se dw = 0)</li>
+<li>242–243: ninguém cabe → para</li>
+<li>244–245: <b>α = 0</b>: pega a maior nota (empate: maior id)</li>
+<li>247–254: <b>α &gt; 0</b>: lista restrita = notas ≥ melhor − α·(melhor − pior), e sorteia uma. α = 1 aceita qualquer candidato</li>
+<li>255–256: <code>add(j)</code> e anota j em <code>added</code></li></ul>
+<p>Com <code>record=True</code> devolve a lista <code>added</code> em vez da solução. Só <code>refill_move</code> usa isso, para saber o que desfazer.</p>
+<p>Usada em quatro lugares: solução inicial (α = 0, dá o <b>SI</b>), remontagem do IGA (α do usuário, padrão 0,7), "adicionar" da busca local (α = 0) e reposição (α = 0).</p>
+<p><code>sorted(rcl)</code> deixa a ordem fixa antes do sorteio, para a semente reproduzir a execução.</p></div></section><section class="block" id="swap_move"><h2>swap_move: trocar uma folha<small>linhas 259–288</small></h2><div class="code"><pre><span class="ln">259</span> def swap_move(sol, rng):
+<span class="ln">260</span>     &quot;&quot;&quot;Remove one leaf i (p excluded), insert the best j with e_j &gt; e_i that
+<span class="ln">261</span>     fits and stays connected. First leaf (random order) with a move wins.&quot;&quot;&quot;
+<span class="ln">262</span>     inst = sol.inst
+<span class="ln">263</span>     e, f = inst.e, inst.f
+<span class="ln">264</span>     leaves = [i for i in sol.members()
+<span class="ln">265</span>               if i != inst.p and not sol.children[i]]
+<span class="ln">266</span>     rng.shuffle(leaves)
+<span class="ln">267</span>     for i in leaves:
+<span class="ln">268</span>         # water of C \ {i}: recompute top-2 f without i
+<span class="ln">269</span>         fs = sorted((f[k] for k in sol.members() if k != i), reverse=True)
+<span class="ln">270</span>         sum_a = sol.sum_a - inst.a[i]
+<span class="ln">271</span>         top = fs[:2] + [0] * (2 - len(fs[:2]))
+<span class="ln">272</span>         nbr_i = set(inst.adj[i])
+<span class="ln">273</span>         best_j = None
+<span class="ln">274</span>         for j in sol.frontier:
+<span class="ln">275</span>             if e[j] &lt;= e[i] or (best_j is not None and e[j] &lt;= e[best_j]):
+<span class="ln">276</span>                 continue
+<span class="ln">277</span>             if sol.cnt[j] - (1 if j in nbr_i else 0) &lt;= 0:
+<span class="ln">278</span>                 continue  # only connected through i
+<span class="ln">279</span>             fj = f[j]
+<span class="ln">280</span>             t2 = (fj + top[0] if fj &gt; top[0] else
+<span class="ln">281</span>                   top[0] + fj if fj &gt; top[1] else top[0] + top[1])
+<span class="ln">282</span>             if sum_a + inst.a[j] + t2 &lt;= inst.H:
+<span class="ln">283</span>                 best_j = j
+<span class="ln">284</span>         if best_j is not None:
+<span class="ln">285</span>             sol.remove_subtree(i)  # i is a leaf: removes only i
+<span class="ln">286</span>             sol.add(best_j)
+<span class="ln">287</span>             return True
+<span class="ln">288</span>     return False</pre></div><div class="exp"><p>Procura <b>uma</b> troca que melhora: tira a folha i e põe j.</p>
+<ul><li>264–266: folhas = setores ≠ p sem filhos na árvore. Tirar uma folha nunca desconecta C. A ordem é embaralhada</li>
+<li>269–271: água de C sem i: <code>sum_a − aᵢ</code> e os dois maiores f sem i</li>
+<li>275: só interessa j com eⱼ &gt; eᵢ (melhora) e melhor que o j já achado</li>
+<li>277: <code>cnt[j]</code> menos 1 se j é vizinho de i. Se der 0, j só encostava em C por i → depois da troca ficaria solto</li>
+<li>279–282: mesma conta de <code>extra_water</code>, mas sobre C sem i</li>
+<li>284–287: aplica a primeira folha que tem troca: <code>remove_subtree(i)</code> (só i, pois é folha) e <code>add(j)</code></li></ul>
+<p>Como eⱼ &gt; eᵢ sempre, cada troca aumenta o esplendor, então as trocas não ficam em ciclo.</p></div></section><section class="block" id="refill_move"><h2>refill_move: reposição (tira uma folha, enche de novo)<small>linhas 291–308</small></h2><div class="code"><pre><span class="ln">291</span> def refill_move(sol, rng):
+<span class="ln">292</span>     &quot;&quot;&quot;Remove one leaf i (p excluded) and refill C greedily (alpha 0).
+<span class="ln">293</span>     Keep the change if the splendor increases, otherwise undo it.
+<span class="ln">294</span>     First improving leaf (random order) wins.&quot;&quot;&quot;
+<span class="ln">295</span>     leaves = [i for i in sol.members()
+<span class="ln">296</span>               if i != sol.inst.p and not sol.children[i]]
+<span class="ln">297</span>     rng.shuffle(leaves)
+<span class="ln">298</span>     for i in leaves:
+<span class="ln">299</span>         old = sol.splendor
+<span class="ln">300</span>         par = sol.parent[i]
+<span class="ln">301</span>         sol.remove_subtree(i)  # i is a leaf: removes only i
+<span class="ln">302</span>         added = greedy_construct(sol, rng, 0.0, record=True)
+<span class="ln">303</span>         if sol.splendor &gt; old:
+<span class="ln">304</span>             return True
+<span class="ln">305</span>         for j in reversed(added):  # undo: each j is a leaf when removed
+<span class="ln">306</span>             sol.remove_subtree(j)
+<span class="ln">307</span>         sol._insert(i, par)
+<span class="ln">308</span>     return False</pre></div><div class="exp"><p>Movimento novo, entrou depois da calibração. A troca põe <b>um</b> setor no lugar de outro. A reposição deixa a construção gulosa encher o espaço que a folha liberou, com quantos setores couberem.</p>
+<ul><li>295–297: folhas ≠ p, em ordem aleatória (igual à troca)</li>
+<li>299–301: guarda o esplendor e o pai da folha i e tira i</li>
+<li>302: enche com <code>greedy_construct</code> (α = 0, <code>record=True</code>), que devolve a lista do que entrou</li>
+<li>303–304: esplendor subiu → fica assim e termina</li>
+<li>305–307: senão desfaz: tira os setores que entraram, do último ao primeiro (cada um é folha nessa hora), e devolve i ao mesmo pai com <code>_insert</code></li></ul>
+<p>Para que serve: uma folha com f alto pode ser um dos dois maiores f e travar muita água. Tirando ela, f1 + f2 cai e às vezes cabem dois ou três setores que juntos valem mais. A troca não acha isso, porque exige um j só com eⱼ &gt; eᵢ.</p>
+<p>A folha i também volta para a fronteira, então o guloso pode escolher i de novo. Nesse caso o esplendor não sobe e a tentativa é desfeita.</p></div></section><section class="block" id="local_search"><h2>local_search: ajuste fino<small>linhas 311–319</small></h2><div class="code"><pre><span class="ln">311</span> def local_search(sol, rng, refill=False):
+<span class="ln">312</span>     &quot;&quot;&quot;Alternate &#x27;add&#x27; (greedy fill) and &#x27;swap&#x27; until no swap improves.
+<span class="ln">313</span>     With refill=True, also try &#x27;refill&#x27; moves when swap is exhausted.&quot;&quot;&quot;
+<span class="ln">314</span>     greedy_construct(sol, rng, 0.0)
+<span class="ln">315</span>     while True:
+<span class="ln">316</span>         while swap_move(sol, rng):
+<span class="ln">317</span>             greedy_construct(sol, rng, 0.0)
+<span class="ln">318</span>         if not (refill and refill_move(sol, rng)):
+<span class="ln">319</span>             return sol</pre></div><div class="exp"><ul><li>314: adiciona tudo que couber (<code>greedy_construct</code> com α = 0)</li>
+<li>316–317: tenta uma troca; se trocou, sobrou água ou fronteira nova, então adiciona de novo. Repete até nenhuma troca melhorar</li>
+<li>318–319: com <code>refill=True</code> (padrão do programa), tenta uma reposição. Se melhorou, volta às trocas. Se não, termina</li></ul>
+<p>No fim, C é ótimo local para "adicionar", "trocar" e "repor". O parâmetro <code>refill</code> da função vale <code>False</code>, mas <code>main</code> passa <code>True</code> a menos que se use <code>--no-refill</code>.</p></div></section><section class="block" id="destroy"><h2>destroy: estragar uma fração β<small>linhas 322–354</small></h2><div class="code"><pre><span class="ln">322</span> def destroy(sol, rng, beta, mode=&quot;leaves&quot;):
+<span class="ln">323</span>     &quot;&quot;&quot;Destroy part of C, keeping it connected and with the palace.
+<span class="ln">324</span> 
+<span class="ln">325</span>     mode &quot;leaves&quot;  : remove exactly k = ceil(beta * (|C| - 1)) sectors, one
+<span class="ln">326</span>                      random leaf of the parent tree at a a time (a leaf never
+<span class="ln">327</span>                      disconnects C; its parent may become a new leaf).
+<span class="ln">328</span>     mode &quot;subtree&quot; : pick k random sectors and remove each with its whole
+<span class="ln">329</span>                      subtree. Removes far more than k when the tree is deep.
+<span class="ln">330</span>     mode &quot;budget&quot;  : remove random sectors with their subtrees until at
+<span class="ln">331</span>                      least k sectors are gone (may overshoot by one subtree).
+<span class="ln">332</span>     &quot;&quot;&quot;
+<span class="ln">333</span>     others = [i for i in sol.members() if i != sol.inst.p]
+<span class="ln">334</span>     k = min(len(others), math.ceil(beta * len(others)))
+<span class="ln">335</span>     if mode == &quot;budget&quot;:
+<span class="ln">336</span>         n0 = sol.size
+<span class="ln">337</span>         while n0 - sol.size &lt; k:
+<span class="ln">338</span>             i = rng.choice(others)
+<span class="ln">339</span>             if sol.inC[i]:
+<span class="ln">340</span>                 sol.remove_subtree(i)
+<span class="ln">341</span>         return sol
+<span class="ln">342</span>     if mode == &quot;subtree&quot;:
+<span class="ln">343</span>         for i in rng.sample(others, k):
+<span class="ln">344</span>             if sol.inC[i]:  # may already be gone with an ancestor&#x27;s subtree
+<span class="ln">345</span>                 sol.remove_subtree(i)
+<span class="ln">346</span>         return sol
+<span class="ln">347</span>     leaves = [i for i in others if not sol.children[i]]
+<span class="ln">348</span>     for _ in range(k):
+<span class="ln">349</span>         i = leaves.pop(rng.randrange(len(leaves)))
+<span class="ln">350</span>         par = sol.parent[i]
+<span class="ln">351</span>         sol.remove_subtree(i)  # i is a leaf: removes only i
+<span class="ln">352</span>         if par != sol.inst.p and not sol.children[par]:
+<span class="ln">353</span>             leaves.append(par)
+<span class="ln">354</span>     return sol</pre></div><div class="exp"><p>333–334: k = ⌈β·(|C| − 1)⌉. O Palácio nunca é sorteado. Três modos (<code>--destroy</code>):</p>
+<ul><li><b>budget</b> (335–341, padrão): sorteia setores e tira cada um com a subárvore até sair <b>pelo menos</b> k. Pode passar de k, por causa da última subárvore</li>
+<li><b>subtree</b> (342–346, o da proposta): sorteia k setores e tira cada um com a subárvore. Linha 344: um sorteado pode já ter saído com um ancestral; aí pula</li>
+<li><b>leaves</b> (347–354): tira exatamente k folhas, uma por vez. Quando o pai vira folha, ele entra no sorteio</li></ul>
+<p>Por que três modos: a árvore de pais é profunda, então no modo <code>subtree</code> cada sorteio leva muita coisa junto. Medido no jifc01 (300 destruições por caso, <code>results/analysis/destroy-fraction.csv</code>): com β = 0,3 o modo <code>subtree</code> tira em média 92% de C, e com β = 0,05 ainda tira 52%. O <code>budget</code> com β = 0,05 tira 24% em média e o <code>leaves</code> tira exatamente k. Na calibração a melhor configuração foi <code>budget</code> com β = 0,05.</p>
+<p>O parâmetro <code>mode</code> da função vale <code>"leaves"</code>, mas <code>main</code> passa <code>"budget"</code> por padrão.</p></div></section><section class="block" id="iterated_greedy"><h2>iterated_greedy: o laço do IGA<small>linhas 359–400</small></h2><div class="code"><pre><span class="ln">359</span> def iterated_greedy(inst, alpha, beta, max_non_improving, max_time, seed,
+<span class="ln">360</span>                     use_local_search=True, destroy_mode=&quot;leaves&quot;,
+<span class="ln">361</span>                     trace=None, refill=False):
+<span class="ln">362</span>     rng = random.Random(seed)
+<span class="ln">363</span>     start = time.perf_counter()
+<span class="ln">364</span> 
+<span class="ln">365</span>     cur = greedy_construct(Solution(inst), rng, 0.0)
+<span class="ln">366</span>     initial = cur.splendor
+<span class="ln">367</span>     if use_local_search:
+<span class="ln">368</span>         local_search(cur, rng, refill)
+<span class="ln">369</span>     best = cur.copy()
+<span class="ln">370</span>     best_time = time.perf_counter() - start
+<span class="ln">371</span> 
+<span class="ln">372</span>     it = 0
+<span class="ln">373</span>     non_improving = 0
+<span class="ln">374</span>     while (non_improving &lt; max_non_improving
+<span class="ln">375</span>            and time.perf_counter() - start &lt; max_time):
+<span class="ln">376</span>         it += 1
+<span class="ln">377</span>         new = destroy(cur.copy(), rng, beta, destroy_mode)
+<span class="ln">378</span>         greedy_construct(new, rng, alpha)
+<span class="ln">379</span>         if use_local_search:
+<span class="ln">380</span>             local_search(new, rng, refill)
+<span class="ln">381</span>         if new.splendor &gt; best.splendor:
+<span class="ln">382</span>             best = new.copy()
+<span class="ln">383</span>             best_time = time.perf_counter() - start
+<span class="ln">384</span>             non_improving = 0
+<span class="ln">385</span>         else:
+<span class="ln">386</span>             non_improving += 1
+<span class="ln">387</span>         if new.splendor &gt;= cur.splendor:
+<span class="ln">388</span>             cur = new
+<span class="ln">389</span>         if trace is not None:
+<span class="ln">390</span>             trace.append((it, time.perf_counter() - start, new.splendor,
+<span class="ln">391</span>                           cur.splendor, best.splendor))
+<span class="ln">392</span> 
+<span class="ln">393</span>     stats = {
+<span class="ln">394</span>         &quot;SI&quot;: initial,
+<span class="ln">395</span>         &quot;SF&quot;: best.splendor,
+<span class="ln">396</span>         &quot;iterations&quot;: it,
+<span class="ln">397</span>         &quot;time&quot;: time.perf_counter() - start,
+<span class="ln">398</span>         &quot;time_best&quot;: best_time,
+<span class="ln">399</span>     }
+<span class="ln">400</span>     return best, stats</pre></div><div class="exp"><ul><li>362: gerador aleatório com a semente</li>
+<li>365–366: solução inicial gulosa → <b>SI</b> (antes da busca local)</li>
+<li>368–370: busca local; a melhor C* começa nela</li>
+<li>374–375: <b>parada</b>: N iterações seguidas sem melhorar C* (padrão 1000) ou tempo (padrão 60 s)</li>
+<li>377–380: estraga uma <b>cópia</b> da atual, remonta com α, ajuste fino</li>
+<li>381–386: melhorou C*? guarda e zera o contador. Senão, conta +1</li>
+<li>387–388: <b>aceitação</b>: a nova vira atual se não for pior (≥)</li>
+<li>389–391: se recebeu uma lista <code>trace</code>, anota (iteração, tempo, nova, atual, melhor) a cada volta</li>
+<li>393–400: estatísticas para a tabela: SI, SF, iterações, tempo total e tempo até achar a melhor</li></ul>
+<p>Os valores padrão dos argumentos (<code>destroy_mode="leaves"</code>, <code>refill=False</code>) não são os do programa. Quem decide é <a href="#main"><code>main</code></a>.</p></div></section><section class="block" id="main"><h2>main: linha de comando, entrada e saída<small>linhas 405–458</small></h2><div class="code"><pre><span class="ln">405</span> def main():
+<span class="ln">406</span>     ap = argparse.ArgumentParser(
+<span class="ln">407</span>         description=&quot;IGA for JIFC. Instance from stdin, best solution to &quot;
+<span class="ln">408</span>                     &quot;stdout and to OUTPUT.&quot;)
+<span class="ln">409</span>     ap.add_argument(&quot;output&quot;, help=&quot;file to write the best solution&quot;)
+<span class="ln">410</span>     ap.add_argument(&quot;--alpha&quot;, type=float, default=0.7,
+<span class="ln">411</span>                     help=&quot;RCL width in reconstruction, in [0,1] (0.7)&quot;)
+<span class="ln">412</span>     ap.add_argument(&quot;--beta&quot;, type=float, default=0.05,
+<span class="ln">413</span>                     help=&quot;fraction of C destroyed per iteration (0.05)&quot;)
+<span class="ln">414</span>     ap.add_argument(&quot;--max-non-improving&quot;, type=int, default=1000,
+<span class="ln">415</span>                     help=&quot;stop after N iterations without improving (1000)&quot;)
+<span class="ln">416</span>     ap.add_argument(&quot;--max-time&quot;, type=float, default=60.0,
+<span class="ln">417</span>                     help=&quot;time limit in seconds (60)&quot;)
+<span class="ln">418</span>     ap.add_argument(&quot;--seed&quot;, type=int, default=125,
+<span class="ln">419</span>                     help=&quot;random seed (125)&quot;)
+<span class="ln">420</span>     ap.add_argument(&quot;--no-local-search&quot;, action=&quot;store_true&quot;,
+<span class="ln">421</span>                     help=&quot;disable add/swap local search&quot;)
+<span class="ln">422</span>     ap.add_argument(&quot;--destroy&quot;, choices=[&quot;leaves&quot;, &quot;budget&quot;, &quot;subtree&quot;],
+<span class="ln">423</span>                     default=&quot;budget&quot;,
+<span class="ln">424</span>                     help=&quot;destruction mode (budget)&quot;)
+<span class="ln">425</span>     ap.add_argument(&quot;--refill&quot;, action=argparse.BooleanOptionalAction,
+<span class="ln">426</span>                     default=True,
+<span class="ln">427</span>                     help=&quot;use the refill move in the local search (on)&quot;)
+<span class="ln">428</span>     ap.add_argument(&quot;--trace&quot;, default=&quot;&quot;,
+<span class="ln">429</span>                     help=&quot;CSV file for per-iteration values (optional)&quot;)
+<span class="ln">430</span>     args = ap.parse_args()
+<span class="ln">431</span> 
+<span class="ln">432</span>     inst = read_instance(sys.stdin)
+<span class="ln">433</span>     trace = [] if args.trace else None
+<span class="ln">434</span>     best, st = iterated_greedy(inst, args.alpha, args.beta,
+<span class="ln">435</span>                                args.max_non_improving, args.max_time,
+<span class="ln">436</span>                                args.seed, not args.no_local_search,
+<span class="ln">437</span>                                args.destroy, trace, args.refill)
+<span class="ln">438</span>     if args.trace:
+<span class="ln">439</span>         with open(args.trace, &quot;w&quot;) as fh:
+<span class="ln">440</span>             fh.write(&quot;iteration,time,new,current,best\n&quot;)
+<span class="ln">441</span>             for row in trace:
+<span class="ln">442</span>                 fh.write(&quot;%d,%.4f,%d,%d,%d\n&quot; % row)
+<span class="ln">443</span>     assert best.is_valid(), &quot;invalid final solution&quot;
+<span class="ln">444</span> 
+<span class="ln">445</span>     line = &quot; &quot;.join(map(str, best.members()))
+<span class="ln">446</span>     with open(args.output, &quot;w&quot;) as fh:
+<span class="ln">447</span>         fh.write(line + &quot;\n&quot;)
+<span class="ln">448</span>     print(line)
+<span class="ln">449</span>     print(f&quot;SI {st[&#x27;SI&#x27;]} SF {st[&#x27;SF&#x27;]} water {best.water()}/{inst.H} &quot;
+<span class="ln">450</span>           f&quot;size {best.size} iterations {st[&#x27;iterations&#x27;]} &quot;
+<span class="ln">451</span>           f&quot;time {st[&#x27;time&#x27;]:.2f} time_best {st[&#x27;time_best&#x27;]:.2f} &quot;
+<span class="ln">452</span>           f&quot;seed {args.seed} alpha {args.alpha} beta {args.beta} &quot;
+<span class="ln">453</span>           f&quot;destroy {args.destroy} refill {int(args.refill)}&quot;,
+<span class="ln">454</span>           file=sys.stderr)
+<span class="ln">455</span> 
+<span class="ln">456</span> 
+<span class="ln">457</span> if __name__ == &quot;__main__&quot;:
+<span class="ln">458</span>     main()</pre></div><div class="exp"><ul><li>406–430: argumentos. O 1º posicional é o arquivo da solução (regra do professor); o resto tem valor padrão: α 0,7, β 0,05, 1000 iterações sem melhora, 60 s, semente 125, <code>--destroy budget</code> (linha 422), <code>--refill</code> ligado (linha 425, desliga com <code>--no-refill</code>)</li>
+<li>432: instância lida do <b>stdin</b></li>
+<li>433–437: roda o IGA. Com <code>--trace arquivo.csv</code> (linha 428) passa uma lista para guardar a trajetória</li>
+<li>438–442: grava essa trajetória em CSV: <code>iteration,time,new,current,best</code></li>
+<li>443: <code>is_valid</code> no resultado</li>
+<li>445–448: grava a solução no arquivo e imprime no <b>stdout</b> (ids em ordem, numa linha)</li>
+<li>449–454: estatísticas e parâmetros usados no <b>stderr</b>, para não misturar com a solução</li></ul></div></section>
+</div></body></html>
