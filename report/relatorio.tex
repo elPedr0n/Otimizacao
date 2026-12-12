@@ -261,14 +261,20 @@ partir de $\{p\}$ com $\alpha = 0$; seu valor é o SI das tabelas.
 
 \subsection{Busca local}
 
-A busca local usa dois movimentos. A inserção é a construção com
+A busca local usa três movimentos. A inserção é a construção com
 $\alpha = 0$, que preenche a água restante. A troca remove uma folha
 $i \ne p$ da árvore e insere o setor $j$ da fronteira de maior
 esplendor tal que $e_j > e_i$, $j$ tem vizinho em $C \setminus \{i\}$ e
 $w(C \setminus \{i\} \cup \{j\}) \le H$. As folhas são examinadas em
 ordem aleatória e a primeira folha com troca válida é usada. Remover uma
-folha não desconecta $C$. Após cada troca aplica-se a inserção, e a
-busca termina quando nenhuma troca é possível. Como cada troca aumenta o
+folha não desconecta $C$. Após cada troca aplica-se a inserção. Quando
+não há troca, a reposição remove uma folha $i \ne p$, aplica a inserção
+e mantém o resultado se o esplendor aumentou; caso contrário, desfaz as
+inserções e devolve $i$. Também aqui as folhas são examinadas em ordem
+aleatória e vale a primeira que melhora. A reposição permite trocar um
+setor de $f_i$ alto, que eleva $f^1 + f^2$, por vários setores que
+juntos valem mais, o que a troca não faz. A busca termina quando nenhum
+dos movimentos melhora a solução; como cada movimento aceito aumenta o
 esplendor, o processo é finito.
 
 \subsection{Destruição}
@@ -310,8 +316,10 @@ são definidos pela linha de comando.
 
 \subsection{Escolha dos parâmetros}
 
-\todo{Resultado da calibração: modo de destruição, $\alpha$ e $\beta$
-escolhidos e por quê, com referência à Tabela/Figura de calibração.}
+A configuração usada nos experimentos finais é a de menor desvio médio
+na calibração da Seção~\ref{sec:calib}: destruição por subárvores até
+$k$, $\beta = 0{,}05$, $\alpha = 0{,}7$ e busca local com reposição. Esses
+são os valores padrão do programa.
 
 %----------------------------------------------------------------------
 \section{Resultados e análise}\label{sec:res}
@@ -334,25 +342,60 @@ $100(SF - SI)/SI$, o desvio é $100(BKV - SF)/BKV$ e o gap do solver é
 $100(LS - z)/z$, com $LS$ o melhor limite e $z$ o valor da melhor
 solução.
 
-\subsection{Calibração}
+\subsection{Calibração}\label{sec:calib}
 
-A calibração testou $\alpha \in \{0; 0{,}1; 0{,}3\}$,
-$\beta \in \{0{,}05; 0{,}1; 0{,}2; 0{,}3\}$ e os três modos de
-destruição nas instâncias \texttt{jifc01}, \texttt{jifc06} e
-\texttt{jifc11}, com as sementes 125 e 625 e os critérios de parada da
-Seção~\ref{sec:iga}. \todo{observações da calibração}
+Quanto cada modo de destruição remove de fato? Medimos 300 destruições
+de uma mesma solução da \texttt{jifc01} (construção e busca local,
+semente 125) para cada modo e $\beta$. Com $\beta = 0{,}3$, o modo da
+proposta (subárvores) remove em média 92\% de $C$, e com
+$\beta = 0{,}05$ ainda remove 52\%, porque a árvore de pais é profunda.
+O modo de subárvores até $k$ remove de 24\% a 50\%, e o modo de folhas
+remove exatamente $k$ setores. Com o modo da proposta, cada iteração é
+quase uma nova construção, o que motivou os outros dois modos.
 
-\IfFileExists{tables/calibration.tex}{\input{tables/calibration.tex}}{%
-\begin{center}\todo{tables/calibration.tex}\end{center}}
+A calibração foi feita em três rodadas nas instâncias \texttt{jifc01},
+\texttt{jifc06} e \texttt{jifc11}, uma de cada tamanho, com as sementes
+125 e 625 e os critérios de parada da Seção~\ref{sec:iga}, ou seja,
+seis execuções por configuração. A primeira rodada testou
+$\alpha \in \{0; 0{,}1; 0{,}3\}$, $\beta \in \{0{,}05; 0{,}1; 0{,}2;
+0{,}3\}$ e os três modos, sem reposição. O melhor $\alpha$ foi o maior
+da grade, então a segunda rodada estendeu $\alpha$ para 0,5 e 0,7 e
+testou a reposição nos modos de folhas e de subárvores até $k$, com
+$\beta \le 0{,}2$. A terceira testou $\alpha = 0{,}9$ nas melhores
+combinações. A Figura~\ref{fig:calib} mostra o desvio médio do BKV de
+cada configuração e a Tabela~\ref{tab:calib}, as oito melhores.
 
 \begin{figure}[ht]
 \centering
 \IfFileExists{figures/calibracao.pdf}{%
 \includegraphics[width=\textwidth]{figures/calibracao.pdf}}{%
 \todo{figures/calibracao.pdf}}
-\caption{\todo{legenda da figura de calibração}}
+\caption{Desvio médio do BKV na calibração (\texttt{jifc01},
+\texttt{jifc06} e \texttt{jifc11}, sementes 125 e 625).}
 \label{fig:calib}
 \end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{As oito melhores configurações da calibração (média de seis
+execuções).}\label{tab:calib}
+\IfFileExists{tables/calibration.tex}{\input{tables/calibration.tex}}{%
+\todo{tables/calibration.tex}}
+\end{table}
+
+Sem reposição, $\alpha = 0$ é a pior escolha em 10 das 12 combinações
+de modo e $\beta$, e $\alpha = 0{,}3$ é a melhor em 9 delas; o melhor
+resultado, 0,50\%, vem do modo de folhas com $\alpha = 0{,}3$ e
+$\beta = 0{,}1$. A reposição reduz o desvio em 17 dos 18 pares de
+configurações testados com e sem ela, e as 12 melhores configurações a
+usam. A melhor foi subárvores até $k$ com $\alpha = 0{,}7$,
+$\beta = 0{,}05$ e reposição, com 0,04\%. A diferença para as seguintes
+(0,09\% e 0,17\%) é menor que a variação entre as duas sementes de uma
+mesma instância nas oito melhores configurações (0,37 ponto percentual
+em média, até 1,39). A calibração separa os grupos (com ou sem
+reposição, $\alpha$ pequeno ou grande), mas não as melhores
+configurações entre si.
+
 
 \subsection{Resultados finais}
 
