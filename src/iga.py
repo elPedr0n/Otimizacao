@@ -288,20 +288,46 @@ def local_search(sol, rng):
     return sol
 
 
-def destroy(sol, rng, beta):
-    """Remove ceil(beta * (|C| - 1)) random sectors with their subtrees."""
+def destroy(sol, rng, beta, mode="leaves"):
+    """Destroy part of C, keeping it connected and with the palace.
+
+    mode "leaves"  : remove exactly k = ceil(beta * (|C| - 1)) sectors, one
+                     random leaf of the parent tree at a a time (a leaf never
+                     disconnects C; its parent may become a new leaf).
+    mode "subtree" : pick k random sectors and remove each with its whole
+                     subtree. Removes far more than k when the tree is deep.
+    mode "budget"  : remove random sectors with their subtrees until at
+                     least k sectors are gone (may overshoot by one subtree).
+    """
     others = [i for i in sol.members() if i != sol.inst.p]
     k = min(len(others), math.ceil(beta * len(others)))
-    for i in rng.sample(others, k):
-        if sol.inC[i]:  # may already be gone with an ancestor's subtree
-            sol.remove_subtree(i)
+    if mode == "budget":
+        n0 = sol.size
+        while n0 - sol.size < k:
+            i = rng.choice(others)
+            if sol.inC[i]:
+                sol.remove_subtree(i)
+        return sol
+    if mode == "subtree":
+        for i in rng.sample(others, k):
+            if sol.inC[i]:  # may already be gone with an ancestor's subtree
+                sol.remove_subtree(i)
+        return sol
+    leaves = [i for i in others if not sol.children[i]]
+    for _ in range(k):
+        i = leaves.pop(rng.randrange(len(leaves)))
+        par = sol.parent[i]
+        sol.remove_subtree(i)  # i is a leaf: removes only i
+        if par != sol.inst.p and not sol.children[par]:
+            leaves.append(par)
     return sol
 
 
 # ---------------------------------------------------------------- IGA
 
 def iterated_greedy(inst, alpha, beta, max_non_improving, max_time, seed,
-                    use_local_search=True):
+                    use_local_search=True, destroy_mode="leaves",
+                    trace=None):
     rng = random.Random(seed)
     start = time.perf_counter()
 
@@ -317,7 +343,7 @@ def iterated_greedy(inst, alpha, beta, max_non_improving, max_time, seed,
     while (non_improving < max_non_improving
            and time.perf_counter() - start < max_time):
         it += 1
-        new = destroy(cur.copy(), rng, beta)
+        new = destroy(cur.copy(), rng, beta, destroy_mode)
         greedy_construct(new, rng, alpha)
         if use_local_search:
             local_search(new, rng)
@@ -329,6 +355,9 @@ def iterated_greedy(inst, alpha, beta, max_non_improving, max_time, seed,
             non_improving += 1
         if new.splendor >= cur.splendor:
             cur = new
+        if trace is not None:
+            trace.append((it, time.perf_counter() - start, new.splendor,
+                          cur.splendor, best.splendor))
 
     stats = {
         "SI": initial,
@@ -358,12 +387,24 @@ def main():
     ap.add_argument("--seed", type=int, default=42, help="random seed (42)")
     ap.add_argument("--no-local-search", action="store_true",
                     help="disable add/swap local search")
+    ap.add_argument("--destroy", choices=["leaves", "budget", "subtree"],
+                    default="leaves",
+                    help="destruction mode (leaves)")
+    ap.add_argument("--trace", default="",
+                    help="CSV file for per-iteration values (optional)")
     args = ap.parse_args()
 
     inst = read_instance(sys.stdin)
+    trace = [] if args.trace else None
     best, st = iterated_greedy(inst, args.alpha, args.beta,
                                args.max_non_improving, args.max_time,
-                               args.seed, not args.no_local_search)
+                               args.seed, not args.no_local_search,
+                               args.destroy, trace)
+    if args.trace:
+        with open(args.trace, "w") as fh:
+            fh.write("iteration,time,new,current,best\n")
+            for row in trace:
+                fh.write("%d,%.4f,%d,%d,%d\n" % row)
     assert best.is_valid(), "invalid final solution"
 
     line = " ".join(map(str, best.members()))
@@ -373,7 +414,8 @@ def main():
     print(f"SI {st['SI']} SF {st['SF']} water {best.water()}/{inst.H} "
           f"size {best.size} iterations {st['iterations']} "
           f"time {st['time']:.2f} time_best {st['time_best']:.2f} "
-          f"seed {args.seed}", file=sys.stderr)
+          f"seed {args.seed} alpha {args.alpha} beta {args.beta} "
+          f"destroy {args.destroy}", file=sys.stderr)
 
 
 if __name__ == "__main__":
