@@ -1,0 +1,4 @@
+config,n,dev_mean,jifc01,jifc06,jifc11,iters_mean,stop_by_time
+fixed alpha 0.7 beta 0.05,6,0.004,1.189,0.522,-1.701,1436,5
+beta 0.05->0.3 (stagnation),6,0.027,1.246,0.536,-1.701,1154,4
+alpha 0.9->0.3,6,0.138,1.326,0.651,-1.563,1085,4

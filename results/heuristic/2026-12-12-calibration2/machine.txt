@@ -1,0 +1,5 @@
+2026-12-12T00:02:37-0300
+macOS-26.5.1-arm64-arm-64bit-Mach-O arm
+python 3.13.13
+plan calibration2 parallel 4 max_time 60.0 mni 1000
+argv experiments/run_heuristic.py 2026-12-12-calibration2 calibration2 --parallel 4 --configs 0.3:0.05:leaves:1,0.3:0.1:leaves:1,0.3:0.2:leaves:1,0.5:0.05:leaves:0,0.5:0.05:leaves:1,0.5:0.1:leaves:0,0.5:0.1:leaves:1,0.5:0.2:leaves:0,0.5:0.2:leaves:1,0.7:0.05:leaves:0,0.7:0.05:leaves:1,0.7:0.1:leaves:0,0.7:0.1:leaves:1,0.7:0.2:leaves:0,0.7:0.2:leaves:1,0.3:0.05:budget:1,0.3:0.1:budget:1,0.3:0.2:budget:1,0.5:0.05:budget:0,0.5:0.05:budget:1,0.5:0.1:budget:0,0.5:0.1:budget:1,0.5:0.2:budget:0,0.5:0.2:budget:1,0.7:0.05:budget:0,0.7:0.05:budget:1,0.7:0.1:budget:0,0.7:0.1:budget:1,0.7:0.2:budget:0,0.7:0.2:budget:1

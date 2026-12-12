@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>IGA para o JIFC: o código em ação</title>
+<style>
+:root{
+  --ink:#14213D; --soft:#4A5568; --muted:#6B7488; --paper:#F7F6F2; --card:#FFFFFF; --line:#D9DEE7; --grid:#E8EBF0;
+  --s1:#257de0; --s2:#f47230; --gray:#9AA3B2; --crit:#dc3c3d; --hl:#FFF3C4;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,"Segoe UI",Arial,sans-serif}
+header{max-width:1500px;margin:0 auto;padding:32px 24px 0}
+h1{font-size:32px;margin:0 0 4px}
+h2{font-size:24px;margin:40px 0 6px}
+.sub{color:var(--soft);margin:0 0 12px;max-width:1100px}
+.wrap{max-width:1500px;margin:0 auto;padding:0 24px 80px}
+nav a{color:var(--s1);margin-right:14px}
+code,.mono{font-family:Menlo,"JetBrains Mono",monospace;font-size:13px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:#ECEFF4;color:var(--ink)}
+
+/* hero tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0 8px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tile .k{font-size:13px;color:var(--muted)}
+.tile .v{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.tile .d{font-size:13px;color:var(--soft)}
+
+/* player */
+.player{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;margin-top:12px}
+.left{display:flex;flex-direction:column;gap:12px}
+.right{display:flex;flex-direction:column;gap:12px;min-width:0}
+#graph{width:100%;height:auto;display:block}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.controls button{font:600 14px inherit;font-family:inherit;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+.controls button:hover{border-color:var(--s1)}
+.controls button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+#scrub{flex:1;min-width:200px}
+.timeline{position:relative;height:14px;overflow:visible;border-radius:4px;overflow:hidden;display:flex;gap:2px;margin-top:2px}
+.timeline div{height:100%;cursor:pointer}
+.timeline .mark{position:absolute;top:-4px;width:4px;height:22px;background:#14213D;border-radius:2px;pointer-events:none}
+.tl-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin-top:4px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.phase{font-size:20px;font-weight:700;margin:0}
+.desc{color:var(--soft);margin:4px 0 0}
+.where{margin-top:8px;font-size:13px}
+.where code{background:#EEF3FB;color:#1b64be;padding:1px 6px;border-radius:4px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:#F3F5F8;border-radius:8px;padding:8px 10px}
+.stat .k{font-size:12px;color:var(--muted)}
+.stat .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.water svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--soft);align-items:center}
+.legend svg{vertical-align:middle}
+
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 6px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600;background:#F7F8FA}
+td:first-child,th:first-child{text-align:left}
+tr.chosen td{background:var(--hl);font-weight:700}
+tr.nofit td{color:#A0A7B4}
+.cands{max-height:230px;overflow:auto}
+
+.struct{overflow-x:auto}
+.struct table{font-family:Menlo,monospace;font-size:12px}
+.struct td,.struct th{text-align:center;padding:3px 4px;min-width:26px}
+.struct td.ch{background:var(--hl);font-weight:700}
+.struct th.rowh{text-align:left;font-family:-apple-system,Arial,sans-serif}
+
+.codebox{position:relative;height:430px;overflow:auto;background:#14213D;border-radius:12px;padding:8px 0;font-family:Menlo,monospace;font-size:12.5px;line-height:1.55}
+.cl{display:block;white-space:pre;color:#C9D3E3;padding:0 12px 0 0}
+.cl .n{display:inline-block;width:44px;text-align:right;color:#5E6E8C;margin-right:12px;user-select:none}
+.cl.on{background:#2B4C80;color:#fff}
+.cl.on .n{color:#FFD58A}
+
+/* charts */
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.chart{position:relative}
+.chart svg{width:100%;height:auto;display:block}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;box-shadow:0 4px 14px rgba(20,33,61,.12);display:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tip b{font-weight:700}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--s1)}
+
+/* concept diagrams */
+.concepts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.concepts .panel h3{margin:0 0 6px;font-size:17px}
+.concepts .panel p{margin:0 0 8px;color:var(--soft)}
+.concepts svg{width:100%;height:auto;display:block}
+.video header,.video #tiles,.video .concepts,.video h2,.video .sub,.video .charts,.video details,.video .player+.player,.video .controls,.video .tl-legend{display:none}
+.video .wrap{padding-top:16px}
+@media(max-width:1100px){.player,.charts,.concepts{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>IGA para o JIFC: o código em ação</h1>
+<p class="sub">Tudo nesta página vem do <code>src/iga.py</code> de verdade. O código foi rodado com cada inserção e remoção gravada, sem alterar uma linha dele, e a página só repete o que aconteceu. Gerado em __GEN__.</p>
+<nav><a href="#ideia">1 · A ideia em 3 figuras</a><a href="#player">2 · Passo a passo com o código</a><a href="#conv">3 · Instâncias reais</a><a href="explicacao-iga-codigo.html">Código comentado →</a></nav>
+</header>
+<div class="wrap">
+
+<div class="tiles" id="tiles"></div>
+
+<!-- ======================================================= concepts -->
+<h2 id="ideia">1 · A ideia em 3 figuras</h2>
+<p class="sub">Os três truques que deixam o algoritmo rápido e sempre viável.</p>
+<div class="concepts">
+  <div class="panel">
+    <h3>Água: só o pior par importa</h3>
+    <p>Como f ≥ 0, testar todo F com |F| ≤ 2 é o mesmo que testar os dois maiores f. Três números bastam: <code>sum_a</code>, <code>f1</code>, <code>f2</code>.</p>
+    <svg viewBox="0 0 360 170" aria-label="Barra de água: soma de a mais f1 mais f2 deve caber em H">
+      <rect x="10" y="40" width="340" height="40" rx="4" fill="#F3F5F8" stroke="#D9DEE7"/>
+      <rect x="10" y="40" width="190" height="40" rx="4" fill="#257de0"/>
+      <rect x="202" y="40" width="60" height="40" fill="#f47230"/>
+      <rect x="264" y="40" width="40" height="40" fill="#f9a77d"/>
+      <line x1="330" y1="28" x2="330" y2="92" stroke="#14213D" stroke-width="2" stroke-dasharray="4 3"/>
+      <text x="105" y="65" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">sum_a</text>
+      <text x="232" y="65" text-anchor="middle" fill="#14213D" font-size="14" font-weight="700">f1</text>
+      <text x="284" y="65" text-anchor="middle" fill="#14213D" font-size="14" font-weight="700">f2</text>
+      <text x="330" y="20" text-anchor="middle" fill="#14213D" font-size="13" font-weight="700">H</text>
+      <text x="10" y="118" fill="#4A5568" font-size="13">água normal de C   +   os 2 maiores extras</text>
+      <text x="10" y="142" fill="#4A5568" font-size="13">water() = sum_a + f1 + f2 ≤ H   (linha __R_water__)</text>
+    </svg>
+  </div>
+  <div class="panel">
+    <h3>Conexão: cada setor entra pendurado</h3>
+    <p><code>add(j)</code> liga j a um vizinho já em C. As ligações formam uma árvore com raiz no Palácio, então C nunca fica solto.</p>
+    <svg viewBox="0 0 360 170" aria-label="Árvore de pais enraizada no Palácio, com a fronteira em volta">
+      <g stroke="#D9DEE7" stroke-width="2"><line x1="60" y1="85" x2="150" y2="40"/><line x1="60" y1="85" x2="150" y2="130"/><line x1="150" y1="40" x2="250" y2="40"/><line x1="150" y1="130" x2="250" y2="130"/><line x1="250" y1="40" x2="250" y2="130"/><line x1="250" y1="40" x2="330" y2="85"/><line x1="150" y1="40" x2="150" y2="130"/></g>
+      <g stroke="#257de0" stroke-width="4"><line x1="60" y1="85" x2="150" y2="40"/><line x1="60" y1="85" x2="150" y2="130"/><line x1="150" y1="40" x2="250" y2="40"/></g>
+      <circle cx="60" cy="85" r="17" fill="#14213D"/><text x="60" y="90" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">P</text>
+      <circle cx="150" cy="40" r="15" fill="#257de0"/><circle cx="150" cy="130" r="15" fill="#257de0"/><circle cx="250" cy="40" r="15" fill="#257de0"/>
+      <circle cx="250" cy="130" r="15" fill="#fff" stroke="#f47230" stroke-width="3" stroke-dasharray="5 3"/>
+      <circle cx="330" cy="85" r="15" fill="#fff" stroke="#f47230" stroke-width="3" stroke-dasharray="5 3"/>
+      <text x="10" y="165" fill="#4A5568" font-size="12.5">azul grosso = parent[ ]  ·  tracejado laranja = frontier</text>
+    </svg>
+  </div>
+  <div class="panel">
+    <h3>Estragar: tira a subárvore inteira</h3>
+    <p><code>remove_subtree(i)</code> tira i e todos que estão pendurados nele. O que sobra continua ligado ao Palácio, sem checar nada. O modo padrão (<code>budget</code>) repete isso até sair pelo menos k = ⌈β·(|C| − 1)⌉ setores.</p>
+    <svg viewBox="0 0 360 170" aria-label="Remoção de um nó leva junto a subárvore">
+      <g stroke="#257de0" stroke-width="4"><line x1="50" y1="85" x2="140" y2="40"/><line x1="50" y1="85" x2="140" y2="130"/></g>
+      <g stroke="#dc3c3d" stroke-width="3" stroke-dasharray="6 4"><line x1="140" y1="40" x2="230" y2="25"/><line x1="230" y1="25" x2="310" y2="25"/><line x1="140" y1="40" x2="230" y2="80"/></g>
+      <circle cx="50" cy="85" r="17" fill="#14213D"/><text x="50" y="90" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">P</text>
+      <circle cx="140" cy="130" r="15" fill="#257de0"/>
+      <circle cx="140" cy="40" r="15" fill="#fff" stroke="#dc3c3d" stroke-width="3"/><text x="140" y="45" text-anchor="middle" fill="#dc3c3d" font-size="14" font-weight="700">i</text>
+      <circle cx="230" cy="25" r="13" fill="#fff" stroke="#dc3c3d" stroke-width="3"/>
+      <circle cx="310" cy="25" r="13" fill="#fff" stroke="#dc3c3d" stroke-width="3"/>
+      <circle cx="230" cy="80" r="13" fill="#fff" stroke="#dc3c3d" stroke-width="3"/>
+      <text x="10" y="165" fill="#4A5568" font-size="12.5">vermelho = sai junto com i (linhas __R_rm_core__)</text>
+    </svg>
+  </div>
+</div>
+
+<!-- ======================================================= player -->
+<h2 id="player">2 · Passo a passo, com o código</h2>
+<p class="sub">Instância pequena de __N__ setores (H = __H__, Palácio = 1), rodada com destruição <code>__DESTROY__</code>, reposição ligada, α = __ALPHA__, β = __BETA__, no máximo __MNI__ iterações sem melhora e semente __SEED__. O β é maior que o padrão (0,05) para cada iteração tirar pelo menos 2 setores desta instância pequena. Use ◀ ▶, a barra ou as setas do teclado (espaço toca e pausa). À direita, as linhas do <code>iga.py</code> que estão rodando ficam destacadas.</p>
+
+<div class="player">
+  <div class="left">
+    <div class="panel">
+      <div class="controls">
+        <button id="first" title="início">⏮</button>
+        <button id="prev" title="anterior (←)">◀</button>
+        <button id="play" class="primary" title="tocar (espaço)">▶ tocar</button>
+        <button id="next" title="próximo (→)">▶</button>
+        <button id="last" title="fim">⏭</button>
+        <input id="scrub" type="range" min="0" value="0">
+        <span id="fno" class="mono"></span>
+        <select id="speed" title="velocidade"><option value="1400">lento</option><option value="800" selected>normal</option><option value="350">rápido</option></select>
+      </div>
+      <div class="timeline" id="timeline"></div>
+      <div class="tl-legend" id="tlLegend"></div>
+    </div>
+    <div class="panel">
+      <svg id="graph" viewBox="0 0 640 470" aria-label="Grafo da instância pequena com o estado atual da solução"></svg>
+      <div class="legend" id="glegend"></div>
+    </div>
+    <div class="panel water">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><b>Água do pior caso</b><span class="mono" id="wtext"></span></div>
+      <svg id="wbar" viewBox="0 0 600 64" aria-label="Barra de água"></svg>
+    </div>
+  </div>
+  <div class="right">
+    <div class="panel">
+      <span class="tag" id="ptag"></span>
+      <p class="phase" id="ptitle"></p>
+      <p class="desc" id="pdesc"></p>
+      <p class="where" id="pwhere"></p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">iteração</div><div class="v" id="stIt"></div></div>
+      <div class="stat"><div class="k">esplendor de C agora</div><div class="v" id="stS"></div></div>
+      <div class="stat"><div class="k">atual (aceita)</div><div class="v" id="stCur"></div></div>
+      <div class="stat"><div class="k">melhor C*</div><div class="v" id="stBest"></div></div>
+    </div>
+    <div class="codebox" id="code"></div>
+  </div>
+</div>
+
+<div class="player" style="margin-top:16px">
+  <div class="panel">
+    <b>Candidatos neste passo</b> <span style="color:var(--muted)">(a fronteira, como <code>greedy_construct</code> enxerga nas linhas __R_gc_cands__)</span>
+    <div class="cands" id="cands"></div>
+  </div>
+  <div class="panel struct">
+    <b>As estruturas da classe <code>Solution</code></b> <span style="color:var(--muted)">(amarelo = mudou neste passo)</span>
+    <div id="struct"></div>
+  </div>
+</div>
+
+<!-- ======================================================= convergence -->
+<h2 id="conv">3 · Nas instâncias reais</h2>
+<p class="sub">Como o esplendor evolui ao longo do tempo. Valores padrão do programa: destruição <code>__RD__</code>, reposição ligada, α = __RA__, β = __RB__, semente __RS__, parada em __RT__ s ou __RM__ iterações sem melhora. Cada ponto cinza é uma solução C′ remontada. A linha laranja é a solução atual, que só troca quando C′ não é pior. A linha azul é a melhor já vista. Passe o mouse para ver os valores.</p>
+<div class="charts">
+  <div class="panel chart" id="c_jifc01"></div>
+  <div class="panel chart" id="c_jifc04"></div>
+</div>
+<details><summary>Ver como tabela</summary><div id="convTable"></div></details>
+
+</div>
+
+<script>
+const DATA = __DATA__;
+const CODE = __CODE__;
+const T = DATA.toy;
+const fmt = n => n.toLocaleString('pt-BR');
+
+/* ------------------------------------------------ tiles */
+(function(){
+  const r1 = DATA.real.jifc01, r4 = DATA.real.jifc04;
+  const dev = r => ((r.BKV - r.SF) / r.BKV * 100);
+  const tiles = [
+    ['jifc04 · SF', fmt(r4.SF), `BKV ${fmt(r4.BKV)} · ${dev(r4) < 0 ? 'acima do BKV em ' + (-dev(r4)).toFixed(2).replace('.',',') + '%' : 'desvio ' + dev(r4).toFixed(2).replace('.',',') + '%'}`],
+    ['jifc01 · SF', fmt(r1.SF), `BKV ${fmt(r1.BKV)} · desvio ${dev(r1).toFixed(1).replace('.',',')}%`],
+    ['exemplo pequeno', `${T.SI} → ${T.SF}`, 'SI → SF (+' + ((T.SF - T.SI) / T.SI * 100).toFixed(0) + '%)'],
+    ['regras do professor', 'stdin → stdout', '1º argumento = arquivo da solução'],
+  ];
+  document.getElementById('tiles').innerHTML = tiles.map(t =>
+    `<div class="tile"><div class="k">${t[0]}</div><div class="v">${t[1]}</div><div class="d">${t[2]}</div></div>`).join('');
+})();
+
+/* ------------------------------------------------ code pane */
+const codeEl = document.getElementById('code');
+codeEl.innerHTML = CODE.map((l, i) =>
+  `<span class="cl" id="L${i+1}"><span class="n">${i+1}</span>${l.replace(/&/g,'&amp;').replace(/</g,'&lt;') || ' '}</span>`).join('');
+let lastHl = [];
+function highlight(ranges){
+  lastHl.forEach(el => el.classList.remove('on'));
+  lastHl = [];
+  ranges.forEach(([a, b]) => { for (let i = a; i <= b; i++){ const el = document.getElementById('L' + i); if (el){ el.classList.add('on'); lastHl.push(el);} } });
+  if (ranges.length){
+    const el = document.getElementById('L' + ranges[0][0]);
+    codeEl.scrollTop = el.offsetTop - codeEl.clientHeight * 0.3;
+  }
+}
+
+/* ------------------------------------------------ frames */
+/* LN: line ranges of iga.py computed by build_page.py (linefind.py) */
+const LN = __LN__;
+const W = k => LN[k][0] === LN[k][1] ? `${LN[k][0]}` : `${LN[k][0]}–${LN[k][1]}`;
+const LW = k => (LN[k][0] === LN[k][1] ? 'linha ' : 'linhas ') + W(k);
+const num = x => String(x).replace('.', ',');
+const n = T.n, E = T.e, A = T.a, F = T.f, H = T.H, P = T.p;
+const PH = {
+  init:    {name:'Solução inicial', color:'#257de0'},
+  ls:      {name:'Ajuste fino', color:'#00b894'},
+  refill:  {name:'Reposição', color:'#e84393'},
+  destroy: {name:'Estragar', color:'#dc3c3d'},
+  rebuild: {name:'Remontar', color:'#f47230'},
+  decide:  {name:'Aceitar?', color:'#6a4ce2'},
+};
+const frames = [];
+const s0 = {C:[P], parent:{}, frontier:[], cnt:Array(n).fill(0), sum_a:A[P-1], f1:F[P-1], f2:0, splendor:E[P-1], water:A[P-1]+F[P-1]};
+(function(){ /* palace neighbors */
+  const adj = Array.from({length:n+1}, () => []);
+  T.edges.forEach(([u,v]) => { adj[u].push(v); adj[v].push(u); });
+  adj[P].forEach(k => { s0.cnt[k-1]++; s0.frontier.push(k); });
+  s0.frontier.sort((x,y) => x-y);
+})();
+let cur = null, best = null, iter = 0, iterC = 0, iterK = 0;
+frames.push({s:s0, ph:'init', iter:0, title:'Começa só com o Palácio', tag:'Solution.__init__',
+  desc:'Toda solução nasce com o Palácio dentro: é a restrição x_p = 1. Os vizinhos do Palácio formam a primeira fronteira.',
+  code:[LN.init, LN.insert], where:`<code>Solution.__init__</code> ${LW('init')} chama <code>_insert(p, 0)</code>`});
+const rlist = a => a.length ? a.join(', ') : 'nada';
+for (let k = 0; k < T.events.length; k++){
+  const ev = T.events[k];
+  if (ev.t === 'start') continue;
+  const s = ev.s;
+  let f = null;
+  const phase = ev.iter === 0 ? (ev.phase === 'init' ? 'init' : 'ls') :
+    (ev.phase === 'destroy' ? 'destroy' : ev.phase === 'rebuild' ? 'rebuild' : 'ls');
+  if (ev.t === 'add' && (ev.phase === 'init' || ev.phase === 'rebuild' || ev.phase === 'add')){
+    const ch = ev.cands.find(c => c.j === ev.j);
+    const greedyA = ev.alpha <= 0;
+    f = {s, ph: ev.phase === 'add' ? 'ls' : phase, iter: ev.iter, cands: ev.cands, chosen: ev.j, thr: ev.thr, added:[ev.j], prevWater: s.water - ch.dw, dw: ch.dw,
+      tag: ev.phase === 'add' ? 'local_search → adicionar' : 'greedy_construct',
+      title: `Entra o setor ${ev.j}`,
+      desc: greedyA
+        ? `α = 0: escolhe a maior razão eⱼ / água extra. Setor ${ev.j}: ${E[ev.j-1]} / ${ch.dw} = ${ch.ratio === null ? '∞' : num(ch.ratio.toFixed(2))}. Depois <code>add</code> o pendura num vizinho que já está em C.`
+        : `α = ${num(ev.alpha)}: sorteia entre os candidatos com razão ≥ ${ev.thr === null ? 'a melhor' : num(ev.thr.toFixed(2))} (lista restrita). Saiu o setor ${ev.j} (razão ${ch.ratio === null ? '∞' : num(ch.ratio.toFixed(2))}).`,
+      code: greedyA ? [LN.gc_cands, LN.gc_greedy, LN.gc_add, LN.add] : [LN.gc_cands, LN.gc_rcl, LN.gc_add, LN.add],
+      where: greedyA ? `<code>greedy_construct</code> ${LW('gc_greedy')} → <code>add</code> ${W('add')}` : `<code>greedy_construct</code> ${LW('gc_rcl')} (RCL) → <code>add</code> ${W('add')}`};
+  } else if (ev.t === 'stop'){
+    const ph = ev.phase === 'init' ? 'init' : ev.phase === 'rebuild' ? 'rebuild' : 'ls';
+    const nf = ev.cands.length;
+    f = {s, ph, iter: ev.iter, cands: ev.cands, tag:'greedy_construct',
+      title: nf ? 'Ninguém mais cabe: para' : 'Fronteira vazia: para',
+      desc: nf ? `Ainda há ${nf} setor(es) na fronteira, mas todos estourariam H = ${H}. A construção termina.` : 'Não há candidato. A construção termina.',
+      code:[LN.gc_stop], where:`<code>greedy_construct</code> ${LW('gc_stop')}`};
+    if (ev.phase === 'init'){ f.desc += ` Esse é o SI = ${s.splendor}.`; f.title = `Solução inicial pronta: SI = ${s.splendor}`; }
+  } else if (ev.t === 'ls_start'){
+    f = {s, ph:'ls', iter: ev.iter, tag:'local_search', title:'Começa o ajuste fino',
+      desc:'Primeiro adiciona o que couber (construção com α = 0). Depois tenta trocar uma folha por um vizinho de mais esplendor. Quando não há troca, tenta a reposição.',
+      code:[LN.ls_all], where:`<code>local_search</code> ${LW('ls_all')}`};
+  } else if (ev.t === 'remove' && ev.phase === 'swap'){
+    const nx = T.events[k+1];
+    const j = nx && nx.t === 'add' ? nx.j : null;
+    f = {s, ph:'ls', iter: ev.iter, removed: ev.removed, tag:'swap_move', title:`Troca: sai a folha ${ev.i}`,
+      desc:`A folha ${ev.i} (e = ${E[ev.i-1]}) sai para dar lugar ao setor ${j} (e = ${E[j-1]} > ${E[ev.i-1]}). Tirar uma folha nunca desconecta C. Antes de trocar, o código conferiu que ${j} continua ligado sem ${ev.i} (linha ${W('sw_conn')}) e que cabe na água sem ${ev.i} (${W('sw_water')}).`,
+      code:[LN.sw_leaves, LN.sw_scan], where:`<code>swap_move</code> ${LW('sw_scan')}`};
+  } else if (ev.t === 'add' && ev.phase === 'swap'){
+    f = {s, ph:'ls', iter: ev.iter, added:[ev.j], tag:'swap_move', title:`Troca: entra o setor ${ev.j}`,
+      desc:`O esplendor sobe. Como sobrou água ou apareceu fronteira nova, o ajuste fino volta a tentar adicionar.`,
+      code:[LN.sw_apply, LN.ls_swap], where:`<code>swap_move</code> ${LW('sw_apply')}`};
+  } else if (ev.t === 'swap_done' && !ev.ok){
+    f = {s, ph:'ls', iter: ev.iter, tag:'swap_move', title:'Nenhuma troca melhora',
+      desc:'Para cada folha, nenhum vizinho de mais esplendor cabe ou fica ligado. Agora a busca local tenta a reposição.',
+      code:[LN.sw_none, LN.ls_refill], where:`<code>swap_move</code> ${LW('sw_none')} → <code>local_search</code> ${W('ls_refill')}`};
+  } else if (ev.t === 'refill'){
+    /* one frame per try; the kept try gets two (leaf out, then fill) */
+    const tries = ev.tries;
+    tries.forEach((t, q) => {
+      const last = q === tries.length - 1;
+      if (t.kept){
+        frames.push({s: t.s_rm, ph:'refill', iter: ev.iter, removed:[t.i], tag:'refill_move', title:`Reposição: sai a folha ${t.i}`,
+          desc:`A folha ${t.i} (e = ${E[t.i-1]}, a = ${A[t.i-1]}, f = ${F[t.i-1]}) sai e libera água. Esplendor antes: ${t.old}.`,
+          code:[LN.rf_rm], where:`<code>refill_move</code> ${LW('rf_rm')}`});
+        frames.push({s: t.s_fill, ph:'refill', iter: ev.iter, added: t.added, tag:'refill_move', title:`Reposição: entram ${rlist(t.added)}`,
+          desc:`O guloso (α = 0) enche a água liberada. Esplendor ${t.old} → ${t.new}: melhorou, fica assim. A busca local volta para as trocas.`,
+          code:[LN.rf_fill, LN.rf_keep], where:`<code>refill_move</code> ${LW('rf_fill')} e ${W('rf_keep')}`});
+      } else {
+        const same = t.added.length === 1 && t.added[0] === t.i;
+        frames.push({s: t.s_fill, ph:'refill', iter: ev.iter, added: t.added, removed: t.added.includes(t.i) ? null : [t.i], tag:'refill_move',
+          title:`Reposição: tenta a folha ${t.i}`,
+          desc: (same
+            ? `Tira a folha ${t.i} e enche de novo com α = 0. O melhor candidato é o próprio ${t.i}, que volta. Esplendor ${t.new}, igual a ${t.old}.`
+            : `Tira a folha ${t.i} e enche de novo com α = 0: entram ${rlist(t.added)}. Esplendor ${t.new} ≤ ${t.old}.`) +
+            ` Não melhorou: desfaz (tira o que entrou, do último ao primeiro, e devolve ${t.i} ao mesmo pai).` +
+            (last ? ' Era a última folha: nenhuma reposição melhora e a busca local termina.' : ' Passa para a próxima folha.'),
+          code:[LN.rf_rm, LN.rf_fill, LN.rf_undo], where:`<code>refill_move</code> ${LW('rf_rm')}, ${W('rf_fill')} e desfaz em ${W('rf_undo')}`});
+      }
+    });
+    if (!tries.length) f = {s, ph:'refill', iter: ev.iter, tag:'refill_move', title:'Reposição: não há folha',
+      desc:'C só tem o Palácio, não há folha para tirar.', code:[LN.rf_none], where:`<code>refill_move</code> ${LW('rf_none')}`};
+  } else if (ev.t === 'ls_end'){
+    if (ev.iter === 0){
+      cur = s.splendor; best = s.splendor;
+      f = {s, ph:'ls', iter:0, tag:'iterated_greedy', title:`Solução atual e melhor C* = ${s.splendor}`,
+        desc:`Depois do ajuste fino, a solução inicial vira a atual e também a melhor C*. Agora começa o laço do IGA.`,
+        code:[LN.ig_ls0], where:`<code>iterated_greedy</code> ${LW('ig_ls0')}`};
+    } else {
+      const v = s.splendor, acc = v >= cur, imp = v > best;
+      const prevCur = cur, prevBest = best;
+      if (imp) best = v;
+      if (acc) cur = v;
+      f = {s, ph:'decide', iter: ev.iter, tag:'iterated_greedy',
+        title: imp ? `C′ = ${v}: nova melhor!` : acc ? `C′ = ${v}: aceita como atual` : `C′ = ${v}: descartada`,
+        desc: `Compara C′ = ${v} com a melhor C* = ${prevBest} (linha ${LN.ig_imp[0]}) e com a atual = ${prevCur} (linha ${LN.ig_acc[0]}). ` +
+          (imp ? 'Melhorou C*: guarda a cópia e zera o contador sem melhora.' : 'Não melhorou C*: o contador sem melhora sobe.') + ' ' +
+          (acc ? 'Como C′ não é pior que a atual, vira a atual.' : 'C′ é pior que a atual: a atual continua a mesma.'),
+        code:[LN.ig_decide], where:`<code>iterated_greedy</code> ${LW('ig_decide')}`};
+    }
+  } else if (ev.t === 'iter_start'){
+    iterC = s.C.length; iterK = ev.k;
+    f = {s, ph:'destroy', iter: ev.iter, tag:'iterated_greedy', title:`Iteração ${ev.iter}: copia a atual`,
+      desc:`Trabalha numa cópia da solução atual (esplendor ${s.splendor}). β = ${num(T.beta)}: k = ⌈β·(|C| − 1)⌉ = ${ev.k}. Modo <code>${ev.mode}</code>: tira setores sorteados, cada um com a subárvore, até sair pelo menos ${ev.k}.`,
+      code:[LN.ig_loop, LN.de_k], where:`<code>iterated_greedy</code> ${LW('ig_loop')} → <code>destroy</code> ${W('de_k')}`};
+  } else if (ev.t === 'remove' && ev.phase === 'destroy'){
+    const sub = ev.removed.length > 1 ? ` Junto saem ${ev.removed.slice(1).join(', ')}, que estavam pendurados nele na árvore.` : ' Ele não tinha ninguém pendurado.';
+    const gone = iterC - s.C.length;
+    f = {s, ph:'destroy', iter: ev.iter, removed: ev.removed, tag:'destroy → remove_subtree', title:`Estraga: sai o setor ${ev.i}`,
+      desc:`Sorteado para sair.${sub} Já saíram ${gone} setor(es), a meta era ${iterK}` + (gone >= iterK ? ': para de estragar.' : ': sorteia mais um.') + ' A fronteira, f1 e f2 são refeitos.',
+      code:[LN.de_budget, LN.rm], where:`<code>destroy</code> ${LW('de_budget')} → <code>remove_subtree</code> ${W('rm')}`};
+  }
+  if (f) frames.push(f);
+}
+frames.push({s: frames[frames.length-1].s, ph:'decide', iter: iter, tag:'iterated_greedy', final:true,
+  title:`Fim: ${T.mni} iterações seguidas sem melhorar`,
+  desc:`O laço para (${LW('ig_stop')}). A resposta é a melhor C* = ${T.SF}, que sai em ordem crescente: ${T.best.join(' ')}. Começou com SI = ${T.SI}.`,
+  bestC: T.best, code:[LN.ig_stop, LN.ig_stats], where:`<code>iterated_greedy</code> ${LW('ig_stop')} e ${W('ig_stats')}`});
+
+/* running cur/best per frame */
+(function(){
+  let c = null, b = null;
+  frames.forEach(fr => {
+    if (fr.tag === 'iterated_greedy' && fr.iter === 0 && fr.title.startsWith('Solução atual')){ c = fr.s.splendor; b = c; }
+    if (fr.ph === 'decide' && !fr.final){
+      const v = fr.s.splendor; if (v > b) b = v; if (v >= c) c = v;
+    }
+    fr.cur = c; fr.best = b;
+  });
+})();
+
+/* ------------------------------------------------ graph */
+const G = document.getElementById('graph');
+const xs = Object.values(T.pos).map(p => p[0]), ys = Object.values(T.pos).map(p => p[1]);
+const minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys);
+const X = i => 60 + (T.pos[i][0] - minx) / (maxx - minx) * 520;
+const Y = i => 50 + (T.pos[i][1] - miny) / (maxy - miny) * 350;
+function nodeSVG(i, st, extra){
+  const inC = st.C.includes(i), fr = st.frontier.includes(i);
+  const isP = i === P;
+  const added = extra.added && extra.added.includes(i), removed = extra.removed && extra.removed.includes(i);
+  const inBest = extra.bestC && extra.bestC.includes(i);
+  const chosenCand = extra.rcl && extra.rcl.includes(i);
+  let fill = '#F3F5F8', stroke = '#C3CAD5', sw = 1.5, dash = '', tc = '#6B7488';
+  if (inC){ fill = isP ? '#14213D' : '#257de0'; stroke = '#fff'; sw = 2; tc = '#fff'; }
+  else if (fr){ fill = '#fff'; stroke = '#f47230'; sw = 3; dash = '5 3'; tc = '#14213D'; }
+  if (removed){ fill = '#fff'; stroke = '#dc3c3d'; sw = 3; dash = ''; tc = '#dc3c3d'; }
+  let ring = '';
+  if (added) ring = `<circle cx="${X(i)}" cy="${Y(i)}" r="27" fill="none" stroke="#f2a600" stroke-width="4"/>`;
+  if (inBest) ring = `<circle cx="${X(i)}" cy="${Y(i)}" r="26" fill="none" stroke="#6a4ce2" stroke-width="3"/>`;
+  const lbl = isP ? 'P' : i;
+  const cross = removed ? `<text x="${X(i)+16}" y="${Y(i)-14}" font-size="15" font-weight="700" fill="#dc3c3d">✕</text>` : '';
+  return `<g>${ring}<circle cx="${X(i)}" cy="${Y(i)}" r="19" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>
+    <text x="${X(i)}" y="${Y(i)+5}" text-anchor="middle" font-size="14" font-weight="700" fill="${tc}">${lbl}</text>
+    <text x="${X(i)}" y="${Y(i)+36}" text-anchor="middle" font-size="11" fill="#6B7488">e${E[i-1]} a${A[i-1]} f${F[i-1]}</text>${cross}</g>`;
+}
+function drawGraph(fr, prev){
+  const st = fr.s;
+  let h = '';
+  T.edges.forEach(([u,v]) => { h += `<line x1="${X(u)}" y1="${Y(u)}" x2="${X(v)}" y2="${Y(v)}" stroke="#E1E5EC" stroke-width="2"/>`; });
+  Object.entries(st.parent).forEach(([c,p]) => { h += `<line x1="${X(+c)}" y1="${Y(+c)}" x2="${X(p)}" y2="${Y(p)}" stroke="#257de0" stroke-width="5" stroke-linecap="round"/>`; });
+  if (fr.removed && prev){
+    fr.removed.forEach(c => { const p = prev.s.parent[c]; if (p) h += `<line x1="${X(c)}" y1="${Y(c)}" x2="${X(p)}" y2="${Y(p)}" stroke="#dc3c3d" stroke-width="3" stroke-dasharray="6 4"/>`; });
+  }
+  const extra = {added: fr.added, removed: fr.removed, bestC: fr.bestC,
+    rcl: fr.cands && fr.thr != null ? fr.cands.filter(c => c.fits && (c.ratio === null || c.ratio >= fr.thr)).map(c => c.j) : null};
+  for (let i = 1; i <= n; i++) h += nodeSVG(i, st, extra);
+  h += `<text x="20" y="455" font-size="13" fill="#4A5568">|C| = ${st.C.length} · esplendor = ${st.splendor} · fronteira = {${st.frontier.join(', ')}}</text>`;
+  G.innerHTML = h;
+}
+document.getElementById('glegend').innerHTML = [
+  ['<circle cx="9" cy="9" r="7" fill="#14213D"/>', 'Palácio'],
+  ['<circle cx="9" cy="9" r="7" fill="#257de0"/>', 'em C (inC = True)'],
+  ['<circle cx="9" cy="9" r="7" fill="#fff" stroke="#f47230" stroke-width="2.5" stroke-dasharray="3 2"/>', 'fronteira'],
+  ['<circle cx="9" cy="9" r="7" fill="#F3F5F8" stroke="#C3CAD5"/>', 'fora'],
+  ['<line x1="0" y1="9" x2="18" y2="9" stroke="#257de0" stroke-width="4"/>', 'ligação parent[ ]'],
+  ['<circle cx="9" cy="9" r="7" fill="none" stroke="#f2a600" stroke-width="3"/>', 'acabou de entrar'],
+  ['<circle cx="9" cy="9" r="7" fill="#fff" stroke="#dc3c3d" stroke-width="2.5"/>', 'removido ✕'],
+].map(([s,t]) => `<span><svg width="18" height="18">${s}</svg> ${t}</span>`).join('');
+
+/* ------------------------------------------------ water bar */
+function drawWater(fr){
+  const st = fr.s, W = 560, sc = W / Math.max(H, st.water) ;
+  const xa = 20, wa = st.sum_a * sc, w1 = st.f1 * sc, w2 = st.f2 * sc;
+  let h = `<rect x="${xa}" y="10" width="${W}" height="28" rx="4" fill="#F3F5F8" stroke="#D9DEE7"/>`;
+  h += `<rect x="${xa}" y="10" width="${wa}" height="28" fill="#257de0"/>`;
+  h += `<rect x="${xa+wa+1}" y="10" width="${Math.max(0,w1-1)}" height="28" fill="#f47230"/>`;
+  h += `<rect x="${xa+wa+w1+1}" y="10" width="${Math.max(0,w2-1)}" height="28" fill="#f9a77d"/>`;
+  const hx = xa + H * sc;
+  h += `<line x1="${hx}" y1="4" x2="${hx}" y2="44" stroke="#14213D" stroke-width="2" stroke-dasharray="4 3"/>`;
+  h += `<text x="${hx}" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#14213D">H = ${H}</text>`;
+  h += `<text x="${xa}" y="58" font-size="12" fill="#4A5568">azul sum_a = ${st.sum_a} · laranja f1 = ${st.f1} · claro f2 = ${st.f2}</text>`;
+  document.getElementById('wbar').innerHTML = h;
+  document.getElementById('wtext').textContent = `${st.sum_a} + ${st.f1} + ${st.f2} = ${st.water} ≤ ${H}  (sobra ${H - st.water})`;
+}
+
+/* ------------------------------------------------ candidates */
+function drawCands(fr){
+  const el = document.getElementById('cands');
+  if (!fr.cands){ el.innerHTML = '<p style="color:var(--muted)">Neste passo a construção gulosa não está escolhendo.</p>'; return; }
+  const rows = fr.cands.slice().sort((a,b) => (b.fits - a.fits) || ((b.ratio ?? 1e9) - (a.ratio ?? 1e9)));
+  let h = '<table><tr><th>setor j</th><th>eⱼ</th><th>aⱼ</th><th>fⱼ</th><th>água extra</th><th>cabe?</th><th>razão</th><th>na RCL?</th></tr>';
+  rows.forEach(c => {
+    const inR = c.fits && (fr.thr == null ? (c.j === fr.chosen) : (c.ratio === null || c.ratio >= fr.thr));
+    const cls = c.j === fr.chosen ? 'chosen' : (!c.fits ? 'nofit' : '');
+    h += `<tr class="${cls}"><td>${c.j}${c.j === fr.chosen ? ' ← escolhido' : ''}</td><td>${E[c.j-1]}</td><td>${A[c.j-1]}</td><td>${F[c.j-1]}</td><td>${c.dw}</td><td>${c.fits ? 'sim' : 'não'}</td><td>${c.ratio === null ? '∞' : c.ratio.toFixed(2).replace('.',',')}</td><td>${fr.thr == null ? (c.j === fr.chosen ? 'maior' : '–') : (inR ? 'sim' : 'não')}</td></tr>`;
+  });
+  el.innerHTML = h + '</table>' + (fr.thr != null ? `<p style="color:var(--muted);margin:6px 0 0">Corte da RCL: razão ≥ melhor − α·(melhor − pior) = ${fr.thr.toFixed(2).replace('.',',')}</p>` : '');
+}
+
+/* ------------------------------------------------ structures */
+function drawStruct(fr, prev){
+  const st = fr.s, ps = prev ? prev.s : null;
+  const cell = (v, pv) => `<td class="${ps && String(v) !== String(pv) ? 'ch' : ''}">${v}</td>`;
+  let h = '<table><tr><th class="rowh">i</th>';
+  for (let i = 1; i <= n; i++) h += `<th>${i}</th>`;
+  h += '</tr>';
+  const rows = [
+    ['inC[i]', i => st.C.includes(i) ? 'T' : '·', i => ps && (ps.C.includes(i) ? 'T' : '·')],
+    ['parent[i]', i => st.parent[i] || (i === P ? 'raiz' : '·'), i => ps && (ps.parent[i] || (i === P ? 'raiz' : '·'))],
+    ['cnt[i]', i => st.cnt[i-1], i => ps && ps.cnt[i-1]],
+    ['frontier', i => st.frontier.includes(i) ? '●' : '·', i => ps && (ps.frontier.includes(i) ? '●' : '·')],
+  ];
+  rows.forEach(([name, f, pf]) => { h += `<tr><th class="rowh">${name}</th>`; for (let i = 1; i <= n; i++) h += cell(f(i), pf(i)); h += '</tr>'; });
+  h += '</table>';
+  h += `<p style="margin:8px 0 0;color:var(--muted)" class="mono">splendor = ${st.splendor} · sum_a = ${st.sum_a} · f1 = ${st.f1} · f2 = ${st.f2}</p>`;
+  document.getElementById('struct').innerHTML = h;
+}
+
+/* ------------------------------------------------ timeline */
+const tl = document.getElementById('timeline');
+(function(){
+  let h = '', i = 0;
+  while (i < frames.length){
+    let j = i; while (j + 1 < frames.length && frames[j+1].ph === frames[i].ph) j++;
+    h += `<div style="flex:${j - i + 1};background:${PH[frames[i].ph].color}" data-f="${i}" title="${PH[frames[i].ph].name}"></div>`;
+    i = j + 1;
+  }
+  tl.innerHTML = h + '<span class="mark" id="tlmark"></span>';
+  tl.querySelectorAll('div').forEach(d => d.onclick = () => go(+d.dataset.f));
+  document.getElementById('tlLegend').innerHTML = Object.values(PH).map(p => `<span><span class="sw" style="background:${p.color}"></span>${p.name}</span>`).join('');
+})();
+
+/* ------------------------------------------------ player */
+let idx = 0, timer = null;
+const scrub = document.getElementById('scrub');
+scrub.max = frames.length - 1;
+function go(i){
+  idx = Math.max(0, Math.min(frames.length - 1, i));
+  const fr = frames[idx], prev = idx ? frames[idx-1] : null;
+  scrub.value = idx;
+  document.getElementById('tlmark').style.left = `calc(${idx / (frames.length - 1) * 100}% - 2px)`;
+  document.getElementById('fno').textContent = `${idx + 1}/${frames.length}`;
+  const tag = document.getElementById('ptag');
+  tag.textContent = PH[fr.ph].name + ' · ' + fr.tag; tag.style.background = PH[fr.ph].color; tag.style.color = '#fff';
+  document.getElementById('ptitle').textContent = fr.title;
+  document.getElementById('pdesc').innerHTML = fr.desc;
+  document.getElementById('pwhere').innerHTML = 'Onde: ' + fr.where;
+  document.getElementById('stIt').textContent = fr.iter || '–';
+  document.getElementById('stS').textContent = fr.s.splendor;
+  document.getElementById('stCur').textContent = fr.cur ?? '–';
+  document.getElementById('stBest').textContent = fr.best ?? '–';
+  drawGraph(fr, prev); drawWater(fr); drawCands(fr); drawStruct(fr, prev);
+  highlight(fr.code);
+}
+function play(){
+  const b = document.getElementById('play');
+  if (timer){ clearInterval(timer); timer = null; b.textContent = '▶ tocar'; return; }
+  if (idx >= frames.length - 1) go(0);
+  b.textContent = '⏸ pausar';
+  timer = setInterval(() => { if (idx >= frames.length - 1){ play(); return; } go(idx + 1); }, +document.getElementById('speed').value);
+}
+document.getElementById('first').onclick = () => go(0);
+document.getElementById('last').onclick = () => go(frames.length - 1);
+document.getElementById('prev').onclick = () => go(idx - 1);
+document.getElementById('next').onclick = () => go(idx + 1);
+document.getElementById('play').onclick = play;
+document.getElementById('speed').onchange = () => { if (timer){ play(); play(); } };
+scrub.oninput = () => go(+scrub.value);
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.key === 'ArrowRight'){ go(idx + 1); e.preventDefault(); }
+  if (e.key === 'ArrowLeft'){ go(idx - 1); e.preventDefault(); }
+  if (e.key === ' '){ play(); e.preventDefault(); }
+});
+if (/v=1/.test(location.hash)) document.body.classList.add('video');
+const hm = location.hash.match(/f=(\d+)/);
+go(hm ? +hm[1] - 1 : 0);
+
+/* ------------------------------------------------ convergence charts */
+function chart(name){
+  const r = DATA.real[name], el = document.getElementById('c_' + name), tr = r.traj;
+  const W = 680, Hh = 400, m = {l:78, r:118, t:64, b:46};
+  const pw = W - m.l - m.r, ph = Hh - m.t - m.b;
+  const tmax = Math.max(...tr.map(d => d.t));
+  const vals = tr.map(d => d.new).concat([r.BKV, r.SI]);
+  let lo = Math.min(...tr.map(d => d.new)), hi = Math.max(r.BKV, r.SF);
+  const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
+  const sx = t => m.l + t / tmax * pw, sy = v => m.t + (hi - v) / (hi - lo) * ph;
+  const ticks = (a, b, k) => { const st = Math.pow(10, Math.floor(Math.log10((b - a) / k))); const c = [1,2,5,10].map(x => x * st).find(x => (b - a) / x <= k) ; const out = []; for (let v = Math.ceil(a / c) * c; v <= b; v += c) out.push(v); return out; };
+  let s = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Convergência do esplendor em ${name}">`;
+  s += `<text x="${m.l}" y="22" font-size="16" font-weight="700" fill="#14213D">${name}</text>`;
+  s += `<text x="${m.l + 72}" y="22" font-size="13" fill="#4A5568">SI ${fmt(r.SI)} → SF ${fmt(r.SF)} · ${fmt(r.iterations)} iterações · ${r.time.toString().replace('.',',')} s</text>`;
+  ticks(lo, hi, 5).forEach(v => { s += `<line x1="${m.l}" x2="${m.l+pw}" y1="${sy(v)}" y2="${sy(v)}" stroke="#E8EBF0"/><text x="${m.l-8}" y="${sy(v)+4}" text-anchor="end" font-size="12" fill="#6B7488">${fmt(v)}</text>`; });
+  ticks(0, tmax, 6).forEach(t => { s += `<text x="${sx(t)}" y="${m.t+ph+20}" text-anchor="middle" font-size="12" fill="#6B7488">${t}</text>`; });
+  s += `<text x="${m.l + pw/2}" y="${Hh-8}" text-anchor="middle" font-size="12" fill="#6B7488">tempo (s)</text>`;
+  s += `<line x1="${m.l}" x2="${m.l+pw}" y1="${m.t+ph}" y2="${m.t+ph}" stroke="#9AA3B2"/>`;
+  tr.forEach(d => { s += `<circle cx="${sx(d.t)}" cy="${sy(d.new)}" r="2" fill="#B5BCC8"/>`; });
+  const step = key => { let p = `M${sx(tr[0].t)},${sy(tr[0][key])}`; for (let i = 1; i < tr.length; i++) p += `H${sx(tr[i].t)}V${sy(tr[i][key])}`; return p + `H${sx(tmax)}`; };
+  s += `<line x1="${m.l}" x2="${m.l+pw}" y1="${sy(r.BKV)}" y2="${sy(r.BKV)}" stroke="#14213D" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+  s += `<path d="${step('cur')}" fill="none" stroke="#f47230" stroke-width="2"/>`;
+  s += `<path d="${step('best')}" fill="none" stroke="#257de0" stroke-width="2"/>`;
+  const last = tr[tr.length-1];
+  const lb = [[sy(r.BKV), 'BKV ' + fmt(r.BKV), '#14213D'], [sy(last.best), 'melhor ' + fmt(last.best), '#14213D'], [sy(last.cur), 'atual', '#14213D']];
+  lb.sort((a,b) => a[0]-b[0]); for (let i = 1; i < lb.length; i++) if (lb[i][0] - lb[i-1][0] < 16) lb[i][0] = lb[i-1][0] + 16;
+  const mk = {['BKV']:'<line x1="0" x2="12" y1="0" y2="0" stroke="#14213D" stroke-dasharray="4 3" stroke-width="1.5"/>', ['melhor']:'<line x1="0" x2="12" y1="0" y2="0" stroke="#257de0" stroke-width="2.5"/>', ['atual']:'<line x1="0" x2="12" y1="0" y2="0" stroke="#f47230" stroke-width="2.5"/>'};
+  lb.forEach(([y, t, c]) => { s += `<g transform="translate(${m.l+pw+8},${y})">${mk[t.split(' ')[0]]}<text x="16" y="4" font-size="12" fill="${c}">${t}</text></g>`; });
+  s += `<g transform="translate(${m.l},${m.t-20})"><circle cx="4" cy="-2" r="3" fill="#B5BCC8"/><text x="12" y="2" font-size="12" fill="#4A5568">C′ remontada em cada iteração</text></g>`;
+  s += `<line id="x_${name}" y1="${m.t}" y2="${m.t+ph}" stroke="#14213D" stroke-width="1" opacity="0"/>`;
+  s += `<circle id="pb_${name}" r="5" fill="#257de0" stroke="#fff" stroke-width="2" opacity="0"/><circle id="pc_${name}" r="5" fill="#f47230" stroke="#fff" stroke-width="2" opacity="0"/>`;
+  s += `<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="transparent" id="hit_${name}"/></svg><div class="tip" id="tip_${name}"></div>`;
+  el.innerHTML = s;
+  const svg = el.querySelector('svg'), hit = document.getElementById('hit_' + name), tip = document.getElementById('tip_' + name);
+  const xl = document.getElementById('x_' + name), pb = document.getElementById('pb_' + name), pc = document.getElementById('pc_' + name);
+  hit.addEventListener('mousemove', ev => {
+    const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const t = (p.x - m.l) / pw * tmax;
+    let lo2 = 0, hi2 = tr.length - 1;
+    while (lo2 < hi2){ const mid = (lo2 + hi2 + 1) >> 1; if (tr[mid].t <= t) lo2 = mid; else hi2 = mid - 1; }
+    const d = tr[lo2];
+    xl.setAttribute('x1', sx(d.t)); xl.setAttribute('x2', sx(d.t)); xl.setAttribute('opacity', .35);
+    pb.setAttribute('cx', sx(d.t)); pb.setAttribute('cy', sy(d.best)); pb.setAttribute('opacity', 1);
+    pc.setAttribute('cx', sx(d.t)); pc.setAttribute('cy', sy(d.cur)); pc.setAttribute('opacity', 1);
+    const dev = ((r.BKV - d.best) / r.BKV * 100);
+    tip.innerHTML = `<b>iteração ${fmt(d.it)}</b> · ${d.t.toFixed(1).replace('.',',')} s<br>C′ remontada: ${fmt(d.new)}<br>atual: <b>${fmt(d.cur)}</b><br>melhor: <b>${fmt(d.best)}</b><br>${dev >= 0 ? 'desvio do BKV: ' + dev.toFixed(2).replace('.',',') + '%' : 'acima do BKV: ' + (-dev).toFixed(2).replace('.',',') + '%'}`;
+    tip.style.display = 'block';
+    const box = el.getBoundingClientRect(), rx = ev.clientX - box.left, ry = ev.clientY - box.top;
+    tip.style.left = (rx > box.width * 0.6 ? rx - tip.offsetWidth - 14 : rx + 14) + 'px'; tip.style.top = (ry - 10) + 'px';
+  });
+  hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; [xl, pb, pc].forEach(x => x.setAttribute('opacity', 0)); });
+}
+chart('jifc01'); chart('jifc04');
+(function(){
+  let h = '<table><tr><th>instância</th><th>SI</th><th>SF</th><th>BKV</th><th>melhora SF/SI</th><th>desvio do BKV</th><th>iterações</th><th>tempo (s)</th></tr>';
+  Object.entries(DATA.real).forEach(([k, r]) => {
+    const dev = (r.BKV - r.SF) / r.BKV * 100;
+    h += `<tr><td>${k}</td><td>${fmt(r.SI)}</td><td>${fmt(r.SF)}</td><td>${fmt(r.BKV)}</td><td>${((r.SF - r.SI) / r.SI * 100).toFixed(2).replace('.',',')}%</td><td>${dev.toFixed(2).replace('.',',')}%</td><td>${fmt(r.iterations)}</td><td>${String(r.time).replace('.',',')}</td></tr>`;
+  });
+  document.getElementById('convTable').innerHTML = h + '</table><p style="color:var(--muted)">Desvio = (BKV − SF) / BKV; negativo = acima do BKV. Uma semente só: não é o experimento final.</p>';
+})();
+</script>
+</body>
+</html>

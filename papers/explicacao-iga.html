@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>IGA para o JIFC: como funciona</title>
+<style>
+  :root { --ink:#14213D; --soft:#46516A; --paper:#F7F6F2; --card:#FFFDF8; --line:#D5DAE3; --o:#C8611B; --b:#2F63A8; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:18px/1.55 -apple-system, "Segoe UI", Arial, sans-serif; }
+  main { max-width:920px; margin:0 auto; padding:48px 24px 96px; }
+  h1 { font-size:40px; margin:0 0 8px; }
+  h2 { font-size:26px; margin:56px 0 12px; padding-top:16px; border-top:2px solid var(--line); }
+  h2 small { display:block; font-size:14px; letter-spacing:2px; text-transform:uppercase; color:var(--o); }
+  p, li { color:var(--soft); }
+  code, pre { font-family:"JetBrains Mono", Menlo, monospace; font-size:15px; }
+  code { color:var(--b); }
+  pre { background:var(--ink); color:#E6ECF5; padding:16px 20px; border-radius:10px; overflow-x:auto; line-height:1.5; }
+  pre code { color:inherit; }
+  .b { color:var(--b); font-weight:600; } .o { color:var(--o); font-weight:600; }
+  .formula { font:600 26px Menlo, monospace; text-align:center; background:var(--card); border:2px solid var(--line); border-radius:12px; padding:18px; margin:16px 0; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin:16px 0; }
+  .card { background:var(--card); border:2px solid var(--line); border-radius:12px; padding:16px 18px; }
+  .card h3 { margin:0 0 6px; font-size:19px; }
+  .card p { margin:0; font-size:16px; }
+  table { width:100%; border-collapse:collapse; margin:16px 0; background:var(--card); font-size:16px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#ECEFF4; }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:16px 0; }
+  .flow div { background:var(--card); border:2px solid var(--line); border-radius:10px; padding:10px 14px; font-size:16px; }
+  .flow .hot { border-color:var(--o); }
+  .flow span { color:var(--o); font-weight:700; }
+  .note { background:#F8E6D6; border-radius:10px; padding:12px 16px; color:var(--ink); }
+  nav a { color:var(--b); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>IGA para o JIFC</h1>
+<p>O que foi feito em <code>src/iga.py</code>, por que cada parte existe e em que ordem ler o código. Versão final, com os valores padrão da calibração: branch <code>trabalho-final</code>, commit <code>022b82c</code> do <code>src/iga.py</code>, 12/12/2026.</p>
+<nav><p>
+<a href="#problema">1 Problema</a> ·
+<a href="#agua">2 Água</a> ·
+<a href="#formulacao">3 Formulação → código</a> ·
+<a href="#ideia">4 Ideia do IGA</a> ·
+<a href="#estado">5 Estado da solução</a> ·
+<a href="#construcao">6 Construção</a> ·
+<a href="#exemplo">7 Exemplo</a> ·
+<a href="#ajuste">8 Busca local</a> ·
+<a href="#destruir">9 Estragar e aceitar</a> ·
+<a href="#rodar">10 Como rodar</a> ·
+<a href="#resultados">11 Teste rápido</a> ·
+<a href="#roteiro">12 Roteiro de leitura</a>
+</p></nav>
+
+<h2 id="problema"><small>1 · O problema</small>Escolher setores ligados ao Palácio sem estourar a água</h2>
+<div class="cards">
+  <div class="card"><h3>Escolha</h3><p>C ⊆ S são os setores cultivados. O Palácio p está sempre em C.</p></div>
+  <div class="card"><h3>Conexão</h3><p>De qualquer setor de C se chega a p passando só por portões entre setores de C.</p></div>
+  <div class="card"><h3>Água</h3><p>Água normal de todos + extra de até 2 setores florescendo ao mesmo tempo cabe em H.</p></div>
+</div>
+<p>Objetivo: <span class="o">maximizar Σ eᵢ</span> dos setores em C. Instâncias jifc01–12, de 500 a 2000 setores, Palácio = setor 1. A heurística nunca aceita uma solução inviável: as duas regras valem o tempo todo.</p>
+
+<h2 id="agua"><small>2 · A regra da água</small>Testar todos os pares vira uma conta só</h2>
+<p>Como f ≥ 0, o pior conjunto F com |F| ≤ 2 é sempre o par com os dois maiores f dentro de C:</p>
+<div class="formula"><span class="b">sum_a</span> + <span class="o">f1</span> + <span class="o">f2</span> ≤ H</div>
+<div class="cards">
+  <div class="card"><h3><code>water()</code></h3><p><span class="b">sum_a</span> = Σ aᵢ em C; <span class="o">f1 ≥ f2</span> são os dois maiores f em C. Atualizados a cada inserção, então o teste custa O(1).</p></div>
+  <div class="card"><h3><code>extra_water(j)</code></h3><p>Quanto o pior caso sobe se j entrar: aⱼ + (novo f1+f2) − (f1+f2 atual). Ex.: se fⱼ &gt; f1, o novo par é fⱼ + f1.</p></div>
+</div>
+<p>Na remoção, f1 e f2 são recalculados percorrendo C (<code>_recompute_top2</code>), porque não dá para saber o terceiro maior sem olhar.</p>
+
+<h2 id="formulacao"><small>3 · Formulação → código</small>A heurística não resolve o modelo: ela respeita as mesmas restrições</h2>
+<table>
+  <tr><th>Formulação (main.tex)</th><th>O que diz</th><th>Onde está no iga.py</th></tr>
+  <tr><td>max Σ eᵢxᵢ</td><td>objetivo</td><td><code>sol.splendor</code>, somado a cada inserção e remoção</td></tr>
+  <tr><td>x_p = 1</td><td>Palácio sempre cultivado</td><td>entra em <code>Solution.__init__</code>; <code>destroy</code>, <code>swap_move</code> e <code>refill_move</code> nunca o tiram</td></tr>
+  <tr><td>água, ∀ par T</td><td>pior caso de florescimento</td><td><code>sum_a + f1 + f2 ≤ H</code> (seção 2)</td></tr>
+  <tr><td>fluxo g e capacidades</td><td>C conexo e contém p</td><td>só entra setor da fronteira; a remoção leva a subárvore junto</td></tr>
+  <tr><td>xᵢ ∈ {0,1}</td><td>setor dentro ou fora</td><td><code>inC[i]</code> = True / False</td></tr>
+</table>
+<p>O modelo com fluxo é a parte do colega, no solver. No fim, <code>is_valid()</code> confere tudo de novo do zero: Palácio, busca no grafo e água com os dois maiores f.</p>
+
+<h2 id="ideia"><small>4 · Ideia do IGA</small>Montar, estragar um pedaço, remontar</h2>
+<div class="flow">
+  <div>Montar guloso<br><code>greedy_construct(α=0)</code></div><span>→</span>
+  <div>Busca local<br><code>local_search</code></div><span>→</span>
+  <div class="hot">Estragar β<br><code>destroy</code></div><span>→</span>
+  <div class="hot">Remontar α<br><code>greedy_construct</code></div><span>→</span>
+  <div class="hot">Busca local</div><span>→</span>
+  <div class="hot">Aceitar?</div>
+</div>
+<p class="note">As caixas laranja se repetem (<code>iterated_greedy</code>) até <b>60 s</b> ou <b>1000 iterações</b> sem melhorar a melhor solução C*. Devolve C*.</p>
+
+<h2 id="estado"><small>5 · Estado da solução</small>O que a classe <code>Solution</code> guarda e por quê</h2>
+<table>
+  <tr><th>Campo</th><th>O que é</th><th>Para que serve</th></tr>
+  <tr><td><code>inC[i]</code></td><td>i está em C?</td><td>teste de pertinência O(1)</td></tr>
+  <tr><td><code>parent[i]</code>, <code>children[i]</code></td><td>árvore enraizada em p</td><td>remover i e quem só se liga por ele; achar folhas</td></tr>
+  <tr><td><code>cnt[j]</code></td><td>nº de vizinhos de j em C</td><td>saber se j está colado em C</td></tr>
+  <tr><td><code>frontier</code></td><td>fora de C com <code>cnt &gt; 0</code></td><td>candidatos a entrar, sem varrer o grafo</td></tr>
+  <tr><td><code>splendor</code>, <code>sum_a</code>, <code>f1</code>, <code>f2</code></td><td>totais</td><td>objetivo e água em O(1)</td></tr>
+</table>
+<p>A árvore é só um truque de implementação: outros portões entre setores de C continuam valendo, só não são usados para a conta. <code>_insert</code> e <code>remove_subtree</code> são os únicos lugares que mudam esses campos.</p>
+
+<h2 id="construcao"><small>6 · Construção gulosa</small><code>greedy_construct(sol, rng, alpha)</code></h2>
+<ol>
+  <li><b>Candidatos:</b> setores j da <code>frontier</code> que cabem: <code>water() + extra_water(j) ≤ H</code>.</li>
+  <li><b>Nota:</b> razão = eⱼ / <code>extra_water(j)</code> (∞ se a água extra for 0). Esplendor por água que ele <i>realmente</i> custa.</li>
+  <li><b>Escolha:</b> α = 0 → maior razão. α &gt; 0 → sorteia na lista restrita (RCL): razão ≥ melhor − α·(melhor − pior).</li>
+  <li><b>Insere:</b> <code>add(j)</code> pendura j no primeiro vizinho já em C. Repete até nenhum candidato caber.</li>
+</ol>
+<p>α = 0 na solução inicial (determinística, dá o SI). Na remontagem usa o α da linha de comando (padrão 0,7), para cada iteração tentar um caminho diferente.</p>
+
+<h2 id="exemplo"><small>7 · Exemplo da proposta</small>5 salas, H = 13, Palácio = 1</h2>
+<p>Portões 1–2, 1–3, 2–4, 3–5, 4–5. Dados: e = (0, 10, 8, 6, 9), a = (2, 3, 2, 4, 3), f = (0, 5, 1, 2, 6).</p>
+<table>
+  <tr><th>Passo</th><th>C</th><th>Candidatos (água extra → razão)</th><th>Escolha</th><th>Água</th></tr>
+  <tr><td>início</td><td>{1}</td><td>–</td><td>–</td><td>2</td></tr>
+  <tr><td>1</td><td>{1}</td><td>2: 3+5=8 → 1,25 · 3: 2+1=3 → 2,67</td><td>3</td><td>5</td></tr>
+  <tr><td>2</td><td>{1,3}</td><td>2: 3+5=8 → cabe (13) · 5: 3+6=9 → 14, não cabe</td><td>2</td><td>13</td></tr>
+  <tr><td>3</td><td>{1,2,3}</td><td>4: 4+1=5 → 18 · 5: 3+5=8 → 21, nenhum cabe</td><td>pára</td><td>13</td></tr>
+</table>
+<p>Resultado: C = {1, 2, 3}, esplendor 18. Igual ao documento da proposta. Para conferir:</p>
+<pre><code>printf '5 5 1 13\n0 2 0\n10 3 5\n8 2 1\n6 4 2\n9 3 6\n1 2\n1 3\n2 4\n3 5\n4 5\n' \
+  | python3 src/iga.py /tmp/ex.sol
+# stdout: 1 2 3
+# stderr: SI 18 SF 18 water 13/13 size 3 iterations 1000 ... destroy budget refill 1</code></pre>
+<p>Com os valores padrão o IGA não passa de 18: a busca local e as 1000 iterações não acham nada melhor.</p>
+
+<h2 id="ajuste"><small>8 · Busca local</small><code>local_search</code> = adicionar + trocar + repor</h2>
+<div class="cards">
+  <div class="card"><h3>Adicionar</h3><p><code>greedy_construct(α=0)</code>: enquanto algum setor da fronteira couber, entra o de melhor razão. Mais setores nunca pioram o esplendor.</p></div>
+  <div class="card"><h3>Trocar (<code>swap_move</code>)</h3><p>Para cada folha i ≠ p (ordem aleatória): procura j na fronteira com eⱼ &gt; eᵢ, que continue ligado a C sem i e caiba na água sem i. Escolhe o de maior eⱼ, troca e volta a adicionar.</p></div>
+  <div class="card"><h3>Repor (<code>refill_move</code>)</h3><p>Quando não há troca: para cada folha i ≠ p (ordem aleatória), tira i e enche com <code>greedy_construct(α=0)</code>. Se o esplendor subiu, fica. Senão desfaz e devolve i ao mesmo pai.</p></div>
+</div>
+<p>Repete até nenhum dos três melhorar. Só folhas da árvore saem, porque tirar uma folha nunca desconecta C. A reposição entrou depois da calibração: ela troca uma folha de f alto, que trava água em f1 + f2, por vários setores que juntos valem mais. A troca não faz isso, porque põe um setor só. Liga e desliga com <code>--refill</code> / <code>--no-refill</code> (padrão: ligada).</p>
+
+<h2 id="destruir"><small>9 · Estragar e aceitar</small><code>destroy</code> e o laço de <code>iterated_greedy</code></h2>
+<ul>
+  <li><b>Estragar:</b> k = ⌈β·(|C| − 1)⌉ (p nunca sai). <code>remove_subtree</code> tira um setor com tudo que está pendurado nele, então C continua conexo sem nenhuma checagem. Três modos (<code>--destroy</code>):
+    <ul>
+      <li><code>budget</code> (padrão): tira setores sorteados com a subárvore até sair pelo menos k;</li>
+      <li><code>subtree</code> (o da proposta): sorteia k setores e tira cada um com a subárvore;</li>
+      <li><code>leaves</code>: tira exatamente k folhas, uma por vez.</li>
+    </ul></li>
+  <li><b>Remontar:</b> <code>greedy_construct(α)</code> e depois <code>local_search</code>.</li>
+  <li><b>Melhor:</b> se esplendor(C′) &gt; esplendor(C*), C* ← C′ e zera o contador sem melhora.</li>
+  <li><b>Atual:</b> se esplendor(C′) ≥ esplendor(C), C ← C′. Aceitar empates ajuda a andar entre soluções diferentes de mesmo valor.</li>
+  <li><b>Parada:</b> <code>--max-time</code> (60 s) ou <code>--max-non-improving</code> (1000), o que vier primeiro.</li>
+  <li><b>α e β fixos:</b> os mesmos em todas as iterações. O código tem duas variações opcionais, desligadas por padrão: <code>--alpha-end</code> (α vai em linha reta até esse valor ao longo do tempo limite) e <code>--beta-max</code> (β dobra a cada <code>--beta-step</code> = 200 iterações sem melhorar C*, até esse valor, e volta ao β base quando C* melhora). No teste (jifc01, 06 e 11, sementes 125 e 625, 60 s) nenhuma melhorou: desvio médio do BKV 0,00% fixo, 0,03% com β crescente e 0,14% com α de 0,9 a 0,3 (<code>results/analysis/variants-2026-12-12-variants.csv</code>).</li>
+</ul>
+<p>Por que três modos: a árvore de pais é profunda. Medido no jifc01 (300 destruições por caso, <code>results/analysis/destroy-fraction.csv</code>), o modo <code>subtree</code> tira em média 92% de C com β = 0,3 e 52% com β = 0,05. Cada iteração virava quase uma construção nova. O <code>budget</code> com β = 0,05 tira 24% em média, e o <code>leaves</code> tira exatamente k.</p>
+
+<h2 id="rodar"><small>10 · Como rodar</small>Segue as convenções da página do professor</h2>
+<table>
+  <tr><th>Regra do professor</th><th>No iga.py</th></tr>
+  <tr><td>instância pela entrada padrão</td><td><code>read_instance(sys.stdin)</code></td></tr>
+  <tr><td>1º argumento = arquivo da melhor solução</td><td>argumento posicional <code>output</code></td></tr>
+  <tr><td>melhor solução na saída padrão</td><td>ids dos setores, em ordem, numa linha</td></tr>
+  <tr><td>parâmetros pela linha de comando</td><td><code>--alpha 0.7 --beta 0.05 --max-non-improving 1000 --max-time 60 --seed 125 --destroy budget --refill</code> (estes são os padrões); também <code>--no-refill</code>, <code>--no-local-search</code>, <code>--trace arquivo.csv</code> e as variações desligadas <code>--alpha-end</code>, <code>--beta-max</code>, <code>--beta-step</code></td></tr>
+</table>
+<pre><code>python3 src/iga.py melhor.sol &lt; instances/jifc01.dat
+# stdout: 1 7 10 15 16 ...
+# stderr: SI 82135 SF 87001 water 37728/37728 size 126 iterations 3337 time 60.02 time_best 46.63 seed 125 alpha 0.7 beta 0.05 destroy budget refill 1 alpha_end None beta_max None beta_step 200</code></pre>
+
+<h2 id="resultados"><small>11 · Teste rápido</small>Valores padrão, semente 125, 60 s</h2>
+<table>
+  <tr><th>Instância</th><th>SI</th><th>SF</th><th>BKV</th><th>Desvio do BKV</th><th>Tempo</th></tr>
+  <tr><td>exemplo da proposta</td><td>18</td><td>18</td><td>–</td><td>–</td><td>0,01 s</td></tr>
+  <tr><td>jifc01</td><td>82135</td><td>87001</td><td>88063</td><td>1,2 %</td><td>60 s (3337 iterações)</td></tr>
+  <tr><td>jifc04</td><td>201738</td><td>226025</td><td>209722</td><td>−7,8 % (acima do BKV)</td><td>60 s (244 iterações)</td></tr>
+</table>
+<p>Desvio = (BKV − SF) / BKV, já que o problema é de máximo. Uma execução só por instância, com o comando da seção 10; o experimento completo está no relatório. Como a parada é por tempo, o número de iterações muda um pouco de uma máquina para outra. A solução do jifc04 foi conferida por um script à parte (Palácio, conexão e água ≤ H).</p>
+<p>A calibração (três rodadas em jifc01, jifc06 e jifc11, sementes 125 e 625) escolheu <code>budget</code>, α = 0,7, β = 0,05 e reposição ligada. Dados em <code>results/analysis/calibration-summary.csv</code> e figura em <code>report/figures/calibracao.pdf</code>.</p>
+
+<h2 id="roteiro"><small>12 · Roteiro de leitura</small>Ordem sugerida em src/iga.py</h2>
+<table>
+  <tr><th>#</th><th>O quê</th><th>Linhas</th><th>Olhar com atenção</th></tr>
+  <tr><td>1</td><td><code>Instance</code>, <code>read_instance</code></td><td>42–71</td><td>formato: n m p H, depois n linhas e a f, depois m portões</td></tr>
+  <tr><td>2</td><td><code>Solution</code></td><td>76–220</td><td><code>extra_water</code>, <code>_insert</code>, <code>remove_subtree</code></td></tr>
+  <tr><td>3</td><td><code>greedy_construct</code></td><td>225–256</td><td>razão e RCL com α</td></tr>
+  <tr><td>4</td><td><code>swap_move</code>, <code>refill_move</code>, <code>local_search</code></td><td>259–319</td><td>teste de conexão sem i: <code>cnt[j] − [j vizinho de i] &gt; 0</code>; desfazer da reposição</td></tr>
+  <tr><td>5</td><td><code>destroy</code>, <code>iterated_greedy</code></td><td>322–412</td><td>os três modos de destruição; α e β da iteração (fixos por padrão); aceitação ≥ e contador sem melhora</td></tr>
+  <tr><td>6</td><td><code>main</code></td><td>417–481</td><td>argumentos e padrões, stdout, stderr, <code>--trace</code></td></tr>
+</table>
+<p>As linhas valem para o commit <code>022b82c</code> do <code>src/iga.py</code>. A página <a href="explicacao-iga-codigo.html">explicacao-iga-codigo.html</a> é gerada do arquivo e sempre tem os números certos.</p>
+
+</main>
+</body>
+</html>
