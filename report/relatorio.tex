@@ -65,7 +65,9 @@ compacta da restrição de água, resolvido com o HiGHS, e um algoritmo
 guloso iterado com construção pela razão entre esplendor e água, busca
 local de inserção e troca e destruição sobre a árvore que mantém a
 solução conexa. Os dois métodos são avaliados nas 12 instâncias da
-disciplina. \todo{resultado principal em uma frase}
+disciplina. O solver prova o ótimo de uma instância e fica longe de boas
+soluções nas maiores; o IGA, em 60~s, supera o melhor valor conhecido em
+sete instâncias na média de cinco sementes.
 
 \medskip
 \noindent\textbf{PALAVRAS CHAVE.} Programação inteira. Algoritmo guloso
@@ -83,8 +85,10 @@ flow-based connectivity and a compact form of the water constraint,
 solved with HiGHS, and an iterated greedy algorithm with construction
 by the ratio of splendor to water, insertion and swap local search, and
 destruction over the tree that keeps the solution connected. Both
-methods are evaluated on the 12 course instances.
-\todo{main result in one sentence}
+methods are evaluated on the 12 course instances. The solver proves
+optimality for one instance and finds poor solutions for the largest
+ones; the IGA, in 60~s, improves on the best known value of seven
+instances on average over five seeds.
 
 \medskip
 \noindent\textbf{KEYWORDS.} Integer programming. Iterated greedy
@@ -331,10 +335,12 @@ Usamos as 12 instâncias da disciplina (\texttt{jifc01} a
 15954 portões; em todas o palácio é o setor 1. O modelo foi resolvido
 com o HiGHS 1.16.1 pela interface em Python, com 1 thread, limite de
 3600~s, gap relativo alvo zero e semente 125, em uma máquina com
-processador AMD Ryzen AI 7 350 \todo{memória e número de execuções
-simultâneas}. O IGA foi implementado em Python 3.13 e executado
-\todo{máquina do IGA}, com as sementes 125, 625, 3125, 15625 e 78125
-(125 seguida de potências de 5). Toda solução foi verificada pelo
+processador AMD Ryzen AI 7 350 (8 núcleos físicos) e 61~GB de memória,
+com seis execuções simultâneas. O IGA foi implementado em Python 3.13. O
+experimento final rodou na mesma máquina, também com seis execuções
+simultâneas, e a calibração rodou em um Apple M4 com quatro execuções
+simultâneas. As sementes são 125, 625, 3125, 15625 e 78125 (125 seguida
+de potências de 5). Toda solução foi verificada pelo
 programa \texttt{src/check.py}, que testa a conectividade por busca em
 largura e a restrição de água por enumeração de todos os $F \subseteq
 C$ com $|F| \le 2$. Como o problema é de maximização, a melhoria é
@@ -399,26 +405,96 @@ configurações entre si.
 
 \subsection{Resultados finais}
 
-\todo{pergunta e observação principal, com base na tabela de resultados}
+A Tabela~\ref{tab:res} traz, para cada instância, os valores do IGA
+nas cinco sementes e os do HiGHS. SI, SF médio, melhoria, desvio e
+tempo do IGA são médias das cinco execuções; os valores em negrito são
+os melhores entre o IGA e o solver.
 
+\begin{table}[ht]
+\centering
+\caption{Resultados do IGA (5 sementes, 60~s) e do HiGHS (3600~s). Desvio
+negativo indica valor acima do BKV.}\label{tab:res}
+\footnotesize\setlength{\tabcolsep}{3pt}
 \IfFileExists{tables/results.tex}{\input{tables/results.tex}}{%
-\begin{center}\todo{tables/results.tex}\end{center}}
+\todo{tables/results.tex}}
+\end{table}
+
+Até onde o solver chega em uma hora? Ele prova o ótimo apenas da
+\texttt{jifc01}, em 833~s, e o valor ótimo é igual ao BKV, o que indica
+que o nosso modelo da regra da água é o mesmo usado para os BKVs. Nas
+instâncias com $n \le 1000$ restantes o gap fica entre 0,79\% e 15,86\%,
+e em três delas (\texttt{jifc02}, \texttt{jifc05} e \texttt{jifc10}) o
+solver encontra soluções melhores que o BKV. Com $n \ge 1500$ o
+desempenho cai: na \texttt{jifc03} o gap é de 11,87\% e a solução fica
+2,86\% abaixo do BKV, na \texttt{jifc04} o gap é de 161\%, e nas instâncias
+\texttt{jifc07}, \texttt{jifc08}, \texttt{jifc11} e \texttt{jifc12} o
+HiGHS explora entre 184 e 2062 nós e encontra apenas soluções com
+esplendor de até 377.
+
+Quanto o IGA melhora a solução inicial e quão perto chega do BKV? A
+melhoria média de SF sobre SI é de 7,55\%, de 2,08\% na \texttt{jifc09}
+a 12,11\% na \texttt{jifc04}. A média das cinco sementes supera o BKV
+em sete instâncias e a melhor semente, em nove; o desvio médio é de
+$-1{,}50$\%. Na \texttt{jifc01}, cujo ótimo é conhecido, o IGA fica
+1,33\% abaixo dele na média e 1,04\% na melhor semente. Todas as 60
+soluções foram confirmadas pelo verificador, e todos os valores do IGA
+ficam abaixo do limite superior do solver; a distância da melhor
+semente ao limite, que limita a distância ao ótimo, vai de 0,48\%
+(\texttt{jifc09}) a 8,10\% (\texttt{jifc08}).
+
+Como os dois métodos se comparam? A melhor semente do IGA é melhor que
+a solução do solver em nove instâncias, usando 60~s contra 3600~s. O
+solver vence nas instâncias \texttt{jifc01}, \texttt{jifc05} e
+\texttt{jifc10}, todas com $n \le 1000$. A Figura~\ref{fig:desvio}
+mostra o desvio do BKV de cada execução.
+
+\begin{figure}[ht]
+\centering
+\IfFileExists{figures/desvio.pdf}{%
+\includegraphics[width=\textwidth]{figures/desvio.pdf}}{%
+\todo{figures/desvio.pdf}}
+\caption{Desvio do BKV por instância. Valores do HiGHS acima de 12\%
+aparecem no topo, com o valor escrito.}
+\label{fig:desvio}
+\end{figure}
+
+O tempo é um limite para o IGA? Em 45 das 60 execuções a parada foi
+pelos 60~s; só nas instâncias com $n = 500$ o critério de 1000
+iterações sem melhora foi atingido. A Figura~\ref{fig:conv} mostra a
+evolução da melhor solução em seis instâncias: com $n = 500$ a melhor
+solução é encontrada, em média, entre 18~s e 39~s, enquanto com
+$n = 2000$ ainda há melhorias
+perto de 60~s (na \texttt{jifc08} a melhor solução foi encontrada, em
+média, aos 56,9~s), o que sugere ganho com mais tempo ou com uma
+implementação mais rápida.
 
 \begin{figure}[ht]
 \centering
 \IfFileExists{figures/convergencia.pdf}{%
 \includegraphics[width=\textwidth]{figures/convergencia.pdf}}{%
 \todo{figures/convergencia.pdf}}
-\caption{\todo{legenda da figura de convergência}}
+\caption{Desvio do BKV da melhor solução ao longo do tempo, uma curva
+por semente; acima, instâncias com $n = 500$, abaixo, com $n = 2000$.}
 \label{fig:conv}
 \end{figure}
-
-\todo{comparação entre IGA e solver: valores, tempos, gaps}
 
 %----------------------------------------------------------------------
 \section{Conclusão}\label{sec:conc}
 
-\todo{conclusão baseada nos resultados e trabalhos futuros}
+Implementamos a formulação com fluxo do JIFC, com uma forma compacta
+e equivalente da restrição de água, e um IGA com três movimentos de
+busca local e três modos de destruição. Em uma hora, o HiGHS prova o
+ótimo de uma instância, melhora o BKV de outras três, todas com até 1000
+setores, e nas maiores fica com gaps de 11,87\% a mais de 100000\%. O IGA, com 60~s, chega a 1,33\% do ótimo na
+instância em que ele é conhecido, supera o BKV em sete instâncias na
+média das sementes e é melhor que o solver em nove. A calibração mostrou
+que o modo de destruição da proposta remove quase toda a solução e que
+a reposição foi o componente que mais reduziu o desvio.
+
+Como trabalhos futuros ficam um limite mais justo que $n - 1$ nas
+restrições de capacidade do fluxo, o uso da solução do IGA como solução
+inicial do solver e uma implementação em C do IGA, já que nas maiores
+instâncias a busca ainda melhora perto do limite de tempo.
 
 \section*{Declaração de uso de IA}
 
