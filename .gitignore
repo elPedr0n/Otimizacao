@@ -10,3 +10,8 @@
 .venv/
 __pycache__/
 .#*
+*.nav
+*.snm
+*.toc
+*.bbl
+*.synctex.gz

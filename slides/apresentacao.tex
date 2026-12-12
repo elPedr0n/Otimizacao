@@ -1,0 +1,496 @@
+% Apresentacao do trabalho JIFC + IGA (INF05010, 2026/2).
+% Compilar dentro de slides/: latexmk -pdf apresentacao.tex
+% Figuras e tabela vem de ../report/ (geradas pelos scripts de analise).
+\documentclass[11pt,aspectratio=169]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[brazilian]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% ------------------------------------------------------------ tema
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\definecolor{acc}{RGB}{31,78,121}     % setores em C
+\definecolor{fro}{RGB}{204,102,0}     % fronteira
+\definecolor{rmv}{RGB}{190,30,30}     % removidos / sorteados
+\definecolor{cinza}{gray}{0.45}
+\setbeamercolor{structure}{fg=acc}
+\setbeamercolor{frametitle}{fg=black}
+\setbeamercolor{title}{fg=black}
+\setbeamercolor{normal text}{fg=black}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamertemplate{itemize items}{\color{cinza}\textbullet}
+\setbeamertemplate{frametitle}{\vspace*{4mm}\insertframetitle\par\vspace*{1mm}}
+\setbeamertemplate{footline}{%
+  \hspace*{4mm}{\color{cinza}\scriptsize JIFC + IGA}\hfill
+  {\color{cinza}\scriptsize\insertframenumber/\inserttotalframenumber}%
+  \hspace*{4mm}\vspace*{3mm}}
+
+% ------------------------------------------------------------ macros
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[#1]}}}
+\newcommand{\pendente}[1]{%
+  \parbox[c][0.6\textheight][c]{0.8\textwidth}{\centering
+  \textcolor{red}{\Large Figura pendente:\\[2mm] \texttt{#1}}}}
+% \figura[altura]{nome em portugues}{nome alternativo usado no relatorio}
+\newcommand{\figura}[3][0.72\textheight]{%
+  \IfFileExists{../report/figures/#2.pdf}{%
+    \includegraphics[height=#1,width=\textwidth,keepaspectratio]{../report/figures/#2.pdf}}{%
+  \IfFileExists{../report/figures/#3.pdf}{%
+    \includegraphics[height=#1,width=\textwidth,keepaspectratio]{../report/figures/#3.pdf}}{%
+    \pendente{../report/figures/#2.pdf}}}}
+\newcommand{\capa}[1]{%
+  \section{#1}
+  \begin{frame}
+    \vfill\centering{\huge\bfseries #1\par}\vfill
+  \end{frame}}
+
+% estilos TikZ
+\tikzset{
+  set/.style={circle,draw=acc,fill=acc!20,thick,minimum size=7mm,inner sep=0pt,font=\small},
+  fora/.style={circle,draw=cinza,thick,minimum size=7mm,inner sep=0pt,font=\small},
+  fr/.style={circle,draw=fro,dashed,thick,minimum size=7mm,inner sep=0pt,font=\small},
+  pal/.style={set,double,double distance=1pt},
+  gate/.style={thick,draw=cinza},
+  pai/.style={-{Stealth[length=2.2mm]},thick,draw=acc},
+  % arvore pequena da destruicao
+  k/.style={circle,draw=acc,fill=acc!20,thick,minimum size=5mm,inner sep=0pt},
+  s/.style={circle,draw=rmv,fill=rmv!45,thick,minimum size=5mm,inner sep=0pt},
+  r/.style={circle,draw=cinza,fill=white,dashed,thick,minimum size=5mm,inner sep=0pt},
+  ek/.style={thick,draw=acc},
+  es/.style={thick,draw=cinza,dashed},
+  er/.style={thick,draw=cinza,dashed},
+}
+
+% Arvore com 9 setores abaixo do palacio. Cada argumento e o estilo do
+% setor a..i: k (fica), s (sorteado), r (removido junto com a subarvore).
+\newcommand{\minitree}[9]{%
+  \begin{tikzpicture}[x=6.5mm,y=8mm]
+    \node[k,double,double distance=0.8pt] (p) at (0,0) {};
+    \node[#1] (a) at (-2,-1) {}; \node[#2] (b) at (0,-1) {}; \node[#3] (c) at (2,-1) {};
+    \node[#4] (d) at (-2.7,-2) {}; \node[#5] (e) at (-1.3,-2) {};
+    \node[#6] (f) at (0,-2) {};
+    \node[#7] (g) at (1.3,-2) {}; \node[#8] (h) at (2.7,-2) {};
+    \node[#9] (i) at (1.3,-3) {};
+    \draw[e#1] (p) -- (a); \draw[e#2] (p) -- (b); \draw[e#3] (p) -- (c);
+    \draw[e#4] (a) -- (d); \draw[e#5] (a) -- (e); \draw[e#6] (b) -- (f);
+    \draw[e#7] (c) -- (g); \draw[e#8] (c) -- (h); \draw[e#9] (g) -- (i);
+  \end{tikzpicture}}
+
+% ------------------------------------------------------------ titulo
+\title{JIFC + IGA}
+\subtitle{O Jardim Imperial das Flores Caprichosas\\
+  com formulação inteira e algoritmo guloso iterado}
+\author{Pedro Henrique Moreira de Andrade Jacinto e Rayan Raddatz}
+\institute{INF05010 Otimização Combinatória\\UFRGS, 2026/2}
+\date{16/12/2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% ====================================================================
+\capa{Problema e modelo}
+
+\begin{frame}{Quais setores cultivar?}
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1cm,y=1cm]
+        \node[pal] (n1) at (0,0) {1};
+        \node[set] (n2) at (1.9,1.1) {2};
+        \node[set] (n3) at (1.9,-1.1) {3};
+        \node[fora] (n4) at (4.0,1.1) {4};
+        \node[fora] (n5) at (4.0,-1.1) {5};
+        \draw[gate] (n1) -- (n2); \draw[gate] (n1) -- (n3);
+        \draw[gate] (n2) -- (n4); \draw[gate] (n3) -- (n5);
+        \draw[gate] (n4) -- (n5);
+        \node[below=1mm of n1,font=\footnotesize,cinza] {palácio $p$};
+        \node[font=\footnotesize,acc] at (1.0,0) {$C$};
+      \end{tikzpicture}
+
+      \vspace{2mm}
+      {\small
+      \begin{tabular}{@{}lrrrrr@{}}
+        \toprule
+        setor $i$ & 1 & 2 & 3 & 4 & 5 \\
+        \midrule
+        esplendor $e_i$ & 0 & 10 & 8 & 6 & 9 \\
+        água $a_i$ & 2 & 3 & 2 & 4 & 3 \\
+        água extra $f_i$ & 0 & 5 & 1 & 2 & 6 \\
+        \bottomrule
+      \end{tabular}}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \vspace{-3mm}
+      \[ \max \; \sum_{i \in C} e_i \]
+      \begin{itemize}
+        \item $p \in C$ e $C$ conexo pelos portões
+        \item até dois setores florescem juntos
+      \end{itemize}
+      \[ \sum_{i \in C} a_i + f^{(1)} + f^{(2)} \le H \]
+      \centerline{\small\color{cinza}$f^{(1)} \ge f^{(2)}$: os dois maiores $f_i$ em $C$}
+
+      \vspace{3mm}
+      $H = 13$, $C = \{1,2,3\}$, esplendor $18$:
+      \[ (2 + 3 + 2) + (5 + 1) = 13 \le 13 \]
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Como escrever como programa inteiro?}
+  \centerline{\small $x_i = 1$ se $i \in C$; \quad $g_{ij} \ge 0$: fluxo no arco $(i,j)$, dois arcos por portão}
+  \vspace{-3mm}
+  {\small
+  \begin{align*}
+    \max \quad & \sum_{i \in S} e_i x_i && \tag{1}\\
+    \text{s.a.} \quad & x_p = 1 && \text{\color{cinza}\small palácio} \tag{2}\\
+    & \sum_{i \in S} a_i x_i + \sum_{j \in T} f_j x_j \le H
+      & \forall T \subseteq S,\ |T| = 2 \quad & \text{\color{cinza}\small água, cada par} \tag{3}\\
+    & \sum_{(j,i) \in \delta^-(i)} g_{ji} - \sum_{(i,j) \in \delta^+(i)} g_{ij} = x_i
+      & \forall i \in S \setminus \{p\} \quad & \text{\color{cinza}\small $p$ é a única fonte} \tag{4}\\
+    & g_{ij} \le (n-1)\, x_i & \forall (i,j) \in A \quad & \tag{5}\\
+    & g_{ij} \le (n-1)\, x_j & \forall (i,j) \in A \quad & \text{\color{cinza}\small fluxo só dentro de $C$} \tag{6}\\
+    & x_i \in \{0,1\} \ \forall i \in S, \quad g_{ij} \ge 0 \ \forall (i,j) \in A && \tag{7}
+  \end{align*}}
+\end{frame}
+
+\begin{frame}{Por que não usar a restrição (3) literal?}
+  \centering
+  (3) tem $n(n-1)/2$ linhas com até $n$ coeficientes cada.\\
+  Para $n = 2000$: $\approx 2 \cdot 10^6$ linhas e $\approx 4 \cdot 10^9$ não nulos.
+
+  \vspace{3mm}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \raggedright
+      Forma equivalente, $n + 1$ variáveis e $n + 1$ linhas:
+      \begin{align*}
+        & \sum_{i \in S} a_i x_i + 2\lambda + \sum_{i \in S} \mu_i \le H \\
+        & \mu_i \ge f_i x_i - \lambda \qquad \forall i \in S \\
+        & \lambda \ge 0, \quad \mu_i \ge 0
+      \end{align*}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \centering
+      \begin{tikzpicture}[x=6mm,y=5mm]
+        \foreach \x/\h in {1/2,2/6,3/1,4/4,5/3,6/0.5} {
+          \fill[acc!20,draw=acc,thick] (\x-0.35,0) rectangle (\x+0.35,{min(\h,4)});
+        }
+        \fill[rmv!45,draw=rmv,thick] (2-0.35,4) rectangle (2+0.35,6);
+        \draw[thick] (0.3,0) -- (6.8,0);
+        \draw[dashed,thick] (0.3,4) -- (6.8,4) node[right] {$\lambda$};
+        \draw[decorate,decoration={brace,amplitude=3pt}] (1.55,4.05) -- (1.55,5.95)
+          node[midway,left=3pt] {$\mu_i$};
+        \node[below,font=\small] at (3.5,0) {$f_i x_i$};
+        \node[font=\small,align=center] at (3.5,-2.4)
+          {$2\lambda + \sum_i \mu_i = f^{(1)} + f^{(2)}$};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+
+  \vspace{2mm}
+  \centerline{$\lambda$: segundo maior $f$ em $C$; \ $\mu_i$: excesso de $f_i x_i$ sobre $\lambda$}
+\end{frame}
+
+% ====================================================================
+\capa{Heurística: guloso iterado}
+
+\begin{frame}{Como manter $C$ conexo sem percorrer o grafo?}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1cm,y=1cm]
+        \node[pal] (p) at (0,0) {$p$};
+        \node[set] (a) at (-1.6,-1.2) {};
+        \node[set] (b) at (0,-1.2) {};
+        \node[set] (c) at (1.6,-1.2) {};
+        \node[set] (d) at (-2.3,-2.4) {};
+        \node[set] (e) at (-0.9,-2.4) {};
+        \node[set] (f) at (1.6,-2.4) {};
+        \node[fr]  (u) at (0.4,-2.4) {};
+        \node[fr]  (v) at (-2.3,-3.6) {};
+        \node[fr]  (w) at (2.9,-2.4) {};
+        \node[fora] (z) at (2.9,-3.6) {};
+        \draw[pai] (a) -- (p); \draw[pai] (b) -- (p); \draw[pai] (c) -- (p);
+        \draw[pai] (d) -- (a); \draw[pai] (e) -- (a); \draw[pai] (f) -- (c);
+        \draw[gate,dotted] (e) -- (b);
+        \draw[gate] (b) -- (u); \draw[gate] (d) -- (v);
+        \draw[gate] (c) -- (w); \draw[gate] (w) -- (z);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{tikzpicture}[baseline]
+        \draw[pai] (0,0) -- (-0.8,0); \node[right] at (0.1,0) {pai de cada setor de $C$};
+        \draw[gate,dotted] (-0.8,-0.6) -- (0,-0.6); \node[right] at (0.1,-0.6) {outro portão em $C$};
+        \node[fr,minimum size=5mm] at (-0.4,-1.2) {}; \node[right] at (0.1,-1.2) {fronteira};
+        \node[fora,minimum size=5mm] at (-0.4,-1.8) {}; \node[right] at (0.1,-1.8) {fora de $C$};
+      \end{tikzpicture}
+
+      \vspace{5mm}
+      \begin{itemize}
+        \item árvore de pais enraizada em $p$
+        \item remover uma folha nunca desconecta $C$
+        \item mantidos a cada inserção: fronteira, $\sum_{i \in C} a_i$, $f^{(1)}$, $f^{(2)}$
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Qual setor da fronteira entra?}
+  \[
+    \Delta_j = w(C \cup \{j\}) - w(C), \qquad
+    r_j = \frac{e_j}{\Delta_j}, \qquad
+    w(C) = \sum_{i \in C} a_i + f^{(1)} + f^{(2)}
+  \]
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \fill[acc!12] (5.2,-0.35) rectangle (9,0.35);
+    \draw[thick,-{Stealth}] (0,0) -- (9.6,0) node[right] {$r_j$};
+    \foreach \x in {1.0,2.1,3.0,4.3,5.6,6.4,7.7,9.0} \fill[cinza] (\x,0) circle (2.2pt);
+    \foreach \x in {5.6,6.4,7.7,9.0} \fill[acc] (\x,0) circle (2.6pt);
+    \draw (1.0,0.15) -- (1.0,-0.15) node[below] {$r_{\min}$};
+    \draw (9.0,0.15) -- (9.0,-0.15) node[below] {$r_{\max}$};
+    \draw[dashed] (5.2,0.6) -- (5.2,-0.6) node[below,font=\small] {$r_{\max} - \alpha (r_{\max} - r_{\min})$};
+    \node[above,acc] at (7.1,0.35) {lista restrita: sorteia um};
+  \end{tikzpicture}
+
+  \vspace{4mm}
+  \begin{itemize}
+    \item só candidatos que cabem: $w(C) + \Delta_j \le H$; para quando nenhum cabe
+    \item $\alpha = 0$: guloso puro (solução inicial a partir de $\{p\}$)
+    \item exemplo, $C = \{1\}$: $r_2 = 10/8$, \ $r_3 = 8/3$ \ $\Rightarrow$ entra o 3
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Como melhorar sem recomeçar?}
+  \centering
+  \tikzset{
+    mais/.style={circle,draw=acc,fill=acc!55,thick,minimum size=7mm,inner sep=0pt,font=\small},
+    menos/.style={circle,draw=rmv,dashed,thick,minimum size=7mm,inner sep=0pt,font=\small,text=rmv},
+  }
+  \newcommand{\base}{%
+    \node[pal] (p) at (0,0) {$p$};
+    \node[set] (u) at (-0.9,-1.1) {};
+    \node[set] (v) at (0.9,-1.1) {};
+    \draw[pai] (u) -- (p); \draw[pai] (v) -- (p);}
+  \begin{tabular}{ccc}
+    \begin{tikzpicture}[x=1cm,y=1cm]
+      \base
+      \node[set] (i) at (0.9,-2.2) {$i$}; \draw[pai] (i) -- (v);
+      \node[mais] (j) at (-0.9,-2.2) {$j$}; \draw[pai] (j) -- (u);
+    \end{tikzpicture}
+    &
+    \begin{tikzpicture}[x=1cm,y=1cm]
+      \base
+      \node[menos] (i) at (0.9,-2.2) {$i$}; \draw[gate,dashed] (i) -- (v);
+      \node[mais] (j) at (-0.9,-2.2) {$j$}; \draw[pai] (j) -- (u);
+    \end{tikzpicture}
+    &
+    \begin{tikzpicture}[x=1cm,y=1cm]
+      \base
+      \node[menos] (i) at (0.9,-2.2) {$i$}; \draw[gate,dashed] (i) -- (v);
+      \node[mais] (j) at (-0.9,-2.2) {$j$}; \draw[pai] (j) -- (u);
+      \node[mais] (k) at (0,-2.2) {$k$}; \draw[pai] (k) -- (v);
+    \end{tikzpicture}
+    \\[2mm]
+    \textbf{inserção} & \textbf{troca} & \textbf{reposição} \\
+    \small entra $j$ da fronteira & \small sai a folha $i$, entra $j$ & \small sai a folha $i$, \\
+    \small enquanto couber & \small com $e_j > e_i$ e água ok & \small guloso com $\alpha = 0$ \\
+    & & \small desfaz se não melhora
+  \end{tabular}
+
+  \vspace{3mm}
+  \small inserção até não caber; troca enquanto houver;
+  reposição quando a troca esgota \todo{reposição na configuração final?}
+\end{frame}
+
+\begin{frame}{Como destruir uma parte de $C$?}
+  \centering
+  $k = \lceil \beta \, (|C| - 1) \rceil$, \ aqui $|C| - 1 = 9$ e $k = 3$
+
+  \vspace{4mm}
+  \begin{tabular}{ccc}
+    \minitree{k}{k}{k}{s}{k}{s}{k}{k}{s} &
+    \minitree{k}{k}{s}{k}{k}{k}{r}{r}{r} &
+    \minitree{s}{k}{s}{r}{r}{s}{r}{r}{r} \\[2mm]
+    \textbf{folhas} & \textbf{subárvores até $k$} & \textbf{$k$ subárvores} \\
+    \small $k$ folhas, uma a uma & \small sorteia até sair $\ge k$ & \small sorteia $k$, cada uma \\
+    \small sai exatamente $k$ & \small aqui saem 4 & \small com a subárvore: saem 8
+  \end{tabular}
+
+  \vspace{4mm}
+  \begin{tikzpicture}
+    \node[s] at (0,0) {}; \node[right] at (0.2,0) {\small sorteado};
+    \node[r] at (2.6,0) {}; \node[right] at (2.8,0) {\small sai junto};
+    \node[k] at (5.2,0) {}; \node[right] at (5.4,0) {\small fica};
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Quanto cada modo remove de fato?}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=0.72\textwidth, height=0.62\textheight,
+      xlabel={$\beta$}, ylabel={fração média de $C$ removida},
+      xmin=0, xmax=0.36, ymin=0, ymax=1,
+      xtick={0.05,0.1,0.2,0.3},
+      xticklabels={0{,}05,0{,}1,0{,}2,0{,}3},
+      ytick={0,0.25,0.5,0.75,1},
+      yticklabels={0,0{,}25,0{,}5,0{,}75,1},
+      axis lines=left, tick style={black},
+      label style={font=\small}, tick label style={font=\small},
+      every axis plot/.append style={thick,mark size=2pt},
+      clip=false,
+    ]
+      \addplot[rmv,mark=*] coordinates {(0.05,0.52) (0.1,0.70) (0.2,0.86) (0.3,0.92)}
+        node[right,font=\small] {$k$ subárvores};
+      \addplot[fro,mark=square*] coordinates {(0.05,0.24) (0.1,0.31) (0.2,0.41) (0.3,0.50)}
+        node[right,font=\small] {subárvores até $k$};
+      \addplot[acc,mark=triangle*] coordinates {(0.05,0.05) (0.1,0.10) (0.2,0.20) (0.3,0.30)}
+        node[right,font=\small] {folhas};
+    \end{axis}
+  \end{tikzpicture}
+
+  \small jifc01: com $\beta = 0{,}3$, \emph{$k$ subárvores} remove 92\% de $C$ e quase recomeça do zero
+  \todo{número de destruições medidas}
+\end{frame}
+
+\begin{frame}{Quando aceitar e quando parar?}
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm,
+      lbl/.style={font=\normalsize,align=center},
+      seta/.style={-{Stealth[length=2.5mm]},thick}]
+    \node[lbl] (c)  at (0,0) {$C$};
+    \node[lbl] (d)  at (2.6,0) {destruir\\$\beta$};
+    \node[lbl] (g)  at (5.4,0) {construir\\$\alpha$};
+    \node[lbl] (b)  at (8.2,0) {busca\\local};
+    \node[lbl] (c2) at (10.6,0) {$C'$};
+    \draw[seta] (c) -- (d); \draw[seta] (d) -- (g);
+    \draw[seta] (g) -- (b); \draw[seta] (b) -- (c2);
+    \draw[seta,acc] (c2.south) -- ++(0,-1.2) -| node[pos=0.25,below,font=\small]
+      {se $e(C') \ge e(C)$: \ $C \gets C'$} (c.south);
+    \node[lbl,font=\small] at (10.6,1.2) {se $e(C') > e(C^*)$: \ $C^* \gets C'$};
+  \end{tikzpicture}
+
+  \vspace{8mm}
+  \begin{itemize}
+    \item aceita empates: permite andar em platôs
+    \item para com 60 s ou 1000 iterações seguidas sem melhorar $C^*$
+    \item baseado em Ruiz e Stützle (2007)
+  \end{itemize}
+\end{frame}
+
+% ====================================================================
+\capa{Experimentos e resultados}
+
+\begin{frame}{Como foram feitos os testes?}
+  \begin{columns}[T]
+    \begin{column}{0.42\textwidth}
+      \textbf{Modelo}
+      \begin{itemize}
+        \item HiGHS 1.16.1\\{\small (Huangfu e Hall, 2018)}
+        \item 1 thread, limite de 3600 s
+        \item AMD Ryzen AI 7 350
+      \end{itemize}
+      \vspace{3mm}
+      \textbf{Instâncias}
+      \begin{itemize}
+        \item jifc01 a jifc12, $n$ de 500 a 2000
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \textbf{IGA}
+      \begin{itemize}
+        \item Python 3.13 \todo{máquina do IGA}
+        \item sementes 125, 625, 3125, 15625, 78125
+        \item 60 s ou 1000 iterações sem melhora
+      \end{itemize}
+      \vspace{3mm}
+      \textbf{Calibração}
+      \begin{itemize}
+        \item $\alpha \in \{0;\ 0{,}1;\ 0{,}3\}$
+        \item $\beta \in \{0{,}05;\ 0{,}1;\ 0{,}2;\ 0{,}3\}$
+        \item 3 modos de destruição
+        \item jifc01, jifc06, jifc11; sementes 125, 625
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Qual configuração usar?}
+  \centering
+  \figura{calibracao}{calibration}
+
+  \todo{conclusão da calibração: modo, $\alpha$ e $\beta$ escolhidos}
+\end{frame}
+
+\begin{frame}{IGA e solver em cada instância}
+  \centering
+  \IfFileExists{../report/tables/results.tex}{%
+    {\renewenvironment{table}[1][]{}{}%
+     \renewcommand{\caption}[2][]{}%
+     \renewcommand{\label}[1]{}%
+     \adjustbox{max width=\textwidth,max totalheight=0.72\textheight}{\input{../report/tables/results.tex}}}}{%
+    \parbox[c][0.6\textheight][c]{0.8\textwidth}{\centering
+      \textcolor{red}{\Large Tabela pendente:\\[2mm] \texttt{../report/tables/results.tex}}}}
+
+  \vspace{2mm}
+  \todo{observação principal da tabela}
+\end{frame}
+
+\begin{frame}{Quão longe o IGA fica do BKV?}
+  \centering
+  \figura{desvio}{deviation}
+
+  \todo{observação sobre o desvio}
+\end{frame}
+
+\begin{frame}{Quando o IGA encontra sua melhor solução?}
+  \centering
+  \figura{convergencia}{convergence}
+
+  \todo{observação sobre a convergência}
+\end{frame}
+
+% ====================================================================
+\capa{Conclusão}
+
+\begin{frame}{O que concluímos?}
+  \begin{itemize}
+    \item \todo{modelo: quantas instâncias resolvidas ou com gap}
+    \item \todo{IGA: desvio médio do BKV e tempo}
+    \item \todo{IGA contra solver no mesmo tempo}
+    \item \todo{trabalho futuro}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Referências}
+  \small
+  \setlength{\parskip}{4mm}
+  HUANGFU, Q.; HALL, J. A. J. Parallelizing the dual revised simplex method.
+  \emph{Mathematical Programming Computation}, v.~10, n.~1, p.~119--142, 2018.
+
+  RITT, M. \emph{INF05010 Otimização Combinatória: trabalhos 2026/2}.
+  Porto Alegre: UFRGS, 2026. Disponível em:
+  \url{https://ritt-home.net/doku.php?id=inf05010:2026-2-trabalhos}.
+  Acesso em: 11 dez. 2026.
+
+  RUIZ, R.; STÜTZLE, T. A simple and effective iterated greedy algorithm for
+  the permutation flowshop scheduling problem. \emph{European Journal of
+  Operational Research}, v.~177, n.~3, p.~2033--2049, 2007.
+\end{frame}
+
+\end{document}
