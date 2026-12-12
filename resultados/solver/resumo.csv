@@ -1,0 +1,13 @@
+instancia,bkv,valor,limitante,gap,tempo,status,valido
+jifc01,88063,88063,88063.0,0.00,457.4,Optimal,True
+jifc02,136257,117755,146243.0,24.19,1800.1,Time limit reached,True
+jifc03,186418,194440,202403.0,4.10,1800.1,Time limit reached,True
+jifc04,209722,868,244495.0,28067.63,1800.8,Time limit reached,True
+jifc05,62273,64084,66050.0,3.07,1800.0,Time limit reached,True
+jifc06,103748,104953,108664.0,3.54,1800.1,Time limit reached,True
+jifc07,118878,106,132496.0,124896.23,1800.2,Time limit reached,True
+jifc08,141621,131,161961.0,123534.35,1800.2,Time limit reached,True
+jifc09,45345,45461,45501.0,0.09,1800.1,Time limit reached,True
+jifc10,59368,59449,60095.0,1.09,1800.2,Time limit reached,True
+jifc11,76498,364,80895.0,22123.90,1800.2,Time limit reached,True
+jifc12,88180,377,93420.0,24679.84,1800.2,Time limit reached,True
