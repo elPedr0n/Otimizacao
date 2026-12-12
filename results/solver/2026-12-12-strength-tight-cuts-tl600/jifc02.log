@@ -1,0 +1,68 @@
+Running HiGHS 1.16.1 (git hash: ae2dc9e): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+MIP has 29171 rows; 15087 cols; 98547 nonzeros; 1000 integer variables (999 binary)
+Coefficient ranges:
+  Matrix  [1e+00, 2e+03]
+  Cost    [1e+02, 1e+03]
+  Bound   [0e+00, 0e+00] (continuous)
+  Bound   [1e+00, 1e+00] (non-continuous)
+  RHS     [5e+04, 5e+04]
+Presolving model
+29171 rows, 15087 cols, 98547 nonzeros 0s
+29117 rows, 15086 cols, 98159 nonzeros 0s
+Presolve reductions: rows 29117(-54); columns 15086(-1); nonzeros 98159(-388) 
+Objective function is integral with scale 1
+
+Solving MIP model with:
+   29117 rows
+   15086 cols (999 binary, 0 integer, 0 implied int., 14087 continuous, 0 domain fixed)
+   98159 nonzeros
+   Thread count: 8 available cores, 12 logical processors, using up to 1 workers across 1 threads.
+
+Src: B => Branching; C => Central rounding; F => Feasibility pump; H => Heuristic;
+     I => Shifting; J => Feasibility jump; L => Sub-MIP; P => Empty MIP; R => Randomized rounding;
+     S => Solve LP; T => Evaluate node; U => Unbounded; X => User solution; Y => HiGHS solution;
+     Z => ZI Round; l => Trivial lower; p => Trivial point; u => Trivial upper; z => Trivial zero
+
+        Nodes      |    B&B Tree     |            Objective Bounds              |  Dynamic Constraints |       Work      
+Src  Proc. InQueue |  Leaves   Expl. | BestBound       BestSol              Gap |   Cuts   InLp Confl. | LpIters     Time
+
+ J       0       0         0   0.00%   inf             406                Large        0      0      0         0     0.9s
+         0       0         0   0.00%   149178.220146   406                Large        1      0      0      7913     4.1s
+         0       0         0   0.00%   147531.955349   406                Large     1488    120     89     11068    14.9s
+         0       0         0   0.00%   146677.886502   406                Large     4669    267     89     13295    20.4s
+         0       0         0   0.00%   146545.228341   406                Large     6699    292     89     14829    25.8s
+         0       0         0   0.00%   146403.091239   406                Large     7116    342     89     17331    31.5s
+         0       0         0   0.00%   146371.02853    406                Large     7042    333     89     19084    37.1s
+         0       0         0   0.00%   146370.942281   406                Large     7064    202     89     45433    47.7s
+       290     289         1   0.00%   146370.942281   406                Large     6472    202     90    222686   310.2s
+       571     568         2   0.00%   146362.05209    406                Large     5753    239     91    325928   417.8s
+       823     818         3   0.00%   146362.05209    406                Large     6193    290     92    456997   546.2s
+       953     947         4   0.00%   146362.05209    406                Large     6401    209     92    512337   600.0s
+       953     947         4   0.00%   146362.05209    406                Large     6401    209     92    512337   600.0s
+
+Solving report
+  Status            Time limit reached
+  Primal bound      406
+  Dual bound        146362
+  Gap               35949.75%
+  P-D integral      600.04
+  Solution status   feasible
+                    406 (objective)
+  Timing            600.04
+                    2.77 (Presolve)
+                        MIP    time [calls] = 0.63 [1]
+                        subMIP time [calls] = 2.15 [69]
+                    597.26 (Solve)
+                        MIP    time [calls] = 584.41 [1]
+                        subMIP time [calls] = 12.85 [69]
+                    0.00 (Postsolve)
+                        MIP    time [calls] = 0.00 [1]
+                        subMIP time [calls] = 0.00 [69]
+  Max sub-MIP depth 14
+  Nodes             953
+  Repair LPs        0
+  LP iterations     512337
+                    73374 (strong br.)
+                    12702 (separation)
+                    53875 (heuristics)

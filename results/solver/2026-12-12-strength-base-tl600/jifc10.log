@@ -1,0 +1,70 @@
+Running HiGHS 1.16.1 (git hash: ae2dc9e): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+MIP has 27852 rows; 14927 cols; 83532 nonzeros; 1000 integer variables (999 binary)
+Coefficient ranges:
+  Matrix  [1e+00, 2e+03]
+  Cost    [4e+01, 1e+03]
+  Bound   [0e+00, 0e+00] (continuous)
+  Bound   [1e+00, 1e+00] (non-continuous)
+  RHS     [5e+04, 5e+04]
+Presolving model
+27852 rows, 14927 cols, 83532 nonzeros 0s
+27828 rows, 14926 cols, 83482 nonzeros 0s
+Presolve reductions: rows 27828(-24); columns 14926(-1); nonzeros 83482(-50) 
+Objective function is integral with scale 1
+
+Solving MIP model with:
+   27828 rows
+   14926 cols (999 binary, 0 integer, 0 implied int., 13927 continuous, 0 domain fixed)
+   83482 nonzeros
+   Thread count: 8 available cores, 12 logical processors, using up to 1 workers across 1 threads.
+
+Src: B => Branching; C => Central rounding; F => Feasibility pump; H => Heuristic;
+     I => Shifting; J => Feasibility jump; L => Sub-MIP; P => Empty MIP; R => Randomized rounding;
+     S => Solve LP; T => Evaluate node; U => Unbounded; X => User solution; Y => HiGHS solution;
+     Z => ZI Round; l => Trivial lower; p => Trivial point; u => Trivial upper; z => Trivial zero
+
+        Nodes      |    B&B Tree     |            Objective Bounds              |  Dynamic Constraints |       Work      
+Src  Proc. InQueue |  Leaves   Expl. | BestBound       BestSol              Gap |   Cuts   InLp Confl. | LpIters     Time
+
+ J       0       0         0   0.00%   inf             461                Large        0      0      0         0     0.8s
+         0       0         0   0.00%   61144.968337    461                Large        0      0      7      9910     4.4s
+         0       0         0   0.00%   60595.388756    461                Large     1184    155      7     17796    10.6s
+         0       0         0   0.00%   60567.252796    461                Large     1574    199    191     18767    16.0s
+         0       0         0   0.00%   60415.750706    461                Large     3066    338    191     22737    22.4s
+         0       0         0   0.00%   60345.11294     461                Large     3985    431    191     26142    28.3s
+         0       0         0   0.00%   60314.3338      461                Large     4808    485    191     28799    34.7s
+         0       0         0   0.00%   60295.828849    461                Large     5574    465    191     31661    41.0s
+         0       0         0   0.00%   60277.095447    461                Large     6081    541    191     33157    46.8s
+         0       0         0   0.00%   60267.263126    461                Large     6458    499    191     35449    52.4s
+         0       0         0   0.00%   60260.867868    461                Large     6904    448    191     37861    58.0s
+         0       0         0   0.00%   60255.536457    461                Large     6779    516    191     39553    64.2s
+         0       0         0   0.00%   60255.227943    461                Large     6419    257    191     60964    74.1s
+       224     224         1   0.00%   60255.039652    461                Large     5284    257    191    451057   600.0s
+       224     224         1   0.00%   60255.039652    461                Large     5284    257    191    451057   600.0s
+
+Solving report
+  Status            Time limit reached
+  Primal bound      461
+  Dual bound        60255
+  Gap               12970.5%
+  P-D integral      600.03
+  Solution status   feasible
+                    461 (objective)
+  Timing            600.03
+                    1.97 (Presolve)
+                        MIP    time [calls] = 0.59 [1]
+                        subMIP time [calls] = 1.37 [38]
+                    598.06 (Solve)
+                        MIP    time [calls] = 592.47 [1]
+                        subMIP time [calls] = 5.60 [38]
+                    0.00 (Postsolve)
+                        MIP    time [calls] = 0.00 [1]
+                        subMIP time [calls] = 0.00 [38]
+  Max sub-MIP depth 12
+  Nodes             224
+  Repair LPs        0
+  LP iterations     451057
+                    74118 (strong br.)
+                    30441 (separation)
+                    20613 (heuristics)

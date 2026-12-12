@@ -1,0 +1,1 @@
+{"status": "Time limit reached", "obj": 63785, "bound": 66671.0, "gap": 0.045245747432782, "highs_gap": 0.045245747432782, "nodes": 3873, "time": 600.0428015050002, "time_build": 0.01750234300016018, "cols": 6675, "rows": 12348, "water": "compact", "bigm": "n", "bigm_value": 499.0, "neighbor_cuts": false, "time_limit": 600.0, "threads": 1, "seed": 125}
