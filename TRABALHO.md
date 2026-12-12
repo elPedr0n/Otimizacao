@@ -63,6 +63,49 @@ Rodar uma instância isolada:
 .venv/bin/python src/ilp.py melhor.sol --time-limit 3600 --log run.log < instances/jifc01.dat
 ```
 
-## Decisões (para revisar)
+## Resultados principais
 
-Ver a seção "Decisões e pontos para revisar" no fim deste arquivo.
+- HiGHS (3600 s, 1 thread): ótimo só na jifc01 (88063 = BKV, 833 s). Acima do
+  BKV em jifc02, jifc05, jifc10. Com n >= 1500 fraco: jifc04 gap 161%,
+  jifc07/08/11/12 só acha soluções com esplendor <= 377.
+- IGA (60 s, 5 sementes): melhoria média SF/SI de 7,55%; média das sementes
+  acima do BKV em 7 instâncias (melhor semente em 9); desvio médio -1,50%;
+  jifc01 a 1,33% do ótimo. Melhor que o solver em 9 das 12.
+- Todas as soluções (12 do solver, 60 da heurística) passaram no
+  `src/check.py`; todos os valores do IGA ficam abaixo do limite do solver.
+
+## Decisões e pontos para revisar
+
+1. **Restrição de água no solver.** A (3) literal tem n(n-1)/2 linhas com
+   n coeficientes (4e9 para n = 2000): não dá para montar. O `ilp.py` usa a
+   forma equivalente com lambda (segundo maior f) e mu_i (excesso), com prova
+   no relatório (seção 2.1) e validação contra a (3) literal e força bruta
+   (`experiments/validate_ilp.py`). A formulação do relatório continua a do
+   `papers/main.tex`. Se preferir não usar lambda/mu, a alternativa seria
+   gerar as linhas de (3) sob demanda.
+2. **Destruição.** A proposta (k setores com subárvore) remove em média 92%
+   de C com beta = 0,3 (`results/analysis/destroy-fraction.csv`). Foram
+   criados os modos `leaves` e `budget`; a calibração escolheu `budget`.
+3. **Movimento novo: reposição (`refill`).** Não estava na proposta. Tira
+   uma folha, completa com o guloso e só aceita se melhorar. Motivo: a
+   heurística gastava mais água com f1 + f2 que o ótimo (1837 vs 1685 na
+   jifc01). Foi o componente que mais reduziu o desvio na calibração.
+4. **Parâmetros finais** (padrão do `iga.py`): alpha 0,7, beta 0,05,
+   destroy budget, refill ligado, parada 60 s ou 1000 iterações.
+   A diferença entre as melhores configurações é menor que a variação entre
+   sementes (dito no relatório).
+5. **Sementes**: 125, 625, 3125, 15625, 78125 (125 e potências de 5).
+6. **Tempo do solver**: o site não define; usei 3600 s, 1 thread.
+7. **Máquinas**: solver e experimento final no adapa (Ryzen AI 7 350, 6
+   execuções simultâneas); calibração no Mac M4 (4 simultâneas). A primeira
+   rodada de calibração rodou antes da opção `--refill` existir (equivale a
+   refill desligado).
+8. **SBPO**: o pacote LaTeX oficial não pôde ser baixado (Overleaf pede
+   login). O preâmbulo segue as regras do modelo Word 2026 (A4, margens
+   3,3/2,5/2,9 cm, Times 11, sem número de página, resumo e abstract).
+9. **Nome do autor**: usei "Rayan Raddatz"; a lista de grupos do site diz
+   "Rayan Raddatz de Matos".
+10. **Apresentação**: duração não definida no site; slides com ~16-20
+    quadros. Confirmar a duração com o professor.
+11. As páginas HTML de explicação foram atualizadas para o código final
+    (geradores em `papers/explicacao-src/`).
