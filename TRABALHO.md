@@ -128,3 +128,11 @@ Execuções que param pelos 60 s dependem da velocidade da máquina.
     o professor exigir.
 16. **Branch**: tudo está em `trabalho-final` (a partir de `iga-rewrite`),
     sem push e sem merge.
+17. **alpha/beta variáveis** (2026-12-12, a pedido): testadas (a) alpha
+    0,9 -> 0,3 linear no tempo e (b) beta dobrando a cada 200 iterações sem
+    melhora até 0,3. Nenhuma melhorou (desvio 0,00% fixo, 0,03% (b), 0,14%
+    (a); 6 execuções cada, Mac). Mantidos fixos; opções `--alpha-end`,
+    `--beta-max`, `--beta-step` em `src/iga.py`, desligadas por padrão.
+    Reproduzir: `.venv/bin/python experiments/run_heuristic.py RUN variants
+    --configs "0.7:0.05:budget:1,0.9:0.05:budget:1:0.3:-,0.7:0.05:budget:1:-:0.3"`
+    e `experiments/summarize_variants.py RUN`. Texto em 4.2 do relatório.
