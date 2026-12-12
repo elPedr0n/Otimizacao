@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Run src/iga.py over a grid of configurations, instances and seeds.
+
+Usage:
+  python3 experiments/run_heuristic.py RUN_ID PLAN [--parallel N]
+PLAN is one of the plans defined below (calibration, final).
+Output: results/heuristic/RUN_ID/
+  runs.csv            one row per run (instance, seed, config, SI, SF, ...)
+  sol/, err/, trace/  best solution, stderr line and per-iteration CSV
+  machine.txt         machine, python version, date
+Seeds: 125, then powers of 5 (625, 3125, 15625, 78125).
+Existing output directories are never overwritten.
+"""
+
+import argparse
+import csv
+import itertools
+import os
+import platform
+import subprocess
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+SEEDS = [125, 625, 3125, 15625, 78125]
+ALL = [f"jifc{i:02d}" for i in range(1, 13)]
+
+PLANS = {
+    # alpha x beta x destroy mode on one instance of each size class,
+    # two seeds; default stop rule (60 s or 1000 non-improving iterations)
+    "calibration": dict(
+        instances=["jifc01", "jifc06", "jifc11"],
+        seeds=SEEDS[:2],
+        grid=dict(alpha=[0.0, 0.1, 0.3], beta=[0.05, 0.1, 0.2, 0.3],
+                  destroy=["leaves", "budget", "subtree"]),
+        trace=False),
+    # final experiment: chosen config, all instances, five seeds
+    "final": dict(
+        instances=ALL, seeds=SEEDS,
+        grid=dict(alpha=[None], beta=[None], destroy=[None]),
+        trace=True),
+}
+
+
+def run_one(job, out, python):
+    inst, seed, cfg = job
+    tag = f"{inst}_s{seed}_a{cfg['alpha']}_b{cfg['beta']}_{cfg['destroy']}"
+    cmd = [python, os.path.join(ROOT, "src", "iga.py"),
+           os.path.join(out, "sol", tag + ".sol"), "--seed", str(seed),
+           "--alpha", str(cfg["alpha"]), "--beta", str(cfg["beta"]),
+           "--destroy", cfg["destroy"],
+           "--max-time", str(cfg["max_time"]),
+           "--max-non-improving", str(cfg["mni"])]
+    if cfg["trace"]:
+        cmd += ["--trace", os.path.join(out, "trace", tag + ".csv")]
+    with open(os.path.join(ROOT, "instances", inst + ".dat")) as fin:
+        r = subprocess.run(cmd, stdin=fin, capture_output=True, text=True)
+    err = r.stderr.strip()
+    with open(os.path.join(out, "err", tag + ".txt"), "w") as fh:
+        fh.write(err + "\n")
+    if r.returncode != 0:
+        raise RuntimeError(f"{tag}: {err}")
+    tok = err.splitlines()[-1].split()
+    kv = dict(zip(tok[0::2], tok[1::2]))
+    return dict(instance=inst, seed=seed, alpha=cfg["alpha"],
+                beta=cfg["beta"], destroy=cfg["destroy"],
+                max_time=cfg["max_time"], mni=cfg["mni"], SI=kv["SI"],
+                SF=kv["SF"], water=kv["water"], size=kv["size"],
+                iterations=kv["iterations"], time=kv["time"],
+                time_best=kv["time_best"])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("run_id")
+    ap.add_argument("plan", choices=sorted(PLANS))
+    ap.add_argument("--parallel", type=int, default=4)
+    ap.add_argument("--alpha", type=float, help="final plan: alpha")
+    ap.add_argument("--beta", type=float, help="final plan: beta")
+    ap.add_argument("--destroy", help="final plan: destroy mode")
+    ap.add_argument("--max-time", type=float, default=60.0)
+    ap.add_argument("--mni", type=int, default=1000)
+    args = ap.parse_args()
+
+    plan = PLANS[args.plan]
+    grid = dict(plan["grid"])
+    if args.plan == "final":
+        grid = dict(alpha=[args.alpha], beta=[args.beta],
+                    destroy=[args.destroy])
+        assert None not in (args.alpha, args.beta, args.destroy)
+    out = os.path.join(ROOT, "results", "heuristic", args.run_id)
+    if os.path.exists(out):
+        sys.exit(f"{out} exists, refusing to overwrite")
+    for d in ("sol", "err", "trace"):
+        os.makedirs(os.path.join(out, d))
+    python = sys.executable
+    with open(os.path.join(out, "machine.txt"), "w") as fh:
+        fh.write(f"{time.strftime('%Y-%m-%dT%H:%M:%S%z')}\n"
+                 f"{platform.platform()} {platform.processor()}\n"
+                 f"python {platform.python_version()}\n"
+                 f"plan {args.plan} parallel {args.parallel} "
+                 f"max_time {args.max_time} mni {args.mni}\n"
+                 f"argv {' '.join(sys.argv)}\n")
+
+    jobs = []
+    for a, b, d in itertools.product(grid["alpha"], grid["beta"],
+                                     grid["destroy"]):
+        cfg = dict(alpha=a, beta=b, destroy=d, max_time=args.max_time,
+                   mni=args.mni, trace=plan["trace"])
+        for inst in plan["instances"]:
+            for seed in plan["seeds"]:
+                jobs.append((inst, seed, cfg))
+    print(f"{len(jobs)} runs, parallel {args.parallel}", flush=True)
+
+    rows = []
+    with ThreadPoolExecutor(args.parallel) as ex:
+        for k, row in enumerate(ex.map(lambda j: run_one(j, out, python),
+                                       jobs), 1):
+            rows.append(row)
+            if k % 20 == 0:
+                print(f"{k}/{len(jobs)}", flush=True)
+    with open(os.path.join(out, "runs.csv"), "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    print("done", flush=True)
+
+
+if __name__ == "__main__":
+    main()
