@@ -15,3 +15,6 @@ __pycache__/
 *.toc
 *.bbl
 *.synctex.gz
+
+# generated media (papers/explicacao-src/shoot.sh), kept local only
+papers/media/
