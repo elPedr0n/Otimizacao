@@ -227,6 +227,47 @@ subconjuntos em 300 instâncias aleatórias com $n \le 11$ (script
 \texttt{experiments/validate\_ilp.py}, semente 125). Os três valores
 coincidiram em todas as instâncias.
 
+As duas formas também têm a mesma relaxação linear. Para $x$
+fracionário, o mínimo de $2\lambda + \sum_i \mu_i$ em
+(\ref{eq:mu})--(\ref{eq:lamdom}) é, por dualidade, o máximo de
+$\sum_i f_i x_i t_i$ com $\sum_i t_i \le 2$ e $0 \le t \le 1$. Esse
+poliedro tem vértices inteiros, ou seja, os pares $T$, então o máximo é
+o maior lado esquerdo de (\ref{eq:agua}). Assim, a diferença entre as
+formas é só o tamanho do modelo. Para medir o efeito, resolvemos as três
+instâncias com $n = 500$ também com (\ref{eq:agua}) literal, com os
+mesmos parâmetros da Seção~\ref{sec:res} (HiGHS, 1 thread, 3600~s,
+semente 125, mesma máquina). A carga da máquina não foi igual: o modelo
+compacto rodou com seis execuções em paralelo; o literal, com três,
+enquanto outras cinco execuções da heurística ocupavam a máquina. A Tabela~\ref{tab:literal} mostra o resultado.
+
+\begin{table}[ht]
+\centering
+\caption{Restrição de água literal (\ref{eq:agua}) e compacta
+(\ref{eq:aguac})--(\ref{eq:lamdom}) nas instâncias com $n = 500$,
+3600~s. Nós: nós explorados pelo HiGHS.}\label{tab:literal}
+\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{Literal} & \multicolumn{4}{c}{Compacta}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Inst. & Não nulos & Valor & Gap (\%) & Nós & Não nulos & Valor & Gap (\%) & Nós\\
+\midrule
+jifc01 & $62{,}4 \cdot 10^6$ & 87845 & 2,56 & 457 & 36600 & 88063 & 0,00 & 31137\\
+jifc05 & $62{,}4 \cdot 10^6$ & 949 & 6973,55 & 163 & 37024 & 64342 & 3,36 & 59770\\
+jifc09 & $62{,}4 \cdot 10^6$ & 44094 & 4,72 & 307 & 37924 & 45244 & 0,79 & 92412\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Com cerca de 1650 a 1700 vezes mais coeficientes, cada relaxação linear do
+modelo literal é muito mais cara, e o HiGHS explora de 68 a 367 vezes
+menos nós na mesma hora. Na \texttt{jifc05} ele termina só com o
+Palácio. Os valores das duas formas são compatíveis com a equivalência:
+nenhum valor encontrado por uma passa do limite superior da outra, e na
+\texttt{jifc01} os 87845 e o limite 90098 do modelo literal cercam o
+ótimo 88063 provado pelo compacto. A forma literal só é pior em
+desempenho, não em modelo.
+
 %----------------------------------------------------------------------
 \section{Descrição da solução}\label{sec:iga}
 
