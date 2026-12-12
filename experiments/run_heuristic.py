@@ -42,6 +42,13 @@ PLANS = {
         seeds=SEEDS[:2],
         grid=None,  # given on the command line with --configs
         trace=False),
+    # fixed vs varying alpha/beta, same instances and seeds as calibration;
+    # configs 'alpha:beta:destroy:refill:alpha_end:beta_max' ('-' = off)
+    "variants": dict(
+        instances=["jifc01", "jifc06", "jifc11"],
+        seeds=SEEDS[:2],
+        grid=None,
+        trace=False),
     # final experiment: chosen config, all instances, five seeds
     "final": dict(
         instances=ALL, seeds=SEEDS,
@@ -54,6 +61,10 @@ def run_one(job, out, python):
     inst, seed, cfg = job
     tag = (f"{inst}_s{seed}_a{cfg['alpha']}_b{cfg['beta']}_{cfg['destroy']}"
            f"_r{cfg['refill']}")
+    if cfg.get("alpha_end") is not None:
+        tag += f"_ae{cfg['alpha_end']}"
+    if cfg.get("beta_max") is not None:
+        tag += f"_bm{cfg['beta_max']}"
     cmd = [python, os.path.join(ROOT, "src", "iga.py"),
            os.path.join(out, "sol", tag + ".sol"), "--seed", str(seed),
            "--alpha", str(cfg["alpha"]), "--beta", str(cfg["beta"]),
@@ -61,6 +72,10 @@ def run_one(job, out, python):
            "--max-time", str(cfg["max_time"]),
            "--max-non-improving", str(cfg["mni"])]
     cmd += ["--refill" if cfg["refill"] else "--no-refill"]
+    if cfg.get("alpha_end") is not None:
+        cmd += ["--alpha-end", str(cfg["alpha_end"])]
+    if cfg.get("beta_max") is not None:
+        cmd += ["--beta-max", str(cfg["beta_max"])]
     if cfg["trace"]:
         cmd += ["--trace", os.path.join(out, "trace", tag + ".csv")]
     with open(os.path.join(ROOT, "instances", inst + ".dat")) as fin:
@@ -75,6 +90,7 @@ def run_one(job, out, python):
     return dict(instance=inst, seed=seed, alpha=cfg["alpha"],
                 beta=cfg["beta"], destroy=cfg["destroy"],
                 refill=cfg["refill"],
+                alpha_end=cfg.get("alpha_end"), beta_max=cfg.get("beta_max"),
                 max_time=cfg["max_time"], mni=cfg["mni"], SI=kv["SI"],
                 SF=kv["SF"], water=kv["water"], size=kv["size"],
                 iterations=kv["iterations"], time=kv["time"],
@@ -96,13 +112,17 @@ def main():
     plan = PLANS[args.plan]
     if plan["grid"] is not None:
         g = plan["grid"]
-        configs = list(itertools.product(g["alpha"], g["beta"],
-                                         g["destroy"], g["refill"]))
+        configs = [c + (None, None) for c in itertools.product(
+            g["alpha"], g["beta"], g["destroy"], g["refill"])]
     else:
         configs = []
         for item in args.configs.split(","):
-            a, b, d, r = item.split(":")
-            configs.append((float(a), float(b), d, int(r)))
+            parts = item.split(":")
+            a, b, d, r = parts[:4]
+            ae, bm = (parts[4:6] + ["-", "-"])[:2]
+            configs.append((float(a), float(b), d, int(r),
+                            None if ae == "-" else float(ae),
+                            None if bm == "-" else float(bm)))
         assert configs
     out = os.path.join(ROOT, "results", "heuristic", args.run_id)
     if os.path.exists(out):
@@ -119,8 +139,9 @@ def main():
                  f"argv {' '.join(sys.argv)}\n")
 
     jobs = []
-    for a, b, d, r in configs:
+    for a, b, d, r, ae, bm in configs:
         cfg = dict(alpha=a, beta=b, destroy=d, refill=r,
+                   alpha_end=ae, beta_max=bm,
                    max_time=args.max_time,
                    mni=args.mni, trace=plan["trace"])
         for inst in plan["instances"]:
