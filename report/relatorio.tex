@@ -267,6 +267,9 @@ nenhum valor encontrado por uma passa do limite superior da outra, e na
 \texttt{jifc01} os 87845 e o limite 90098 do modelo literal cercam o
 ótimo 88063 provado pelo compacto. A forma literal só é pior em
 desempenho, não em modelo.
+{\color{blue} Na Seção~\ref{sec:forte} testamos ainda dois
+fortalecimentos opcionais do modelo; os resultados principais usam o
+modelo descrito acima.}
 
 %----------------------------------------------------------------------
 \section{Descrição da solução}\label{sec:iga}
@@ -554,6 +557,101 @@ por semente; acima, instâncias com $n = 500$, abaixo, com $n = 2000$.}
 \label{fig:conv}
 \end{figure}
 
+{\color{blue}
+\subsection{Fortalecimento do modelo e solução inicial}\label{sec:forte}
+
+Em uma hora, o solver prova o ótimo apenas da \texttt{jifc01} e, nas
+instâncias com $n \ge 1500$, nem encontra boas soluções. Testamos se um
+modelo mais forte ou uma boa solução inicial mudam esse quadro. O primeiro
+fortalecimento troca o coeficiente $n - 1$ de
+(\ref{eq:capi})--(\ref{eq:capj}) por $K - 1$, em que $K$ é o maior
+número de setores cujo consumo normal cabe no aqueduto: o maior $k$ tal
+que $a_p$ somado aos $k - 1$ menores $a_i$, $i \ne p$, não passa de $H$.
+Como o fluxo em um arco é no máximo $|C| - 1$ e $|C| \le K$ em toda
+solução viável, nenhuma solução inteira é cortada. Na \texttt{jifc08}, o
+coeficiente cai de 1999 para 412. O segundo é a desigualdade válida
+%
+\begin{equation}
+  x_i \le \sum_{j \in N(i)} x_j \qquad \forall i \in S \setminus \{p\},
+  \label{eq:viz}
+\end{equation}
+%
+em que $N(i)$ é o conjunto de vizinhos de $i$: todo setor cultivado
+diferente do palácio tem um vizinho cultivado. Para $x$ inteiro ela é
+implicada por (\ref{eq:fluxo})--(\ref{eq:capj}), mas não na relaxação
+linear, em que um fluxo fracionário pode alcançar setores sem vizinhos
+cultivados. Os dois fortalecimentos foram incluídos na validação contra
+a enumeração completa (as mesmas 300 instâncias), sem divergências.
+
+A Tabela~\ref{tab:forte} compara o valor da relaxação linear com o
+melhor valor conhecido de cada instância (o maior entre o BKV, a melhor
+semente do IGA e o solver) e mostra que fração da diferença entre os
+dois cada fortalecimento elimina. A desigualdade (\ref{eq:viz}) elimina
+em média 13,2\% dessa diferença, chegando a 27,0\% na \texttt{jifc01},
+enquanto o novo coeficiente elimina só 1,3\%. Mesmo com os dois, a
+relaxação fica de 10,1\% a 11,0\% acima do melhor valor conhecido em
+\texttt{jifc04}, \texttt{jifc07} e \texttt{jifc08}.
+
+\begin{table}[ht]
+\color{blue}
+\centering
+\caption{Relaxação linear do modelo padrão e com os fortalecimentos
+($K - 1$ e (\ref{eq:viz})). Dif.: distância da relaxação ao melhor
+valor conhecido. Eliminado: fração da diferença padrão removida por
+cada fortalecimento.}\label{tab:forte}
+\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Relaxação} & \multicolumn{2}{c}{Dif. (\%)} &
+ \multicolumn{3}{c}{Eliminado (\%)}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}
+Inst. & Melhor & Padrão & Forte & Padrão & Forte & $K - 1$ &
+(\ref{eq:viz}) & Ambos\\
+\midrule
+01 & 88.063 & 92.780 & 91.476 & 5,36 & 3,88 & 1,1 & 27,0 & 27,6\\
+02 & 141.500 & 150.497 & 149.178 & 6,36 & 5,43 & 1,2 & 13,3 & 14,7\\
+03 & 188.385 & 208.043 & 206.060 & 10,44 & 9,38 & 0,9 & 9,2 & 10,1\\
+04 & 226.846 & 252.886 & 249.859 & 11,48 & 10,14 & 1,4 & 10,5 & 11,6\\
+05 & 64.342 & 70.556 & 69.147 & 9,66 & 7,47 & 2,8 & 20,4 & 22,7\\
+06 & 103.748 & 112.733 & 111.511 & 8,66 & 7,48 & 1,6 & 12,3 & 13,6\\
+07 & 123.522 & 138.744 & 136.759 & 12,32 & 10,72 & 1,2 & 11,9 & 13,0\\
+08 & 149.418 & 167.641 & 165.868 & 12,20 & 11,01 & 1,4 & 8,5 & 9,7\\
+09 & 45.384 & 46.782 & 46.655 & 3,08 & 2,80 & 1,1 & 8,4 & 9,1\\
+10 & 59.401 & 61.145 & 60.848 & 2,94 & 2,44 & 0,9 & 16,4 & 17,0\\
+11 & 77.850 & 82.417 & 81.856 & 5,87 & 5,15 & 1,1 & 11,7 & 12,3\\
+12 & 89.732 & 95.241 & 94.718 & 6,14 & 5,56 & 1,2 & 8,6 & 9,5\\
+\midrule
+Média & & & & & & 1,3 & 13,2 & 14,2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Para medir o efeito no branch-and-bound, resolvemos as seis instâncias
+com $n \le 1000$ por 600~s com o modelo padrão e com os dois
+fortalecimentos, com a semente 125, em uma máquina com processador
+Intel Core i5-12450H e 15~GB de memória, com as doze execuções ao mesmo
+tempo. Com os fortalecimentos, o limite final foi menor em quatro das
+seis instâncias e o valor encontrado foi maior em três e menor em uma;
+as diferenças nos limites ficaram abaixo de 0,6\%. A exceção é a
+\texttt{jifc10}, em que o modelo padrão encontrou só uma solução de
+esplendor 461 e o fortalecido chegou a 58.669. Os cortes que o próprio
+HiGHS gera recuperam a maior parte do ganho da relaxação, e com uma
+única semente essas diferenças estão dentro da variação esperada entre
+execuções. Por isso a Tabela~\ref{tab:res} usa o modelo padrão.
+
+Também fornecemos ao HiGHS, como solução inicial, a melhor solução do
+IGA (Tabela~\ref{tab:res}) nas nove instâncias em que ela supera a do
+solver, com o mesmo limite de 3600~s, na máquina descrita acima e com as
+nove execuções ao mesmo tempo. O solver melhorou a solução recebida
+apenas na \texttt{jifc09}, de 45.384 para 45.413 (0,06\%); nas outras
+oito terminou com a própria solução do IGA. Os limites ficaram a menos
+de 0,6\% dos obtidos sem solução inicial, para mais ou para menos, e o
+gap final vai de 0,51\% (\texttt{jifc09}) a 8,75\% (\texttt{jifc08}).
+Assim, a solução inicial não destrava o branch-and-bound: em uma hora o
+solver praticamente não melhora o que o IGA encontra em 60~s, nem fecha
+a distância até o limite.
+}
+
 %----------------------------------------------------------------------
 \section{Conclusão}\label{sec:conc}
 
@@ -568,10 +666,20 @@ que o modo de destruição da proposta remove quase toda a solução e que
 a reposição reduz o desvio em 17 de 18 configurações (0,80 ponto
 percentual em média).
 
-Como trabalhos futuros ficam um limite mais justo que $n - 1$ nas
+\todo{removido: Como trabalhos futuros ficam um limite mais justo que $n - 1$ nas
 restrições de capacidade do fluxo, o uso da solução do IGA como solução
 inicial do solver e uma implementação em C do IGA, já que nas maiores
-instâncias a busca ainda melhora perto do limite de tempo.
+instâncias a busca ainda melhora perto do limite de tempo.}
+{\color{blue}Um coeficiente mais justo que $n - 1$ no fluxo e a
+desigualdade (\ref{eq:viz}) reduzem a relaxação linear em até 27,6\% da
+distância ao melhor valor conhecido, mas mudam pouco o resultado do
+HiGHS, e, partindo da melhor solução do IGA, o solver a melhorou em
+apenas uma instância, em 0,06\%. O gargalo é a relaxação do modelo de
+fluxo. Como trabalhos futuros ficam
+uma formulação de conectividade mais forte, por exemplo com cortes de
+separação de vértices gerados sob demanda, e uma implementação em C do
+IGA, já que nas maiores instâncias a busca ainda melhora perto do limite
+de tempo.}
 
 \section*{Declaração de uso de IA}
 
