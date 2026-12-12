@@ -26,10 +26,10 @@ pre{font-family:Menlo,monospace;font-size:13.5px;line-height:1.5;margin:0}
 @media(max-width:1000px){.top,.block{grid-template-columns:1fr}.block h2{grid-column:1}}
 </style></head>
 <body><header><h1>src/iga.py comentado</h1>
-<p>O código real, bloco a bloco, com a explicação de cada trecho ao lado. Gerado a partir do arquivo (458 linhas); os números de linha batem com o editor. Para gerar de novo: <code>papers/explicacao-src/README.md</code>.</p></header>
+<p>O código real, bloco a bloco, com a explicação de cada trecho ao lado. Gerado a partir do arquivo (481 linhas); os números de linha batem com o editor. Para gerar de novo: <code>papers/explicacao-src/README.md</code>.</p></header>
 <div class="wrap">
 <div class="top">
-<div><h3>Onde está cada coisa</h3><table><tr><th>Conceito</th><th>Onde (clique)</th></tr><tr><td>Objetivo Σ eᵢ</td><td><a href="#_insert"><code>splendor em _insert / remove_subtree</code></a></td></tr><tr><td>Palácio x_p = 1</td><td><a href="#solution"><code>Solution.__init__ (linha 97)</code></a></td></tr><tr><td>Água: todo par T</td><td><a href="#extra_water"><code>water(), extra_water()</code></a></td></tr><tr><td>Conexão (fluxo g)</td><td><a href="#_insert"><code>add() pendura em vizinho de C; remove_subtree()</code></a></td></tr><tr><td>Representação da solução</td><td><a href="#solution"><code>classe Solution</code></a></td></tr><tr><td>Construção gulosa e α</td><td><a href="#greedy_construct"><code>greedy_construct()</code></a></td></tr><tr><td>Busca local: adicionar</td><td><a href="#local_search"><code>local_search() → greedy_construct(α=0)</code></a></td></tr><tr><td>Busca local: trocar</td><td><a href="#swap_move"><code>swap_move()</code></a></td></tr><tr><td>Busca local: repor</td><td><a href="#refill_move"><code>refill_move()</code></a></td></tr><tr><td>Estragar, β e os 3 modos</td><td><a href="#destroy"><code>destroy()</code></a></td></tr><tr><td>Aceitação e melhor solução</td><td><a href="#iterated_greedy"><code>iterated_greedy() linhas 381–388</code></a></td></tr><tr><td>Critério de parada</td><td><a href="#iterated_greedy"><code>iterated_greedy() linhas 374–375</code></a></td></tr><tr><td>SI e SF</td><td><a href="#iterated_greedy"><code>iterated_greedy() linhas 366 e 395</code></a></td></tr><tr><td>Semente</td><td><a href="#iterated_greedy"><code>random.Random(seed), linha 362</code></a></td></tr><tr><td>Trajetória (--trace)</td><td><a href="#main"><code>iterated_greedy() linhas 389–391, main()</code></a></td></tr><tr><td>stdin / arquivo / stdout</td><td><a href="#main"><code>main()</code></a></td></tr><tr><td>Validação final</td><td><a href="#is_valid"><code>is_valid()</code></a></td></tr></table></div>
+<div><h3>Onde está cada coisa</h3><table><tr><th>Conceito</th><th>Onde (clique)</th></tr><tr><td>Objetivo Σ eᵢ</td><td><a href="#_insert"><code>splendor em _insert / remove_subtree</code></a></td></tr><tr><td>Palácio x_p = 1</td><td><a href="#solution"><code>Solution.__init__ (linha 97)</code></a></td></tr><tr><td>Água: todo par T</td><td><a href="#extra_water"><code>water(), extra_water()</code></a></td></tr><tr><td>Conexão (fluxo g)</td><td><a href="#_insert"><code>add() pendura em vizinho de C; remove_subtree()</code></a></td></tr><tr><td>Representação da solução</td><td><a href="#solution"><code>classe Solution</code></a></td></tr><tr><td>Construção gulosa e α</td><td><a href="#greedy_construct"><code>greedy_construct()</code></a></td></tr><tr><td>Busca local: adicionar</td><td><a href="#local_search"><code>local_search() → greedy_construct(α=0)</code></a></td></tr><tr><td>Busca local: trocar</td><td><a href="#swap_move"><code>swap_move()</code></a></td></tr><tr><td>Busca local: repor</td><td><a href="#refill_move"><code>refill_move()</code></a></td></tr><tr><td>Estragar, β e os 3 modos</td><td><a href="#destroy"><code>destroy()</code></a></td></tr><tr><td>Aceitação e melhor solução</td><td><a href="#iterated_greedy"><code>iterated_greedy() linhas 393–400</code></a></td></tr><tr><td>α e β variáveis (desligado)</td><td><a href="#iterated_greedy"><code>iterated_greedy() linhas 382–388</code></a></td></tr><tr><td>Critério de parada</td><td><a href="#iterated_greedy"><code>iterated_greedy() linhas 379–380</code></a></td></tr><tr><td>SI e SF</td><td><a href="#iterated_greedy"><code>iterated_greedy() linhas 371 e 407</code></a></td></tr><tr><td>Semente</td><td><a href="#iterated_greedy"><code>random.Random(seed), linha 367</code></a></td></tr><tr><td>Trajetória (--trace)</td><td><a href="#main"><code>iterated_greedy() linhas 401–403, main()</code></a></td></tr><tr><td>stdin / arquivo / stdout</td><td><a href="#main"><code>main()</code></a></td></tr><tr><td>Validação final</td><td><a href="#is_valid"><code>is_valid()</code></a></td></tr></table></div>
 <div><h3>Quem chama quem</h3><pre class="tree">main
 └─ iterated_greedy
    ├─ greedy_construct (α=0)          → SI
@@ -88,7 +88,7 @@ pre{font-family:Menlo,monospace;font-size:13.5px;line-height:1.5;margin:0}
 <span class="ln"> 35</span> import random
 <span class="ln"> 36</span> import sys
 <span class="ln"> 37</span> import time</pre></div><div class="exp"><p>A docstring resume o algoritmo, as convenções do professor e os valores padrão escolhidos na calibração (α = 0,7, β = 0,05, destruição <code>budget</code>, reposição ligada). Leia ela por último, como checklist.</p>
-<p><code>random</code> é o único gerador aleatório. Ele é criado uma vez com a semente (<a href="#iterated_greedy">linha 362</a>) e passado como <code>rng</code> para todas as funções. Por isso a mesma semente dá sempre o mesmo resultado.</p></div></section><section class="block" id="instance"><h2>Instance: os dados, só leitura<small>linhas 42–52</small></h2><div class="code"><pre><span class="ln"> 42</span> class Instance:
+<p><code>random</code> é o único gerador aleatório. Ele é criado uma vez com a semente (<a href="#iterated_greedy">linha 367</a>) e passado como <code>rng</code> para todas as funções. Por isso a mesma semente dá sempre o mesmo resultado.</p></div></section><section class="block" id="instance"><h2>Instance: os dados, só leitura<small>linhas 42–52</small></h2><div class="code"><pre><span class="ln"> 42</span> class Instance:
 <span class="ln"> 43</span>     &quot;&quot;&quot;JIFC instance: n sectors (1..n), palace p, capacity H, gates adj.&quot;&quot;&quot;
 <span class="ln"> 44</span> 
 <span class="ln"> 45</span>     def __init__(self, n, p, H, e, a, f, adj):
@@ -165,7 +165,7 @@ i j           ← m portões
 <span class="ln">109</span>         s.sum_a = self.sum_a
 <span class="ln">110</span>         s.f1 = self.f1
 <span class="ln">111</span>         s.f2 = self.f2
-<span class="ln">112</span>         return s</pre></div><div class="exp"><p>Duplica todos os campos. Usada no laço do IGA para estragar uma cópia sem perder a solução atual (<a href="#iterated_greedy">linha 377</a>) e para guardar a melhor (linhas 369 e 382).</p>
+<span class="ln">112</span>         return s</pre></div><div class="exp"><p>Duplica todos os campos. Usada no laço do IGA para estragar uma cópia sem perder a solução atual (<a href="#iterated_greedy">linha 389</a>) e para guardar a melhor (linhas 374 e 394).</p>
 <p><code>Solution.__new__</code> cria o objeto sem rodar <code>__init__</code>, que inseriria o Palácio de novo.</p></div></section><section class="block" id="members"><h2>members e water<small>linhas 114–119</small></h2><div class="code"><pre><span class="ln">114</span>     def members(self):
 <span class="ln">115</span>         return [i for i in range(1, self.inst.n + 1) if self.inC[i]]
 <span class="ln">116</span> 
@@ -281,7 +281,7 @@ i j           ← m portões
 <span class="ln">220</span>         return sum(inst.a[i] for i in C) + sum(fs[:2]) &lt;= inst.H</pre></div><div class="exp"><p>Refaz tudo do zero, <b>sem usar</b> os campos incrementais, para pegar bugs:</p>
 <ul><li>207: o Palácio está em C</li><li>209–218: busca no grafo a partir de p andando só dentro de C; se não alcança todos, C está desconexo</li>
 <li>219–220: ordena f, soma os dois maiores e compara com H</li></ul>
-<p>É chamada uma vez no fim (<a href="#main">linha 443</a>). Se falhar, o programa para com erro.</p></div></section><section class="block" id="greedy_construct"><h2>greedy_construct: montar / remontar / adicionar<small>linhas 225–256</small></h2><div class="code"><pre><span class="ln">225</span> def greedy_construct(sol, rng, alpha, record=False):
+<p>É chamada uma vez no fim (<a href="#main">linha 464</a>). Se falhar, o programa para com erro.</p></div></section><section class="block" id="greedy_construct"><h2>greedy_construct: montar / remontar / adicionar<small>linhas 225–256</small></h2><div class="code"><pre><span class="ln">225</span> def greedy_construct(sol, rng, alpha, record=False):
 <span class="ln">226</span>     &quot;&quot;&quot;Add frontier sectors by ratio e_j / extra water until none fits.
 <span class="ln">227</span> 
 <span class="ln">228</span>     alpha = 0 is pure greedy; otherwise pick at random from the RCL
@@ -428,114 +428,140 @@ i j           ← m portões
 <li><b>subtree</b> (342–346, o da proposta): sorteia k setores e tira cada um com a subárvore. Linha 344: um sorteado pode já ter saído com um ancestral; aí pula</li>
 <li><b>leaves</b> (347–354): tira exatamente k folhas, uma por vez. Quando o pai vira folha, ele entra no sorteio</li></ul>
 <p>Por que três modos: a árvore de pais é profunda, então no modo <code>subtree</code> cada sorteio leva muita coisa junto. Medido no jifc01 (300 destruições por caso, <code>results/analysis/destroy-fraction.csv</code>): com β = 0,3 o modo <code>subtree</code> tira em média 92% de C, e com β = 0,05 ainda tira 52%. O <code>budget</code> com β = 0,05 tira 24% em média e o <code>leaves</code> tira exatamente k. Na calibração a melhor configuração foi <code>budget</code> com β = 0,05.</p>
-<p>O parâmetro <code>mode</code> da função vale <code>"leaves"</code>, mas <code>main</code> passa <code>"budget"</code> por padrão.</p></div></section><section class="block" id="iterated_greedy"><h2>iterated_greedy: o laço do IGA<small>linhas 359–400</small></h2><div class="code"><pre><span class="ln">359</span> def iterated_greedy(inst, alpha, beta, max_non_improving, max_time, seed,
+<p>O parâmetro <code>mode</code> da função vale <code>"leaves"</code>, mas <code>main</code> passa <code>"budget"</code> por padrão.</p></div></section><section class="block" id="iterated_greedy"><h2>iterated_greedy: o laço do IGA<small>linhas 359–412</small></h2><div class="code"><pre><span class="ln">359</span> def iterated_greedy(inst, alpha, beta, max_non_improving, max_time, seed,
 <span class="ln">360</span>                     use_local_search=True, destroy_mode=&quot;leaves&quot;,
-<span class="ln">361</span>                     trace=None, refill=False):
-<span class="ln">362</span>     rng = random.Random(seed)
-<span class="ln">363</span>     start = time.perf_counter()
-<span class="ln">364</span> 
-<span class="ln">365</span>     cur = greedy_construct(Solution(inst), rng, 0.0)
-<span class="ln">366</span>     initial = cur.splendor
-<span class="ln">367</span>     if use_local_search:
-<span class="ln">368</span>         local_search(cur, rng, refill)
-<span class="ln">369</span>     best = cur.copy()
-<span class="ln">370</span>     best_time = time.perf_counter() - start
-<span class="ln">371</span> 
-<span class="ln">372</span>     it = 0
-<span class="ln">373</span>     non_improving = 0
-<span class="ln">374</span>     while (non_improving &lt; max_non_improving
-<span class="ln">375</span>            and time.perf_counter() - start &lt; max_time):
-<span class="ln">376</span>         it += 1
-<span class="ln">377</span>         new = destroy(cur.copy(), rng, beta, destroy_mode)
-<span class="ln">378</span>         greedy_construct(new, rng, alpha)
-<span class="ln">379</span>         if use_local_search:
-<span class="ln">380</span>             local_search(new, rng, refill)
-<span class="ln">381</span>         if new.splendor &gt; best.splendor:
-<span class="ln">382</span>             best = new.copy()
-<span class="ln">383</span>             best_time = time.perf_counter() - start
-<span class="ln">384</span>             non_improving = 0
-<span class="ln">385</span>         else:
-<span class="ln">386</span>             non_improving += 1
-<span class="ln">387</span>         if new.splendor &gt;= cur.splendor:
-<span class="ln">388</span>             cur = new
-<span class="ln">389</span>         if trace is not None:
-<span class="ln">390</span>             trace.append((it, time.perf_counter() - start, new.splendor,
-<span class="ln">391</span>                           cur.splendor, best.splendor))
-<span class="ln">392</span> 
-<span class="ln">393</span>     stats = {
-<span class="ln">394</span>         &quot;SI&quot;: initial,
-<span class="ln">395</span>         &quot;SF&quot;: best.splendor,
-<span class="ln">396</span>         &quot;iterations&quot;: it,
-<span class="ln">397</span>         &quot;time&quot;: time.perf_counter() - start,
-<span class="ln">398</span>         &quot;time_best&quot;: best_time,
-<span class="ln">399</span>     }
-<span class="ln">400</span>     return best, stats</pre></div><div class="exp"><ul><li>362: gerador aleatório com a semente</li>
-<li>365–366: solução inicial gulosa → <b>SI</b> (antes da busca local)</li>
-<li>368–370: busca local; a melhor C* começa nela</li>
-<li>374–375: <b>parada</b>: N iterações seguidas sem melhorar C* (padrão 1000) ou tempo (padrão 60 s)</li>
-<li>377–380: estraga uma <b>cópia</b> da atual, remonta com α, ajuste fino</li>
-<li>381–386: melhorou C*? guarda e zera o contador. Senão, conta +1</li>
-<li>387–388: <b>aceitação</b>: a nova vira atual se não for pior (≥)</li>
-<li>389–391: se recebeu uma lista <code>trace</code>, anota (iteração, tempo, nova, atual, melhor) a cada volta</li>
-<li>393–400: estatísticas para a tabela: SI, SF, iterações, tempo total e tempo até achar a melhor</li></ul>
-<p>Os valores padrão dos argumentos (<code>destroy_mode="leaves"</code>, <code>refill=False</code>) não são os do programa. Quem decide é <a href="#main"><code>main</code></a>.</p></div></section><section class="block" id="main"><h2>main: linha de comando, entrada e saída<small>linhas 405–458</small></h2><div class="code"><pre><span class="ln">405</span> def main():
-<span class="ln">406</span>     ap = argparse.ArgumentParser(
-<span class="ln">407</span>         description=&quot;IGA for JIFC. Instance from stdin, best solution to &quot;
-<span class="ln">408</span>                     &quot;stdout and to OUTPUT.&quot;)
-<span class="ln">409</span>     ap.add_argument(&quot;output&quot;, help=&quot;file to write the best solution&quot;)
-<span class="ln">410</span>     ap.add_argument(&quot;--alpha&quot;, type=float, default=0.7,
-<span class="ln">411</span>                     help=&quot;RCL width in reconstruction, in [0,1] (0.7)&quot;)
-<span class="ln">412</span>     ap.add_argument(&quot;--beta&quot;, type=float, default=0.05,
-<span class="ln">413</span>                     help=&quot;fraction of C destroyed per iteration (0.05)&quot;)
-<span class="ln">414</span>     ap.add_argument(&quot;--max-non-improving&quot;, type=int, default=1000,
-<span class="ln">415</span>                     help=&quot;stop after N iterations without improving (1000)&quot;)
-<span class="ln">416</span>     ap.add_argument(&quot;--max-time&quot;, type=float, default=60.0,
-<span class="ln">417</span>                     help=&quot;time limit in seconds (60)&quot;)
-<span class="ln">418</span>     ap.add_argument(&quot;--seed&quot;, type=int, default=125,
-<span class="ln">419</span>                     help=&quot;random seed (125)&quot;)
-<span class="ln">420</span>     ap.add_argument(&quot;--no-local-search&quot;, action=&quot;store_true&quot;,
-<span class="ln">421</span>                     help=&quot;disable add/swap local search&quot;)
-<span class="ln">422</span>     ap.add_argument(&quot;--destroy&quot;, choices=[&quot;leaves&quot;, &quot;budget&quot;, &quot;subtree&quot;],
-<span class="ln">423</span>                     default=&quot;budget&quot;,
-<span class="ln">424</span>                     help=&quot;destruction mode (budget)&quot;)
-<span class="ln">425</span>     ap.add_argument(&quot;--refill&quot;, action=argparse.BooleanOptionalAction,
-<span class="ln">426</span>                     default=True,
-<span class="ln">427</span>                     help=&quot;use the refill move in the local search (on)&quot;)
-<span class="ln">428</span>     ap.add_argument(&quot;--trace&quot;, default=&quot;&quot;,
-<span class="ln">429</span>                     help=&quot;CSV file for per-iteration values (optional)&quot;)
-<span class="ln">430</span>     args = ap.parse_args()
-<span class="ln">431</span> 
-<span class="ln">432</span>     inst = read_instance(sys.stdin)
-<span class="ln">433</span>     trace = [] if args.trace else None
-<span class="ln">434</span>     best, st = iterated_greedy(inst, args.alpha, args.beta,
-<span class="ln">435</span>                                args.max_non_improving, args.max_time,
-<span class="ln">436</span>                                args.seed, not args.no_local_search,
-<span class="ln">437</span>                                args.destroy, trace, args.refill)
-<span class="ln">438</span>     if args.trace:
-<span class="ln">439</span>         with open(args.trace, &quot;w&quot;) as fh:
-<span class="ln">440</span>             fh.write(&quot;iteration,time,new,current,best\n&quot;)
-<span class="ln">441</span>             for row in trace:
-<span class="ln">442</span>                 fh.write(&quot;%d,%.4f,%d,%d,%d\n&quot; % row)
-<span class="ln">443</span>     assert best.is_valid(), &quot;invalid final solution&quot;
-<span class="ln">444</span> 
-<span class="ln">445</span>     line = &quot; &quot;.join(map(str, best.members()))
-<span class="ln">446</span>     with open(args.output, &quot;w&quot;) as fh:
-<span class="ln">447</span>         fh.write(line + &quot;\n&quot;)
-<span class="ln">448</span>     print(line)
-<span class="ln">449</span>     print(f&quot;SI {st[&#x27;SI&#x27;]} SF {st[&#x27;SF&#x27;]} water {best.water()}/{inst.H} &quot;
-<span class="ln">450</span>           f&quot;size {best.size} iterations {st[&#x27;iterations&#x27;]} &quot;
-<span class="ln">451</span>           f&quot;time {st[&#x27;time&#x27;]:.2f} time_best {st[&#x27;time_best&#x27;]:.2f} &quot;
-<span class="ln">452</span>           f&quot;seed {args.seed} alpha {args.alpha} beta {args.beta} &quot;
-<span class="ln">453</span>           f&quot;destroy {args.destroy} refill {int(args.refill)}&quot;,
-<span class="ln">454</span>           file=sys.stderr)
-<span class="ln">455</span> 
-<span class="ln">456</span> 
-<span class="ln">457</span> if __name__ == &quot;__main__&quot;:
-<span class="ln">458</span>     main()</pre></div><div class="exp"><ul><li>406–430: argumentos. O 1º posicional é o arquivo da solução (regra do professor); o resto tem valor padrão: α 0,7, β 0,05, 1000 iterações sem melhora, 60 s, semente 125, <code>--destroy budget</code> (linha 422), <code>--refill</code> ligado (linha 425, desliga com <code>--no-refill</code>)</li>
-<li>432: instância lida do <b>stdin</b></li>
-<li>433–437: roda o IGA. Com <code>--trace arquivo.csv</code> (linha 428) passa uma lista para guardar a trajetória</li>
-<li>438–442: grava essa trajetória em CSV: <code>iteration,time,new,current,best</code></li>
-<li>443: <code>is_valid</code> no resultado</li>
-<li>445–448: grava a solução no arquivo e imprime no <b>stdout</b> (ids em ordem, numa linha)</li>
-<li>449–454: estatísticas e parâmetros usados no <b>stderr</b>, para não misturar com a solução</li></ul></div></section>
+<span class="ln">361</span>                     trace=None, refill=False, alpha_end=None,
+<span class="ln">362</span>                     beta_max=None, beta_step=200):
+<span class="ln">363</span>     &quot;&quot;&quot;alpha_end: if set, alpha moves linearly from alpha to alpha_end over
+<span class="ln">364</span>     max_time. beta_max: if set, beta doubles every beta_step iterations
+<span class="ln">365</span>     without improving the best solution, up to beta_max, and returns to
+<span class="ln">366</span>     beta after an improvement. Both off by default (fixed alpha, beta).&quot;&quot;&quot;
+<span class="ln">367</span>     rng = random.Random(seed)
+<span class="ln">368</span>     start = time.perf_counter()
+<span class="ln">369</span> 
+<span class="ln">370</span>     cur = greedy_construct(Solution(inst), rng, 0.0)
+<span class="ln">371</span>     initial = cur.splendor
+<span class="ln">372</span>     if use_local_search:
+<span class="ln">373</span>         local_search(cur, rng, refill)
+<span class="ln">374</span>     best = cur.copy()
+<span class="ln">375</span>     best_time = time.perf_counter() - start
+<span class="ln">376</span> 
+<span class="ln">377</span>     it = 0
+<span class="ln">378</span>     non_improving = 0
+<span class="ln">379</span>     while (non_improving &lt; max_non_improving
+<span class="ln">380</span>            and time.perf_counter() - start &lt; max_time):
+<span class="ln">381</span>         it += 1
+<span class="ln">382</span>         b = beta
+<span class="ln">383</span>         if beta_max is not None:
+<span class="ln">384</span>             b = min(beta_max, beta * 2 ** (non_improving // beta_step))
+<span class="ln">385</span>         a = alpha
+<span class="ln">386</span>         if alpha_end is not None:
+<span class="ln">387</span>             frac = min(1.0, (time.perf_counter() - start) / max_time)
+<span class="ln">388</span>             a = alpha + (alpha_end - alpha) * frac
+<span class="ln">389</span>         new = destroy(cur.copy(), rng, b, destroy_mode)
+<span class="ln">390</span>         greedy_construct(new, rng, a)
+<span class="ln">391</span>         if use_local_search:
+<span class="ln">392</span>             local_search(new, rng, refill)
+<span class="ln">393</span>         if new.splendor &gt; best.splendor:
+<span class="ln">394</span>             best = new.copy()
+<span class="ln">395</span>             best_time = time.perf_counter() - start
+<span class="ln">396</span>             non_improving = 0
+<span class="ln">397</span>         else:
+<span class="ln">398</span>             non_improving += 1
+<span class="ln">399</span>         if new.splendor &gt;= cur.splendor:
+<span class="ln">400</span>             cur = new
+<span class="ln">401</span>         if trace is not None:
+<span class="ln">402</span>             trace.append((it, time.perf_counter() - start, new.splendor,
+<span class="ln">403</span>                           cur.splendor, best.splendor))
+<span class="ln">404</span> 
+<span class="ln">405</span>     stats = {
+<span class="ln">406</span>         &quot;SI&quot;: initial,
+<span class="ln">407</span>         &quot;SF&quot;: best.splendor,
+<span class="ln">408</span>         &quot;iterations&quot;: it,
+<span class="ln">409</span>         &quot;time&quot;: time.perf_counter() - start,
+<span class="ln">410</span>         &quot;time_best&quot;: best_time,
+<span class="ln">411</span>     }
+<span class="ln">412</span>     return best, stats</pre></div><div class="exp"><ul><li>367: gerador aleatório com a semente</li>
+<li>370–371: solução inicial gulosa → <b>SI</b> (antes da busca local)</li>
+<li>373–375: busca local; a melhor C* começa nela</li>
+<li>379–380: <b>parada</b>: N iterações seguidas sem melhorar C* (padrão 1000) ou tempo (padrão 60 s)</li>
+<li>382–384: β desta iteração. Padrão: o β fixo. Com <code>--beta-max</code>, β dobra a cada <code>beta_step</code> (200) iterações seguidas sem melhorar C*, até <code>beta_max</code>; como depende de <code>non_improving</code>, volta ao β base assim que C* melhora</li>
+<li>385–388: α desta iteração. Padrão: o α fixo. Com <code>--alpha-end</code>, α vai em linha reta de α até <code>alpha_end</code> conforme a fração do tempo limite já usada</li>
+<li>389–392: estraga uma <b>cópia</b> da atual (com <code>b</code>), remonta com <code>a</code>, ajuste fino</li>
+<li>393–398: melhorou C*? guarda e zera o contador. Senão, conta +1</li>
+<li>399–400: <b>aceitação</b>: a nova vira atual se não for pior (≥)</li>
+<li>401–403: se recebeu uma lista <code>trace</code>, anota (iteração, tempo, nova, atual, melhor) a cada volta</li>
+<li>405–412: estatísticas para a tabela: SI, SF, iterações, tempo total e tempo até achar a melhor</li></ul>
+<p>As duas variações de α e β (363–366) vêm <b>desligadas</b> e ficaram assim: no teste da calibração (jifc01, 06 e 11, sementes 125 e 625, 60 s) os parâmetros fixos deram desvio médio do BKV de 0,00%, contra 0,03% com β crescente e 0,14% com α decrescente (<code>results/analysis/variants-2026-12-12-variants.csv</code>). Desligadas, o laço faz exatamente as mesmas contas e sorteios de antes.</p>
+<p>Os valores padrão dos argumentos (<code>destroy_mode="leaves"</code>, <code>refill=False</code>) não são os do programa. Quem decide é <a href="#main"><code>main</code></a>.</p></div></section><section class="block" id="main"><h2>main: linha de comando, entrada e saída<small>linhas 417–481</small></h2><div class="code"><pre><span class="ln">417</span> def main():
+<span class="ln">418</span>     ap = argparse.ArgumentParser(
+<span class="ln">419</span>         description=&quot;IGA for JIFC. Instance from stdin, best solution to &quot;
+<span class="ln">420</span>                     &quot;stdout and to OUTPUT.&quot;)
+<span class="ln">421</span>     ap.add_argument(&quot;output&quot;, help=&quot;file to write the best solution&quot;)
+<span class="ln">422</span>     ap.add_argument(&quot;--alpha&quot;, type=float, default=0.7,
+<span class="ln">423</span>                     help=&quot;RCL width in reconstruction, in [0,1] (0.7)&quot;)
+<span class="ln">424</span>     ap.add_argument(&quot;--beta&quot;, type=float, default=0.05,
+<span class="ln">425</span>                     help=&quot;fraction of C destroyed per iteration (0.05)&quot;)
+<span class="ln">426</span>     ap.add_argument(&quot;--max-non-improving&quot;, type=int, default=1000,
+<span class="ln">427</span>                     help=&quot;stop after N iterations without improving (1000)&quot;)
+<span class="ln">428</span>     ap.add_argument(&quot;--max-time&quot;, type=float, default=60.0,
+<span class="ln">429</span>                     help=&quot;time limit in seconds (60)&quot;)
+<span class="ln">430</span>     ap.add_argument(&quot;--seed&quot;, type=int, default=125,
+<span class="ln">431</span>                     help=&quot;random seed (125)&quot;)
+<span class="ln">432</span>     ap.add_argument(&quot;--no-local-search&quot;, action=&quot;store_true&quot;,
+<span class="ln">433</span>                     help=&quot;disable add/swap local search&quot;)
+<span class="ln">434</span>     ap.add_argument(&quot;--destroy&quot;, choices=[&quot;leaves&quot;, &quot;budget&quot;, &quot;subtree&quot;],
+<span class="ln">435</span>                     default=&quot;budget&quot;,
+<span class="ln">436</span>                     help=&quot;destruction mode (budget)&quot;)
+<span class="ln">437</span>     ap.add_argument(&quot;--refill&quot;, action=argparse.BooleanOptionalAction,
+<span class="ln">438</span>                     default=True,
+<span class="ln">439</span>                     help=&quot;use the refill move in the local search (on)&quot;)
+<span class="ln">440</span>     ap.add_argument(&quot;--alpha-end&quot;, type=float, default=None,
+<span class="ln">441</span>                     help=&quot;if set, alpha goes linearly to this value over &quot;
+<span class="ln">442</span>                          &quot;max-time (off)&quot;)
+<span class="ln">443</span>     ap.add_argument(&quot;--beta-max&quot;, type=float, default=None,
+<span class="ln">444</span>                     help=&quot;if set, beta doubles every --beta-step &quot;
+<span class="ln">445</span>                          &quot;non-improving iterations up to this value (off)&quot;)
+<span class="ln">446</span>     ap.add_argument(&quot;--beta-step&quot;, type=int, default=200,
+<span class="ln">447</span>                     help=&quot;non-improving iterations per beta doubling (200)&quot;)
+<span class="ln">448</span>     ap.add_argument(&quot;--trace&quot;, default=&quot;&quot;,
+<span class="ln">449</span>                     help=&quot;CSV file for per-iteration values (optional)&quot;)
+<span class="ln">450</span>     args = ap.parse_args()
+<span class="ln">451</span> 
+<span class="ln">452</span>     inst = read_instance(sys.stdin)
+<span class="ln">453</span>     trace = [] if args.trace else None
+<span class="ln">454</span>     best, st = iterated_greedy(inst, args.alpha, args.beta,
+<span class="ln">455</span>                                args.max_non_improving, args.max_time,
+<span class="ln">456</span>                                args.seed, not args.no_local_search,
+<span class="ln">457</span>                                args.destroy, trace, args.refill,
+<span class="ln">458</span>                                args.alpha_end, args.beta_max, args.beta_step)
+<span class="ln">459</span>     if args.trace:
+<span class="ln">460</span>         with open(args.trace, &quot;w&quot;) as fh:
+<span class="ln">461</span>             fh.write(&quot;iteration,time,new,current,best\n&quot;)
+<span class="ln">462</span>             for row in trace:
+<span class="ln">463</span>                 fh.write(&quot;%d,%.4f,%d,%d,%d\n&quot; % row)
+<span class="ln">464</span>     assert best.is_valid(), &quot;invalid final solution&quot;
+<span class="ln">465</span> 
+<span class="ln">466</span>     line = &quot; &quot;.join(map(str, best.members()))
+<span class="ln">467</span>     with open(args.output, &quot;w&quot;) as fh:
+<span class="ln">468</span>         fh.write(line + &quot;\n&quot;)
+<span class="ln">469</span>     print(line)
+<span class="ln">470</span>     print(f&quot;SI {st[&#x27;SI&#x27;]} SF {st[&#x27;SF&#x27;]} water {best.water()}/{inst.H} &quot;
+<span class="ln">471</span>           f&quot;size {best.size} iterations {st[&#x27;iterations&#x27;]} &quot;
+<span class="ln">472</span>           f&quot;time {st[&#x27;time&#x27;]:.2f} time_best {st[&#x27;time_best&#x27;]:.2f} &quot;
+<span class="ln">473</span>           f&quot;seed {args.seed} alpha {args.alpha} beta {args.beta} &quot;
+<span class="ln">474</span>           f&quot;destroy {args.destroy} refill {int(args.refill)} &quot;
+<span class="ln">475</span>           f&quot;alpha_end {args.alpha_end} beta_max {args.beta_max} &quot;
+<span class="ln">476</span>           f&quot;beta_step {args.beta_step}&quot;,
+<span class="ln">477</span>           file=sys.stderr)
+<span class="ln">478</span> 
+<span class="ln">479</span> 
+<span class="ln">480</span> if __name__ == &quot;__main__&quot;:
+<span class="ln">481</span>     main()</pre></div><div class="exp"><ul><li>418–450: argumentos. O 1º posicional é o arquivo da solução (regra do professor); o resto tem valor padrão: α 0,7, β 0,05, 1000 iterações sem melhora, 60 s, semente 125, <code>--destroy budget</code> (linha 434), <code>--refill</code> ligado (linha 437, desliga com <code>--no-refill</code>); 440–447: <code>--alpha-end</code>, <code>--beta-max</code> e <code>--beta-step</code>, as variações de α e β, desligadas por padrão</li>
+<li>452: instância lida do <b>stdin</b></li>
+<li>453–458: roda o IGA. Com <code>--trace arquivo.csv</code> (linha 448) passa uma lista para guardar a trajetória</li>
+<li>459–463: grava essa trajetória em CSV: <code>iteration,time,new,current,best</code></li>
+<li>464: <code>is_valid</code> no resultado</li>
+<li>466–469: grava a solução no arquivo e imprime no <b>stdout</b> (ids em ordem, numa linha)</li>
+<li>470–477: estatísticas e parâmetros usados no <b>stderr</b> (inclusive <code>alpha_end</code>, <code>beta_max</code>, <code>beta_step</code>; <code>None</code> = desligado), para não misturar com a solução</li></ul></div></section>
 </div></body></html>
