@@ -1,0 +1,389 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}
+\usepackage[a4paper,top=3.3cm,bottom=2.5cm,left=2.9cm,right=2.9cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{indentfirst}
+\usepackage[square]{natbib}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{titlesec}
+
+% SBPO: no page numbers, blank headers and footers
+\pagestyle{empty}
+
+% section titles in body size, bold
+\titleformat{\section}{\normalsize\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.2ex plus .5ex}{0.6ex}
+\titlespacing*{\subsection}{0pt}{1ex plus .5ex}{0.4ex}
+
+% missing parts, visible in red
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+
+% pseudocode in Portuguese
+\floatname{algorithm}{Algoritmo}
+\algrenewcommand\algorithmicwhile{\textbf{enquanto}}
+\algrenewcommand\algorithmicdo{\textbf{faça}}
+\algrenewcommand\algorithmicif{\textbf{se}}
+\algrenewcommand\algorithmicthen{\textbf{então}}
+\algrenewcommand\algorithmicelse{\textbf{senão}}
+\algrenewcommand\algorithmicreturn{\textbf{devolva}}
+
+\begin{document}
+
+\begin{center}
+{\fontsize{13}{16}\selectfont\bfseries
+UM ALGORITMO GULOSO ITERADO PARA O PROBLEMA DO\\
+JARDIM IMPERIAL DAS FLORES CAPRICHOSAS\par}
+\vspace{1.5em}
+\textbf{Pedro Henrique Moreira de Andrade Jacinto}\\
+Instituto de Informática, Universidade Federal do Rio Grande do Sul\\
+Porto Alegre, RS\\[1em]
+\textbf{Rayan Raddatz}\\
+Instituto de Informática, Universidade Federal do Rio Grande do Sul\\
+Porto Alegre, RS
+\end{center}
+
+\vspace{1em}
+\noindent\textbf{RESUMO}
+
+\noindent
+Este trabalho trata do problema do Jardim Imperial das Flores
+Caprichosas (JIFC): escolher um conjunto conexo de setores que contenha
+o palácio e maximize o esplendor total, respeitando a capacidade do
+aqueduto no pior caso de dois setores em florescimento. Apresentamos um
+programa linear inteiro com fluxo para a conectividade e uma forma
+compacta da restrição de água, resolvido com o HiGHS, e um algoritmo
+guloso iterado com construção pela razão entre esplendor e água, busca
+local de inserção e troca e destruição sobre a árvore que mantém a
+solução conexa. Os dois métodos são avaliados nas 12 instâncias da
+disciplina. \todo{resultado principal em uma frase}
+
+\medskip
+\noindent\textbf{PALAVRAS CHAVE.} Programação inteira. Algoritmo guloso
+iterado. Subgrafo conexo.
+
+\vspace{1em}
+\noindent\textbf{ABSTRACT}
+
+\noindent
+This work addresses the Imperial Garden of Capricious Flowers problem
+(JIFC): choose a connected set of sectors that contains the palace and
+maximizes total splendor, subject to the aqueduct capacity in the worst
+case of two blooming sectors. We present an integer linear program with
+flow-based connectivity and a compact form of the water constraint,
+solved with HiGHS, and an iterated greedy algorithm with construction
+by the ratio of splendor to water, insertion and swap local search, and
+destruction over the tree that keeps the solution connected. Both
+methods are evaluated on the 12 course instances.
+\todo{main result in one sentence}
+
+\medskip
+\noindent\textbf{KEYWORDS.} Integer programming. Iterated greedy
+algorithm. Connected subgraph.
+
+%----------------------------------------------------------------------
+\section{Introdução}
+
+O problema do Jardim Imperial das Flores Caprichosas (JIFC) foi proposto
+como trabalho da disciplina INF05010 \citep{ritt2026}. O jardim é
+dividido em setores ligados por portões, e um dos setores contém o
+palácio. Cada setor cultivado proporciona um esplendor e consome uma
+quantidade normal de água. Além disso, até dois setores cultivados
+podem entrar ao mesmo tempo em florescimento e consumir água adicional.
+Deve-se escolher um conjunto de setores que contenha o palácio, seja
+conexo pelos portões e cujo consumo no pior caso de florescimento não
+ultrapasse a capacidade $H$ do aqueduto, maximizando o esplendor total.
+Quando todos os setores são vizinhos entre si e não há consumo
+adicional, o problema é uma mochila binária.
+
+Formulamos o problema como um programa linear inteiro, resolvido com o
+HiGHS \citep{huangfu2018}, e implementamos um algoritmo guloso iterado
+(IGA), na linha de \citet{ruiz2007}. A Seção~\ref{sec:form} apresenta a
+formulação e a forma usada na implementação da restrição de água, a
+Seção~\ref{sec:iga} descreve o IGA, a Seção~\ref{sec:res} apresenta os
+experimentos nas 12 instâncias da disciplina e a Seção~\ref{sec:conc}
+conclui.
+
+%----------------------------------------------------------------------
+\section{Formulação}\label{sec:form}
+
+Setores $S = [n]$, com palácio $p \in S$; portões $E$ (arestas
+$\{i,j\}$). Cada setor $i$ tem esplendor $e_i$, consumo normal de água
+$a_i$ e consumo extra no florescimento $f_i$ (todos $\ge 0$). $H$ é a
+capacidade do aqueduto. Como o fluxo tem sentido e os portões não, cada
+portão $\{i,j\}$ é representado por dois arcos de sentidos opostos,
+formando $A = \{(i,j),(j,i) : \{i,j\} \in E\}$. Definimos também
+$\delta^-(i)$ e $\delta^+(i)$ como os arcos que entram e saem de $i$,
+respectivamente. O conjunto $A$ serve apenas de suporte às variáveis de
+fluxo. A variável $x_i \in \{0,1\}$ vale $1$ se e somente se o setor $i$
+é cultivado ($i \in C$). A variável contínua $g_{ij} \ge 0$ é a
+quantidade de fluxo enviada de $i$ para $j$. Ela não tem custo no
+objetivo e serve apenas para certificar a conectividade: para um dado
+$x$, existe $g$ viável se e somente se $C$ é conexo e contém $p$.
+%
+\begin{align}
+  \max \quad & \sum_{i \in S} e_i x_i \label{eq:obj}\\
+  \text{s.a.} \quad
+  & x_p = 1 \label{eq:palacio}\\
+  & \sum_{i \in S} a_i x_i + \sum_{j \in T} f_j x_j \le H
+    & \forall T \subseteq S,\ |T| = \min(2, n) \label{eq:agua}\\
+  & \sum_{(j,i) \in \delta^-(i)} g_{ji} - \sum_{(i,j) \in \delta^+(i)} g_{ij} = x_i
+    & \forall i \in S \setminus \{p\} \label{eq:fluxo}\\
+  & g_{ij} \le (n-1)\, x_i & \forall (i,j) \in A \label{eq:capi}\\
+  & g_{ij} \le (n-1)\, x_j & \forall (i,j) \in A \label{eq:capj}\\
+  & x_i \in \{0,1\} \ \ \forall i \in S, \qquad g_{ij} \ge 0 \ \ \forall (i,j) \in A \label{eq:dom}
+\end{align}
+
+\textbf{(\ref{eq:obj})} Maximiza o esplendor total dos setores cultivados.
+
+\textbf{(\ref{eq:palacio})} Obriga o palácio ($x_p$) a pertencer ao
+conjunto final.
+
+\textbf{(\ref{eq:agua})} Para cada par $T$ de setores, soma o consumo
+normal dos setores cultivados e o consumo extra dos setores de $T$ que
+também são cultivados, já que $x_j = 0$ anula o termo $f_j$ dos não
+cultivados. Como $T$ percorre todos os pares de $S$, a restrição cobre
+todo $F \subseteq C$ com $|F| = 2$. Os casos $|F| \le 1$ são dominados,
+pois $f \ge 0$; para $n = 1$, o único conjunto é $T = \{p\}$.
+
+\textbf{(\ref{eq:fluxo})} Exige que cada setor $i \ne p$ receba saldo
+líquido de fluxo igual a $x_i$: uma unidade se for cultivado, zero caso
+contrário. O palácio não tem restrição de balanço e é, portanto, a única
+fonte de fluxo.
+
+\textbf{(\ref{eq:capj})} Impede que fluxo entre em setor não cultivado.
+Com (\ref{eq:fluxo}), que zera o saldo desse setor, também impede que
+fluxo saia dele. Assim, todo fluxo percorre apenas arcos com as duas
+extremidades em $C$.
+
+\textbf{(\ref{eq:capi})} É redundante para soluções inteiras, pelo
+argumento acima, mas é mantida porque fortalece a relaxação linear.
+
+\textbf{Corretude.} ($\Rightarrow$) Seja $(x,g)$ viável e suponha uma
+componente conexa $K$ de $C$ com $p \notin K$. Por
+(\ref{eq:capi})--(\ref{eq:capj}), nenhum arco com fluxo positivo entra
+em $K$ ou sai dele, logo o saldo líquido de $K$ é $0$. Mas somando
+(\ref{eq:fluxo}) sobre $K$ esse saldo é $|K| > 0$, uma contradição.
+Portanto $C$ é conexo e contém $p$. ($\Leftarrow$) Se $C$ é conexo e
+contém $p$, tome uma árvore geradora de $C$ enraizada em $p$ e envie, em
+cada arco da árvore orientado para longe de $p$, fluxo igual ao número
+de vértices da subárvore abaixo dele. Esse valor é no máximo
+$|C| - 1 \le n - 1$, e (\ref{eq:fluxo})--(\ref{eq:dom}) são satisfeitas.
+
+\subsection{Implementação da restrição de água}
+
+A restrição (\ref{eq:agua}) tem $n(n-1)/2$ linhas com até $n$
+coeficientes não nulos cada. Para $n = 2000$ são cerca de $2 \cdot
+10^6$ linhas e $4 \cdot 10^9$ coeficientes, o que torna o modelo
+inviável de construir. Na implementação usamos uma forma equivalente,
+com uma variável contínua $\lambda$, que faz o papel do segundo maior
+$f_i$ em $C$, e variáveis contínuas $\mu_i$, que medem o excesso de
+$f_i$ sobre $\lambda$:
+%
+\begin{align}
+  & \sum_{i \in S} a_i x_i + 2\lambda + \sum_{i \in S} \mu_i \le H \label{eq:aguac}\\
+  & \mu_i \ge f_i x_i - \lambda & \forall i \in S \label{eq:mu}\\
+  & \lambda \ge 0, \qquad \mu_i \ge 0 & \forall i \in S \label{eq:lamdom}
+\end{align}
+
+\textbf{Equivalência.} Fixe $x$ binário, seja $v_i = f_i x_i \ge 0$ e
+sejam $v_{(1)} \ge v_{(2)}$ os dois maiores valores entre os $v_i$. O
+maior lado esquerdo de (\ref{eq:agua}) sobre os pares $T$ é
+$\sum_i a_i x_i + v_{(1)} + v_{(2)}$. Por (\ref{eq:mu})--(\ref{eq:lamdom}),
+$\mu_i \ge \max(0, v_i - \lambda)$; usando essa desigualdade nos dois
+índices de $v_{(1)}$ e $v_{(2)}$ e $\mu_i \ge 0$ nos demais,
+$2\lambda + \sum_i \mu_i \ge 2\lambda + (v_{(1)} - \lambda) + (v_{(2)} -
+\lambda) = v_{(1)} + v_{(2)}$. Logo toda solução de
+(\ref{eq:aguac})--(\ref{eq:lamdom}) satisfaz (\ref{eq:agua}).
+Reciprocamente, se $x$ satisfaz (\ref{eq:agua}), tome $\lambda =
+v_{(2)}$ e $\mu_i = \max(0, v_i - v_{(2)})$. Só o maior valor pode
+exceder $v_{(2)}$, então $\sum_i \mu_i = v_{(1)} - v_{(2)}$ e
+$2\lambda + \sum_i \mu_i = v_{(1)} + v_{(2)}$, o que satisfaz
+(\ref{eq:aguac}). Para $n = 1$ vale o mesmo argumento com
+$v_{(2)} = 0$.
+
+O modelo implementado é (\ref{eq:obj})--(\ref{eq:palacio}),
+(\ref{eq:fluxo})--(\ref{eq:dom}) e
+(\ref{eq:aguac})--(\ref{eq:lamdom}). Com $m = |E|$, ele tem $2n + 2m + 1$
+colunas ($n$ variáveis $x$, $2m$ variáveis $g$, $\lambda$ e $n$
+variáveis $\mu$) e $2n + 4m$ linhas ($n + 1$ de água, $n - 1$ de fluxo e
+$4m$ de capacidade). Na instância \texttt{jifc08} ($n = 2000$, $m = 15954$) são
+35909 colunas e 67816 linhas. Comparamos os ótimos do modelo compacto,
+do modelo com (\ref{eq:agua}) literal e de uma enumeração completa dos
+subconjuntos em 300 instâncias aleatórias com $n \le 11$ (script
+\texttt{experiments/validate\_ilp.py}, semente 125). Os três valores
+coincidiram em todas as instâncias.
+
+%----------------------------------------------------------------------
+\section{Descrição da solução}\label{sec:iga}
+
+O IGA alterna destruição parcial e reconstrução gulosa de uma solução
+\citep{ruiz2007}. A seguir descrevemos cada componente como
+implementado. O Algoritmo~\ref{alg:iga} resume o método.
+
+\subsection{Representação}
+
+Uma solução é o conjunto $C$ de setores cultivados. Para manter $C$
+conexo sem percorrer o grafo, cada setor de $C \setminus \{p\}$ guarda
+um pai, vizinho dele em $C$, o que forma uma árvore geradora de $C$
+enraizada em $p$. Ao inserir um setor, o pai é qualquer vizinho dele já
+em $C$. Mantemos também, para cada setor $j$, o número $c_j$ de vizinhos
+em $C$; a fronteira, formada pelos setores fora de $C$ com $c_j > 0$; a
+soma $\sum_{i \in C} a_i$; e os dois maiores valores $f^1 \ge f^2$ de
+$f_i$ em $C$. Como $f \ge 0$, o pior caso de florescimento é o dos dois
+maiores $f_i$, e o consumo $w(C) = \sum_{i \in C} a_i + f^1 + f^2$ é
+exato. A inserção de $j$ atualiza essas estruturas em tempo
+proporcional ao grau de $j$; a remoção recalcula $f^1$ e $f^2$ em
+$O(n)$.
+
+\subsection{Construção gulosa}
+
+A partir de uma solução parcial, cada passo considera os setores $j$ da
+fronteira que cabem, isto é, com $w(C) + \Delta_j \le H$, onde
+$\Delta_j = w(C \cup \{j\}) - w(C)$ é a água extra que $j$ custa. A
+razão de $j$ é $r_j = e_j / \Delta_j$, com $r_j = \infty$ quando
+$\Delta_j = 0$. Com $\alpha = 0$ entra o setor de maior razão. Com
+$\alpha > 0$ entra um setor sorteado da lista restrita
+$\{j : r_j \ge r_{\max} - \alpha (r_{\max} - r_{\min})\}$; se
+$r_{\max} = \infty$, a lista contém só os setores de razão infinita. A
+construção termina quando nenhum setor da fronteira cabe. Cada passo
+percorre a fronteira em $O(n)$. A solução inicial é a construção a
+partir de $\{p\}$ com $\alpha = 0$; seu valor é o SI das tabelas.
+
+\subsection{Busca local}
+
+A busca local usa dois movimentos. A inserção é a construção com
+$\alpha = 0$, que preenche a água restante. A troca remove uma folha
+$i \ne p$ da árvore e insere o setor $j$ da fronteira de maior
+esplendor tal que $e_j > e_i$, $j$ tem vizinho em $C \setminus \{i\}$ e
+$w(C \setminus \{i\} \cup \{j\}) \le H$. As folhas são examinadas em
+ordem aleatória e a primeira folha com troca válida é usada. Remover uma
+folha não desconecta $C$. Após cada troca aplica-se a inserção, e a
+busca termina quando nenhuma troca é possível. Como cada troca aumenta o
+esplendor, o processo é finito.
+
+\subsection{Destruição}
+
+Seja $k = \lceil \beta (|C| - 1) \rceil$. Implementamos três modos. No
+modo \emph{folhas}, removemos exatamente $k$ setores, um de cada vez,
+sorteando uma folha da árvore; o pai de uma folha removida pode virar
+folha. No modo \emph{subárvore}, que é o descrito na proposta,
+sorteamos $k$ setores e removemos cada um com toda a sua subárvore, o
+que pode remover muito mais que $k$ setores. No modo \emph{orçamento},
+removemos setores sorteados com suas subárvores até que pelo menos $k$
+setores tenham saído. Nos três modos o palácio fica e o que resta da
+árvore continua enraizado em $p$, logo $C$ continua conexo.
+
+\subsection{Reconstrução, aceitação e parada}
+
+Após a destruição, a solução é reconstruída com a construção gulosa
+com parâmetro $\alpha$ e melhorada pela busca local. A nova solução
+substitui a atual se não for pior, e a melhor solução encontrada é
+guardada à parte. O método para após 60~s ou após 1000 iterações
+seguidas sem melhorar a melhor solução. Os parâmetros $\alpha$,
+$\beta$, o modo de destruição, os dois critérios de parada e a semente
+são definidos pela linha de comando.
+
+\begin{algorithm}[ht]
+\caption{IGA para o JIFC.}\label{alg:iga}
+\begin{algorithmic}[1]
+\State $C \gets \textsc{Construir}(\{p\}, 0)$; \ $SI \gets e(C)$
+\State $C \gets \textsc{BuscaLocal}(C)$; \ $C^* \gets C$
+\While{tempo $< 60$~s \textbf{e} iterações sem melhora $< 1000$}
+  \State $C' \gets \textsc{Destruir}(C, \beta)$
+  \State $C' \gets \textsc{BuscaLocal}(\textsc{Construir}(C', \alpha))$
+  \If{$e(C') > e(C^*)$} $C^* \gets C'$ \EndIf
+  \If{$e(C') \ge e(C)$} $C \gets C'$ \EndIf
+\EndWhile
+\State \Return $C^*$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Escolha dos parâmetros}
+
+\todo{Resultado da calibração: modo de destruição, $\alpha$ e $\beta$
+escolhidos e por quê, com referência à Tabela/Figura de calibração.}
+
+%----------------------------------------------------------------------
+\section{Resultados e análise}\label{sec:res}
+
+\subsection{Instâncias e ambiente}
+
+Usamos as 12 instâncias da disciplina (\texttt{jifc01} a
+\texttt{jifc12}), com $n$ entre 500 e 2000 setores e $m$ entre 2802 e
+15954 portões; em todas o palácio é o setor 1. O modelo foi resolvido
+com o HiGHS 1.16.1 pela interface em Python, com 1 thread, limite de
+3600~s, gap relativo alvo zero e semente 125, em uma máquina com
+processador AMD Ryzen AI 7 350 \todo{memória e número de execuções
+simultâneas}. O IGA foi implementado em Python 3.13 e executado
+\todo{máquina do IGA}, com as sementes 125, 625, 3125, 15625 e 78125
+(125 seguida de potências de 5). Toda solução foi verificada pelo
+programa \texttt{src/check.py}, que testa a conectividade por busca em
+largura e a restrição de água por enumeração de todos os $F \subseteq
+C$ com $|F| \le 2$. Como o problema é de maximização, a melhoria é
+$100(SF - SI)/SI$, o desvio é $100(BKV - SF)/BKV$ e o gap do solver é
+$100(LS - z)/z$, com $LS$ o melhor limite e $z$ o valor da melhor
+solução.
+
+\subsection{Calibração}
+
+A calibração testou $\alpha \in \{0; 0{,}1; 0{,}3\}$,
+$\beta \in \{0{,}05; 0{,}1; 0{,}2; 0{,}3\}$ e os três modos de
+destruição nas instâncias \texttt{jifc01}, \texttt{jifc06} e
+\texttt{jifc11}, com as sementes 125 e 625 e os critérios de parada da
+Seção~\ref{sec:iga}. \todo{observações da calibração}
+
+\IfFileExists{tables/calibration.tex}{\input{tables/calibration.tex}}{%
+\begin{center}\todo{tables/calibration.tex}\end{center}}
+
+\begin{figure}[ht]
+\centering
+\IfFileExists{figures/calibration.pdf}{%
+\includegraphics[width=\textwidth]{figures/calibration.pdf}}{%
+\todo{figures/calibration.pdf}}
+\caption{\todo{legenda da figura de calibração}}
+\label{fig:calib}
+\end{figure}
+
+\subsection{Resultados finais}
+
+\todo{pergunta e observação principal, com base na tabela de resultados}
+
+\IfFileExists{tables/results.tex}{\input{tables/results.tex}}{%
+\begin{center}\todo{tables/results.tex}\end{center}}
+
+\begin{figure}[ht]
+\centering
+\IfFileExists{figures/convergence.pdf}{%
+\includegraphics[width=\textwidth]{figures/convergence.pdf}}{%
+\todo{figures/convergence.pdf}}
+\caption{\todo{legenda da figura de convergência}}
+\label{fig:conv}
+\end{figure}
+
+\todo{comparação entre IGA e solver: valores, tempos, gaps}
+
+%----------------------------------------------------------------------
+\section{Conclusão}\label{sec:conc}
+
+\todo{conclusão baseada nos resultados e trabalhos futuros}
+
+\section*{Declaração de uso de IA}
+
+Ferramentas de IA (Claude) foram usadas como apoio na escrita de
+scripts, na análise de dados e na revisão do texto. Todo o conteúdo foi
+revisado pelos autores.
+
+\bibliographystyle{sbpo-pt}
+\bibliography{refs}
+
+\end{document}
