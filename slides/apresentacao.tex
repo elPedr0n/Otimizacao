@@ -42,11 +42,11 @@
 \newcommand{\pendente}[1]{%
   \parbox[c][0.6\textheight][c]{0.8\textwidth}{\centering
   \textcolor{red}{\Large Figura pendente:\\[2mm] \texttt{#1}}}}
-% \figura[altura]{nome}: ../report/figures/nome.pdf ou aviso em vermelho
+% \figura[altura]{nome}: figures/nome.pdf ou aviso em vermelho
 \newcommand{\figura}[2][0.72\textheight]{%
-  \IfFileExists{../report/figures/#2.pdf}{%
-    \includegraphics[height=#1,width=\textwidth,keepaspectratio]{../report/figures/#2.pdf}}{%
-    \pendente{../report/figures/#2.pdf}}}
+  \IfFileExists{figures/#2.pdf}{%
+    \includegraphics[height=#1,width=\textwidth,keepaspectratio]{figures/#2.pdf}}{%
+    \pendente{figures/#2.pdf}}}
 \newcommand{\capa}[1]{%
   \section{#1}
   \begin{frame}
@@ -431,22 +431,12 @@
 \end{frame}
 
 \begin{frame}{Qual configuração usar?}
-  \begin{columns}[c]
-    \begin{column}{0.73\textwidth}
-      \centering
-      \figura[0.84\textheight]{calibracao}
-    \end{column}
-    \begin{column}{0.25\textwidth}
-      \raggedright\small
-      reposição reduz o desvio em 17 de 18 pares; as 12 melhores a usam
+  \centering
+  \figura[0.70\textheight]{calibracao}
 
-      \vspace{3mm}
-      melhor: subárvores até $k$, $\alpha = 0{,}7$, $\beta = 0{,}05$, com reposição: 0,04\%
-
-      \vspace{3mm}
-      {\color{cinza}seguintes: 0,09\% e 0,17\%, diferença menor que a variação entre sementes}
-    \end{column}
-  \end{columns}
+  \small
+  melhor: subárvores até $k$, $\alpha = 0{,}7$, $\beta = 0{,}05$, com reposição (0,04\%)\\
+  {\color{cinza}seguintes (0,09\% e 0,17\%) dentro da variação entre sementes}
 \end{frame}
 
 \begin{frame}{Quem encontra a melhor solução?}
