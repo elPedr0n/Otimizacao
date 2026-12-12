@@ -88,8 +88,9 @@ Rodar uma instância isolada:
    criados os modos `leaves` e `budget`; a calibração escolheu `budget`.
 3. **Movimento novo: reposição (`refill`).** Não estava na proposta. Tira
    uma folha, completa com o guloso e só aceita se melhorar. Motivo: a
-   heurística gastava mais água com f1 + f2 que o ótimo (1837 vs 1685 na
-   jifc01). Foi o componente que mais reduziu o desvio na calibração.
+   heurística gastava mais água com f1 + f2 que o solver (1837 vs 1685 na
+   jifc01, numa execução exploratória com o código antigo, não versionada).
+   Foi o componente que mais reduziu o desvio na calibração.
 4. **Parâmetros finais** (padrão do `iga.py`): alpha 0,7, beta 0,05,
    destroy budget, refill ligado, parada 60 s ou 1000 iterações.
    A diferença entre as melhores configurações é menor que a variação entre
@@ -107,5 +108,7 @@ Rodar uma instância isolada:
    "Rayan Raddatz de Matos".
 10. **Apresentação**: duração não definida no site; slides com ~16-20
     quadros. Confirmar a duração com o professor.
-11. As páginas HTML de explicação foram atualizadas para o código final
+11. **Parte do solver**: o combinado era o Pedro fazer o solver; o
+    `src/ilp.py` foi feito agora para fechar o trabalho. Alinhar com ele.
+12. As páginas HTML de explicação foram atualizadas para o código final
     (geradores em `papers/explicacao-src/`).
