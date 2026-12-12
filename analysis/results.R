@@ -100,6 +100,10 @@ g <- ggplot(pts |> mutate(dev = pmin(dev, ytop)),
        shape = NULL)
 dir.create("report/figures", showWarnings = FALSE, recursive = TRUE)
 ggsave("report/figures/desvio.pdf", g, width = 10, height = 4.2)
+dir.create("slides/figures", showWarnings = FALSE, recursive = TRUE)
+slide_theme <- theme_bw(base_size = 24) +
+  theme(legend.position = "top", panel.grid.minor = element_blank())
+ggsave("slides/figures/desvio.pdf", g + slide_theme, width = 9, height = 4.3)
 
 # convergence: best value over time, one panel per instance (n = 2000)
 tr_dir <- file.path("results/heuristic", heur_id, "trace")
@@ -121,3 +125,5 @@ g2 <- tr |> filter(instance %in% sel) |>
   facet_wrap(~instance, nrow = 2, scales = "free_y") +
   labs(x = "tempo (s)", y = "desvio do BKV (%)", colour = "semente")
 ggsave("report/figures/convergencia.pdf", g2, width = 10, height = 5.5)
+ggsave("slides/figures/convergencia.pdf", g2 + slide_theme, width = 9,
+       height = 5.2)

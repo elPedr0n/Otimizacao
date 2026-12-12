@@ -62,6 +62,17 @@ g <- ggplot(plot_df, aes(beta, m, colour = alpha, shape = alpha)) +
   theme(legend.position = "top", panel.grid.minor = element_blank())
 dir.create("report/figures", showWarnings = FALSE, recursive = TRUE)
 ggsave("report/figures/calibracao.pdf", g, width = 10, height = 6.5)
+# slide version: smaller page, so text is relatively larger
+dir.create("slides/figures", showWarnings = FALSE, recursive = TRUE)
+short <- c("folhas", "subárv. até k", "k subárv.", "folhas + rep.",
+           "subárv. até k + rep.")
+names(short) <- panels
+g_s <- g %+% mutate(plot_df, panel = factor(short[as.character(panel)],
+                                             levels = short)) +
+  scale_x_continuous(breaks = c(0.05, 0.2)) +
+  theme_bw(base_size = 26) +
+  theme(legend.position = "right", panel.grid.minor = element_blank())
+ggsave("slides/figures/calibracao.pdf", g_s, width = 12, height = 6.2)
 
 # table: best configurations (LaTeX, numbers right aligned)
 best <- head(summ, 8)
