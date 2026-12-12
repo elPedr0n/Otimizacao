@@ -216,7 +216,7 @@ class Solution:
 
 # ---------------------------------------------------------------- phases
 
-def greedy_construct(sol, rng, alpha):
+def greedy_construct(sol, rng, alpha, record=False):
     """Add frontier sectors by ratio e_j / extra water until none fits.
 
     alpha = 0 is pure greedy; otherwise pick at random from the RCL
@@ -224,6 +224,7 @@ def greedy_construct(sol, rng, alpha):
     """
     e = sol.inst.e
     H = sol.inst.H
+    added = []
     while True:
         w = sol.water()
         cands = []
@@ -233,7 +234,7 @@ def greedy_construct(sol, rng, alpha):
                 ratio = math.inf if dw == 0 else e[j] / dw
                 cands.append((ratio, j))
         if not cands:
-            return sol
+            return added if record else sol
         if alpha <= 0:
             j = max(cands)[1]
         else:
@@ -246,6 +247,7 @@ def greedy_construct(sol, rng, alpha):
                 rcl = [j for r, j in cands if r >= thr]
             j = rng.choice(sorted(rcl))
         sol.add(j)
+        added.append(j)
 
 
 def swap_move(sol, rng):
@@ -280,12 +282,35 @@ def swap_move(sol, rng):
     return False
 
 
-def local_search(sol, rng):
-    """Alternate 'add' (greedy fill) and 'swap' until no swap improves."""
+def refill_move(sol, rng):
+    """Remove one leaf i (p excluded) and refill C greedily (alpha 0).
+    Keep the change if the splendor increases, otherwise undo it.
+    First improving leaf (random order) wins."""
+    leaves = [i for i in sol.members()
+              if i != sol.inst.p and not sol.children[i]]
+    rng.shuffle(leaves)
+    for i in leaves:
+        old = sol.splendor
+        par = sol.parent[i]
+        sol.remove_subtree(i)  # i is a leaf: removes only i
+        added = greedy_construct(sol, rng, 0.0, record=True)
+        if sol.splendor > old:
+            return True
+        for j in reversed(added):  # undo: each j is a leaf when removed
+            sol.remove_subtree(j)
+        sol._insert(i, par)
+    return False
+
+
+def local_search(sol, rng, refill=False):
+    """Alternate 'add' (greedy fill) and 'swap' until no swap improves.
+    With refill=True, also try 'refill' moves when swap is exhausted."""
     greedy_construct(sol, rng, 0.0)
-    while swap_move(sol, rng):
-        greedy_construct(sol, rng, 0.0)
-    return sol
+    while True:
+        while swap_move(sol, rng):
+            greedy_construct(sol, rng, 0.0)
+        if not (refill and refill_move(sol, rng)):
+            return sol
 
 
 def destroy(sol, rng, beta, mode="leaves"):
@@ -327,14 +352,14 @@ def destroy(sol, rng, beta, mode="leaves"):
 
 def iterated_greedy(inst, alpha, beta, max_non_improving, max_time, seed,
                     use_local_search=True, destroy_mode="leaves",
-                    trace=None):
+                    trace=None, refill=False):
     rng = random.Random(seed)
     start = time.perf_counter()
 
     cur = greedy_construct(Solution(inst), rng, 0.0)
     initial = cur.splendor
     if use_local_search:
-        local_search(cur, rng)
+        local_search(cur, rng, refill)
     best = cur.copy()
     best_time = time.perf_counter() - start
 
@@ -346,7 +371,7 @@ def iterated_greedy(inst, alpha, beta, max_non_improving, max_time, seed,
         new = destroy(cur.copy(), rng, beta, destroy_mode)
         greedy_construct(new, rng, alpha)
         if use_local_search:
-            local_search(new, rng)
+            local_search(new, rng, refill)
         if new.splendor > best.splendor:
             best = new.copy()
             best_time = time.perf_counter() - start
@@ -390,6 +415,8 @@ def main():
     ap.add_argument("--destroy", choices=["leaves", "budget", "subtree"],
                     default="leaves",
                     help="destruction mode (leaves)")
+    ap.add_argument("--refill", action="store_true",
+                    help="add the refill move to the local search")
     ap.add_argument("--trace", default="",
                     help="CSV file for per-iteration values (optional)")
     args = ap.parse_args()
@@ -399,7 +426,7 @@ def main():
     best, st = iterated_greedy(inst, args.alpha, args.beta,
                                args.max_non_improving, args.max_time,
                                args.seed, not args.no_local_search,
-                               args.destroy, trace)
+                               args.destroy, trace, args.refill)
     if args.trace:
         with open(args.trace, "w") as fh:
             fh.write("iteration,time,new,current,best\n")
@@ -415,7 +442,8 @@ def main():
           f"size {best.size} iterations {st['iterations']} "
           f"time {st['time']:.2f} time_best {st['time_best']:.2f} "
           f"seed {args.seed} alpha {args.alpha} beta {args.beta} "
-          f"destroy {args.destroy}", file=sys.stderr)
+          f"destroy {args.destroy} refill {int(args.refill)}",
+          file=sys.stderr)
 
 
 if __name__ == "__main__":
