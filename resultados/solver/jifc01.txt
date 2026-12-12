@@ -1,3 +1,0 @@
-n=500 arestas=2802 arcos=5604 M=152
-status=Optimal valido=True (agua 37726 / 37728)
-valor=88063 limitante=88063.0 gap=0.00% tempo=457.4s montagem=0.0s nos=12182

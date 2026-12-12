@@ -124,7 +124,6 @@ Execuções que param pelos 60 s dependem da velocidade da máquina.
     Pedro antes de entregar; ela diz que os autores revisaram tudo.
 14. **Arquivos antigos** `src/jifc_iga.py` e `src/solucao.py` foram removidos
     a pedido (2026-12-12); continuam no histórico (`git show 89e6d5e:src/jifc_iga.py`).
-    O warm start do `SOLVER.md` (seção 8) usou o `jifc_iga.py` antigo.
 15. **SBPO**: a primeira página não tem e-mails nem "Tópicos"; adicionar se
     o professor exigir.
 16. **Branch**: tudo está em `trabalho-final` (a partir de `iga-rewrite`),

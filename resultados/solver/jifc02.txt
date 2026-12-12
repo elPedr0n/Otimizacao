@@ -1,3 +1,0 @@
-n=1000 arestas=6543 arcos=13086 M=244
-status=Time limit reached valido=True (agua 52924 / 52993)
-valor=117755 limitante=146243.0 gap=24.19% tempo=1800.1s montagem=0.0s nos=4417
