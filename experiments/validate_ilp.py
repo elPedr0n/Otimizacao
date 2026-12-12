@@ -72,7 +72,7 @@ def ilp(text, water):
 
 
 def main():
-    count = int(sys.argv[1]) if len(sys.argv) > 1 else 200
+    count = int(sys.argv[1]) if len(sys.argv) > 1 else 300
     rng = random.Random(125)
     bad = 0
     for t in range(count):
