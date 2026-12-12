@@ -358,7 +358,12 @@ def destroy(sol, rng, beta, mode="leaves"):
 
 def iterated_greedy(inst, alpha, beta, max_non_improving, max_time, seed,
                     use_local_search=True, destroy_mode="leaves",
-                    trace=None, refill=False):
+                    trace=None, refill=False, alpha_end=None,
+                    beta_max=None, beta_step=200):
+    """alpha_end: if set, alpha moves linearly from alpha to alpha_end over
+    max_time. beta_max: if set, beta doubles every beta_step iterations
+    without improving the best solution, up to beta_max, and returns to
+    beta after an improvement. Both off by default (fixed alpha, beta)."""
     rng = random.Random(seed)
     start = time.perf_counter()
 
@@ -374,8 +379,15 @@ def iterated_greedy(inst, alpha, beta, max_non_improving, max_time, seed,
     while (non_improving < max_non_improving
            and time.perf_counter() - start < max_time):
         it += 1
-        new = destroy(cur.copy(), rng, beta, destroy_mode)
-        greedy_construct(new, rng, alpha)
+        b = beta
+        if beta_max is not None:
+            b = min(beta_max, beta * 2 ** (non_improving // beta_step))
+        a = alpha
+        if alpha_end is not None:
+            frac = min(1.0, (time.perf_counter() - start) / max_time)
+            a = alpha + (alpha_end - alpha) * frac
+        new = destroy(cur.copy(), rng, b, destroy_mode)
+        greedy_construct(new, rng, a)
         if use_local_search:
             local_search(new, rng, refill)
         if new.splendor > best.splendor:
@@ -425,6 +437,14 @@ def main():
     ap.add_argument("--refill", action=argparse.BooleanOptionalAction,
                     default=True,
                     help="use the refill move in the local search (on)")
+    ap.add_argument("--alpha-end", type=float, default=None,
+                    help="if set, alpha goes linearly to this value over "
+                         "max-time (off)")
+    ap.add_argument("--beta-max", type=float, default=None,
+                    help="if set, beta doubles every --beta-step "
+                         "non-improving iterations up to this value (off)")
+    ap.add_argument("--beta-step", type=int, default=200,
+                    help="non-improving iterations per beta doubling (200)")
     ap.add_argument("--trace", default="",
                     help="CSV file for per-iteration values (optional)")
     args = ap.parse_args()
@@ -434,7 +454,8 @@ def main():
     best, st = iterated_greedy(inst, args.alpha, args.beta,
                                args.max_non_improving, args.max_time,
                                args.seed, not args.no_local_search,
-                               args.destroy, trace, args.refill)
+                               args.destroy, trace, args.refill,
+                               args.alpha_end, args.beta_max, args.beta_step)
     if args.trace:
         with open(args.trace, "w") as fh:
             fh.write("iteration,time,new,current,best\n")
@@ -450,7 +471,9 @@ def main():
           f"size {best.size} iterations {st['iterations']} "
           f"time {st['time']:.2f} time_best {st['time_best']:.2f} "
           f"seed {args.seed} alpha {args.alpha} beta {args.beta} "
-          f"destroy {args.destroy} refill {int(args.refill)}",
+          f"destroy {args.destroy} refill {int(args.refill)} "
+          f"alpha_end {args.alpha_end} beta_max {args.beta_max} "
+          f"beta_step {args.beta_step}",
           file=sys.stderr)
 
 
