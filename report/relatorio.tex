@@ -63,8 +63,8 @@ aqueduto no pior caso de dois setores em florescimento. Apresentamos um
 programa linear inteiro com fluxo para a conectividade e uma forma
 compacta da restrição de água, resolvido com o HiGHS, e um algoritmo
 guloso iterado com construção pela razão entre esplendor e água, busca
-local de inserção e troca e destruição sobre a árvore que mantém a
-solução conexa. Os dois métodos são avaliados nas 12 instâncias da
+local de inserção, troca e reposição e destruição sobre a árvore que
+mantém a solução conexa. Os dois métodos são avaliados nas 12 instâncias da
 disciplina. O solver prova o ótimo de uma instância e fica longe de boas
 soluções nas maiores; o IGA, em 60~s, supera o melhor valor conhecido em
 sete instâncias na média de cinco sementes.
@@ -83,7 +83,7 @@ maximizes total splendor, subject to the aqueduct capacity in the worst
 case of two blooming sectors. We present an integer linear program with
 flow-based connectivity and a compact form of the water constraint,
 solved with HiGHS, and an iterated greedy algorithm with construction
-by the ratio of splendor to water, insertion and swap local search, and
+by the ratio of splendor to water, insertion, swap and refill local search, and
 destruction over the tree that keeps the solution connected. Both
 methods are evaluated on the 12 course instances. The solver proves
 optimality for one instance and finds poor solutions for the largest
@@ -286,9 +286,9 @@ esplendor, o processo é finito.
 Seja $k = \lceil \beta (|C| - 1) \rceil$. Implementamos três modos. No
 modo \emph{folhas}, removemos exatamente $k$ setores, um de cada vez,
 sorteando uma folha da árvore; o pai de uma folha removida pode virar
-folha. No modo \emph{subárvore}, que é o descrito na proposta,
+folha. No modo \emph{$k$ subárvores}, que é o descrito na proposta,
 sorteamos $k$ setores e removemos cada um com toda a sua subárvore, o
-que pode remover muito mais que $k$ setores. No modo \emph{orçamento},
+que pode remover muito mais que $k$ setores. No modo \emph{subárvores até $k$},
 removemos setores sorteados com suas subárvores até que pelo menos $k$
 setores tenham saído. Nos três modos o palácio fica e o que resta da
 árvore continua enraizado em $p$, logo $C$ continua conexo.
@@ -362,7 +362,7 @@ remove exatamente $k$ setores. Com o modo da proposta, cada iteração é
 quase uma nova construção, o que motivou os outros dois modos.
 
 A calibração foi feita em três rodadas nas instâncias \texttt{jifc01},
-\texttt{jifc06} e \texttt{jifc11}, uma de cada tamanho, com as sementes
+\texttt{jifc06} e \texttt{jifc11} ($n$ = 500, 1000 e 1500), com as sementes
 125 e 625 e os critérios de parada da Seção~\ref{sec:iga}, ou seja,
 seis execuções por configuração. A primeira rodada testou
 $\alpha \in \{0; 0{,}1; 0{,}3\}$, $\beta \in \{0{,}05; 0{,}1; 0{,}2;
@@ -460,15 +460,29 @@ aparecem no topo, com o valor escrito.}
 \label{fig:desvio}
 \end{figure}
 
-O tempo é um limite para o IGA? Em 45 das 60 execuções a parada foi
-pelos 60~s; só nas instâncias com $n = 500$ o critério de 1000
-iterações sem melhora foi atingido. A Figura~\ref{fig:conv} mostra a
+O tempo é um limite para o IGA? Em 52 das 60 execuções a parada foi
+pelos 60~s; o critério de 1000 iterações sem melhora só foi atingido
+nas instâncias com $n = 500$ (oito execuções). A Figura~\ref{fig:conv} mostra a
 evolução da melhor solução em seis instâncias: com $n = 500$ a melhor
-solução é encontrada, em média, entre 18~s e 39~s, enquanto com
+solução é encontrada, em média, entre 18~s e 38~s, enquanto com
 $n = 2000$ ainda há melhorias
 perto de 60~s (na \texttt{jifc08} a melhor solução foi encontrada, em
 média, aos 56,9~s), o que sugere ganho com mais tempo ou com uma
 implementação mais rápida.
+
+Alguns cuidados na leitura desses resultados. Nas instâncias
+\texttt{jifc07}, \texttt{jifc08}, \texttt{jifc11} e
+\texttt{jifc12} a solução do HiGHS contém só o palácio, então quatro
+das nove vitórias do IGA são contra uma solução trivial. Os limites de
+60~s e 1000 iterações do IGA e os 3600~s do solver foram escolhidos por
+nós, já que o enunciado não fixa limites; com outros
+limites a comparação pode mudar. As três instâncias da calibração também
+fazem parte da avaliação final, e nenhuma instância com $n = 2000$ foi
+usada na calibração. Por fim, superar o BKV em até 7,84\% (média da
+\texttt{jifc04}) com uma heurística em Python de 60~s indica que alguns
+BKVs são fracos; o desvio do BKV mede a qualidade relativa a esses
+valores, e não a distância ao ótimo, que é limitada pelo limite superior
+do solver.
 
 \begin{figure}[ht]
 \centering
@@ -491,7 +505,8 @@ setores, e nas maiores fica com gaps de 11,87\% a mais de 100000\%. O IGA, com 6
 instância em que ele é conhecido, supera o BKV em sete instâncias na
 média das sementes e é melhor que o solver em nove. A calibração mostrou
 que o modo de destruição da proposta remove quase toda a solução e que
-a reposição foi o componente que mais reduziu o desvio.
+a reposição reduz o desvio em 17 de 18 configurações (0,80 ponto
+percentual em média).
 
 Como trabalhos futuros ficam um limite mais justo que $n - 1$ nas
 restrições de capacidade do fluxo, o uso da solução do IGA como solução
@@ -500,9 +515,13 @@ instâncias a busca ainda melhora perto do limite de tempo.
 
 \section*{Declaração de uso de IA}
 
-Ferramentas de IA (Claude) foram usadas como apoio na escrita de
-scripts, na análise de dados e na revisão do texto. Todo o conteúdo foi
-revisado pelos autores.
+Agentes de IA (Claude) foram usados de forma extensa: implementaram o
+modelo e a heurística a partir da formulação e da proposta dos autores,
+propuseram os modos de destruição e o movimento de reposição, executaram
+os experimentos e redigiram versões do relatório e dos slides. Os autores
+definiram o problema, a formulação e a proposta da heurística,
+revisaram o código, os resultados e o texto, e são responsáveis pelo
+conteúdo.
 
 \bibliographystyle{sbpo-pt}
 \bibliography{refs}

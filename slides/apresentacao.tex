@@ -448,7 +448,7 @@
 
   \vspace{1mm}
   \small IGA melhor que o HiGHS em 9 de 12, com 60 s contra 3600 s
-  {\color{cinza}(desvio negativo: acima do BKV)}
+  {\color{cinza}(em 07, 08, 11 e 12 o HiGHS só tem o palácio; desvio negativo: acima do BKV)}
 \end{frame}
 
 \begin{frame}{Quão longe do BKV fica cada método?}
@@ -468,7 +468,7 @@
   \centering
   \figura[0.68\textheight]{convergencia}
 
-  \small 45 de 60 execuções param pelos 60 s; só com $n = 500$ param por 1000 iterações\\
+  \small 52 de 60 execuções param pelos 60 s; só com $n = 500$ algumas param por 1000 iterações\\
   com $n = 2000$ ainda melhora perto de 60 s (jifc08: melhor solução aos 56,9 s, em média)
 \end{frame}
 
@@ -477,7 +477,7 @@
   \begin{itemize}
     \item HiGHS, 1 hora: prova o ótimo de 1 instância e supera o BKV em 3, todas com $n \le 1000$; nas maiores, gaps de 11,87\% a mais de 100000\%
     \item IGA, 60 s: 1,33\% do ótimo na jifc01, acima do BKV em 7 instâncias (média das sementes), melhor que o solver em 9
-    \item o modo de destruição da proposta remove quase toda a solução; a reposição foi o que mais reduziu o desvio
+    \item o modo de destruição da proposta remove quase toda a solução; a reposição reduz o desvio em 17 de 18 configurações
   \end{itemize}
   \vspace{3mm}
   \textbf{Trabalhos futuros}

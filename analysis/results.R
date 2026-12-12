@@ -30,9 +30,10 @@ summ <- heur |>
   group_by(instance, n, bkv) |>
   summarise(SI = mean(SI), SF_mean = mean(SF), SF_sd = sd(SF),
             SF_best = max(SF), impr = mean(impr), dev_mean = mean(dev),
-            dev_best = min(dev), time = mean(time),
-            time_best = mean(time_best),
-            stop_time = sum(time >= max_time - 0.5), runs = n(),
+            dev_best = min(dev),
+            # count before 'time' is replaced by its mean below
+            stop_time = sum(time >= max_time - 0.5),
+            time = mean(time), time_best = mean(time_best), runs = n(),
             .groups = "drop") |>
   left_join(solv |> select(instance, s_obj = obj, s_bound = bound,
                            s_gap = gap, s_time = time, s_status = status,
@@ -47,7 +48,7 @@ fi <- function(x) formatC(round(x), format = "d", big.mark = ".")
 fd <- function(x, d = 2) sub("^-", "$-$", formatC(x, format = "f", digits = d,
                                               decimal.mark = ","))
 # solver gaps can be huge when only a poor solution was found
-fgap <- function(x) ifelse(x >= 1000, fi(x), fd(x))
+fgap <- function(x) ifelse(x >= 1000, "$>$1.000", fd(x))
 bold <- function(s, cond) ifelse(cond, paste0("\\textbf{", s, "}"), s)
 lines <- c(
   "\\begin{tabular}{lrrrrrrrrrrr}", "\\toprule",

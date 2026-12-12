@@ -96,7 +96,8 @@ Execuções que param pelos 60 s dependem da velocidade da máquina.
    uma folha, completa com o guloso e só aceita se melhorar. Motivo: a
    heurística gastava mais água com f1 + f2 que o solver (1837 vs 1685 na
    jifc01, numa execução exploratória com o código antigo, não versionada).
-   Foi o componente que mais reduziu o desvio na calibração.
+   Reduziu o desvio em 17 de 18 pares de configurações (0,80 ponto
+   percentual em média) na calibração.
 4. **Parâmetros finais** (padrão do `iga.py`): alpha 0,7, beta 0,05,
    destroy budget, refill ligado, parada 60 s ou 1000 iterações.
    A diferença entre as melhores configurações é menor que a variação entre
