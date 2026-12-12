@@ -33,25 +33,34 @@ PLANS = {
         instances=["jifc01", "jifc06", "jifc11"],
         seeds=SEEDS[:2],
         grid=dict(alpha=[0.0, 0.1, 0.3], beta=[0.05, 0.1, 0.2, 0.3],
-                  destroy=["leaves", "budget", "subtree"]),
+                  destroy=["leaves", "budget", "subtree"], refill=[0]),
+        trace=False),
+    # refill move on/off for the best configurations of the calibration
+    "refill": dict(
+        instances=["jifc01", "jifc06", "jifc11"],
+        seeds=SEEDS[:2],
+        grid=None,  # given on the command line with --configs
         trace=False),
     # final experiment: chosen config, all instances, five seeds
     "final": dict(
         instances=ALL, seeds=SEEDS,
-        grid=dict(alpha=[None], beta=[None], destroy=[None]),
+        grid=None,  # given on the command line with --configs
         trace=True),
 }
 
 
 def run_one(job, out, python):
     inst, seed, cfg = job
-    tag = f"{inst}_s{seed}_a{cfg['alpha']}_b{cfg['beta']}_{cfg['destroy']}"
+    tag = (f"{inst}_s{seed}_a{cfg['alpha']}_b{cfg['beta']}_{cfg['destroy']}"
+           f"_r{cfg['refill']}")
     cmd = [python, os.path.join(ROOT, "src", "iga.py"),
            os.path.join(out, "sol", tag + ".sol"), "--seed", str(seed),
            "--alpha", str(cfg["alpha"]), "--beta", str(cfg["beta"]),
            "--destroy", cfg["destroy"],
            "--max-time", str(cfg["max_time"]),
            "--max-non-improving", str(cfg["mni"])]
+    if cfg["refill"]:
+        cmd += ["--refill"]
     if cfg["trace"]:
         cmd += ["--trace", os.path.join(out, "trace", tag + ".csv")]
     with open(os.path.join(ROOT, "instances", inst + ".dat")) as fin:
@@ -65,6 +74,7 @@ def run_one(job, out, python):
     kv = dict(zip(tok[0::2], tok[1::2]))
     return dict(instance=inst, seed=seed, alpha=cfg["alpha"],
                 beta=cfg["beta"], destroy=cfg["destroy"],
+                refill=cfg["refill"],
                 max_time=cfg["max_time"], mni=cfg["mni"], SI=kv["SI"],
                 SF=kv["SF"], water=kv["water"], size=kv["size"],
                 iterations=kv["iterations"], time=kv["time"],
@@ -76,19 +86,24 @@ def main():
     ap.add_argument("run_id")
     ap.add_argument("plan", choices=sorted(PLANS))
     ap.add_argument("--parallel", type=int, default=4)
-    ap.add_argument("--alpha", type=float, help="final plan: alpha")
-    ap.add_argument("--beta", type=float, help="final plan: beta")
-    ap.add_argument("--destroy", help="final plan: destroy mode")
+    ap.add_argument("--configs", default="",
+                    help="plans refill/final: 'alpha:beta:destroy:refill' "
+                         "items separated by commas")
     ap.add_argument("--max-time", type=float, default=60.0)
     ap.add_argument("--mni", type=int, default=1000)
     args = ap.parse_args()
 
     plan = PLANS[args.plan]
-    grid = dict(plan["grid"])
-    if args.plan == "final":
-        grid = dict(alpha=[args.alpha], beta=[args.beta],
-                    destroy=[args.destroy])
-        assert None not in (args.alpha, args.beta, args.destroy)
+    if plan["grid"] is not None:
+        g = plan["grid"]
+        configs = list(itertools.product(g["alpha"], g["beta"],
+                                         g["destroy"], g["refill"]))
+    else:
+        configs = []
+        for item in args.configs.split(","):
+            a, b, d, r = item.split(":")
+            configs.append((float(a), float(b), d, int(r)))
+        assert configs
     out = os.path.join(ROOT, "results", "heuristic", args.run_id)
     if os.path.exists(out):
         sys.exit(f"{out} exists, refusing to overwrite")
@@ -104,9 +119,9 @@ def main():
                  f"argv {' '.join(sys.argv)}\n")
 
     jobs = []
-    for a, b, d in itertools.product(grid["alpha"], grid["beta"],
-                                     grid["destroy"]):
-        cfg = dict(alpha=a, beta=b, destroy=d, max_time=args.max_time,
+    for a, b, d, r in configs:
+        cfg = dict(alpha=a, beta=b, destroy=d, refill=r,
+                   max_time=args.max_time,
                    mni=args.mni, trace=plan["trace"])
         for inst in plan["instances"]:
             for seed in plan["seeds"]:
