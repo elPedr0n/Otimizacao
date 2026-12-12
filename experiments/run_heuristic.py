@@ -35,8 +35,9 @@ PLANS = {
         grid=dict(alpha=[0.0, 0.1, 0.3], beta=[0.05, 0.1, 0.2, 0.3],
                   destroy=["leaves", "budget", "subtree"], refill=[0]),
         trace=False),
-    # refill move on/off for the best configurations of the calibration
-    "refill": dict(
+    # second calibration round (larger alpha, refill move on/off),
+    # configurations given on the command line with --configs
+    "calibration2": dict(
         instances=["jifc01", "jifc06", "jifc11"],
         seeds=SEEDS[:2],
         grid=None,  # given on the command line with --configs
@@ -87,7 +88,7 @@ def main():
     ap.add_argument("plan", choices=sorted(PLANS))
     ap.add_argument("--parallel", type=int, default=4)
     ap.add_argument("--configs", default="",
-                    help="plans refill/final: 'alpha:beta:destroy:refill' "
+                    help="plans calibration2/final: 'alpha:beta:destroy:refill' "
                          "items separated by commas")
     ap.add_argument("--max-time", type=float, default=60.0)
     ap.add_argument("--mni", type=int, default=1000)

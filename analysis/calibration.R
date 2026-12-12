@@ -15,10 +15,13 @@ refill_id <- if (length(args) > 1) args[2] else NA
 
 bkv <- read_csv("data/bkv.csv", show_col_types = FALSE)
 read_runs <- function(id) {
-  read_csv(file.path("results/heuristic", id, "runs.csv"),
-           show_col_types = FALSE) |>
+  r <- read_csv(file.path("results/heuristic", id, "runs.csv"),
+                show_col_types = FALSE) |>
     left_join(bkv, by = "instance") |>
     mutate(dev = 100 * (bkv - SF) / bkv)
+  # the calibration run predates the refill option: it ran without it
+  if (!"refill" %in% names(r)) r$refill <- 0
+  r
 }
 runs <- read_runs(calib_id)
 if (!is.na(refill_id)) runs <- bind_rows(runs, read_runs(refill_id))
@@ -74,7 +77,7 @@ for (i in seq_len(nrow(best))) {
   lines <- c(lines, sprintf("%s & %s & %s & %s & %s & %s & %s \\\\",
     mode_tab[r$destroy], ifelse(r$refill == 1, "sim", "não"),
     fmt(r$alpha, 2), fmt(r$beta, 2), dev,
-    formatC(r$iters_mean, format = "d", big.mark = "."),
+    formatC(round(r$iters_mean), format = "d", big.mark = ".", decimal.mark = ","),
     fmt(r$time_mean, 1)))
 }
 lines <- c(lines, "\\bottomrule", "\\end{tabular}")
