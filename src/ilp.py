@@ -19,6 +19,21 @@ Water constraint, two equivalent versions (--water):
 
 Connectivity: single-commodity flow, constraints (4)-(6) of the report.
 
+Optional strengthenings (off by default, so the default model is exactly the
+one of the report):
+  --bigm tight    : big-M of (5)-(6) is K - 1 instead of n - 1, where K is
+                    the largest |C| allowed by the normal consumption alone
+                    (a_p plus the smallest a_i of the other sectors <= H).
+                    The flow on an arc never exceeds |C| - 1 <= K - 1.
+  --neighbor-cuts : valid inequality x_i <= sum_{j in N(i)} x_j for i != p
+                    (a cultivated sector other than the palace has a
+                    cultivated neighbor). Implied by the flow for binary x,
+                    not for the LP relaxation.
+
+Warm start (--initial FILE): FILE holds a solution (sector ids, e.g. a .sol of
+the IGA). Only the x columns are given to HiGHS (setSolution); it completes
+g, lam and mu by solving the remaining LP.
+
 Usage:
   python3 src/ilp.py best.sol --time-limit 3600 --log run.log < inst.dat
 Writes the best solution (sorted sector ids) to OUTPUT and stdout, and a
@@ -36,7 +51,19 @@ import numpy as np
 from iga import read_instance
 
 
-def build(h, inst, water):
+def max_cardinality(inst):
+    """Largest |C| allowed by the normal consumption a_i alone (p in C)."""
+    rest = sorted(inst.a[i] for i in range(1, inst.n + 1) if i != inst.p)
+    used, k = inst.a[inst.p], 1
+    for ai in rest:
+        if used + ai > inst.H:
+            break
+        used += ai
+        k += 1
+    return k
+
+
+def build(h, inst, water, bigm="n", neighbor_cuts=False):
     """Add variables and rows of the model to the Highs object h."""
     n, p, H = inst.n, inst.p, inst.H
     inf = highspy.kHighsInf
@@ -104,15 +131,25 @@ def build(h, inst, water):
             continue
         row(0.0, 0.0, into[i] + outof[i] + [xi(i)],
             [1.0] * len(into[i]) + [-1.0] * len(outof[i]) + [-1.0])
-    M = float(n - 1)
+    if bigm == "tight":
+        M = float(max(1, max_cardinality(inst) - 1))
+    else:
+        M = float(n - 1)
     for k, (i, j) in enumerate(arcs):                  # (5)-(6) capacity
         row(-inf, 0.0, [g0 + k, xi(i)], [1.0, -M])
         row(-inf, 0.0, [g0 + k, xi(j)], [1.0, -M])
+    if neighbor_cuts:                                  # x_i <= sum_N(i) x_j
+        for i in range(1, n + 1):
+            if i == p:
+                continue
+            nb = sorted(set(inst.adj[i]))
+            row(-inf, 0.0, [xi(i)] + [xi(j) for j in nb],
+                [1.0] + [-1.0] * len(nb))
 
     h.addRows(len(rows_lo), np.array(rows_lo), np.array(rows_hi),
               len(idx), np.array(starts, dtype=np.int32),
               np.array(idx, dtype=np.int32), np.array(val))
-    return ncol, len(rows_lo)
+    return ncol, len(rows_lo), M
 
 
 def main():
@@ -126,6 +163,13 @@ def main():
     ap.add_argument("--threads", type=int, default=1, help="threads (1)")
     ap.add_argument("--seed", type=int, default=125, help="solver seed")
     ap.add_argument("--log", default="", help="HiGHS log file")
+    ap.add_argument("--bigm", choices=["n", "tight"], default="n",
+                    help="big-M of the flow capacity: n - 1 (default) or "
+                         "tight (max |C| - 1)")
+    ap.add_argument("--neighbor-cuts", action="store_true",
+                    help="add x_i <= sum of neighbors' x_j for i != p")
+    ap.add_argument("--initial", default="",
+                    help="file with an initial solution (sector ids)")
     args = ap.parse_args()
 
     inst = read_instance(sys.stdin)
@@ -139,8 +183,17 @@ def main():
     h.setOptionValue("threads", args.threads)
     h.setOptionValue("random_seed", args.seed)
     h.setOptionValue("mip_rel_gap", 0.0)
-    ncol, nrow = build(h, inst, args.water)
+    ncol, nrow, bigm_value = build(h, inst, args.water, args.bigm,
+                                   args.neighbor_cuts)
     t_build = time.perf_counter() - t0
+    initial_obj = None
+    if args.initial:
+        with open(args.initial) as fh:
+            c0 = {int(tok) for tok in fh.read().split()}
+        initial_obj = sum(inst.e[i] for i in c0)
+        h.setSolution(inst.n, np.arange(inst.n, dtype=np.int32),
+                      np.array([1.0 if i + 1 in c0 else 0.0
+                                for i in range(inst.n)]))
     h.run()
     t_total = time.perf_counter() - t0
 
@@ -162,7 +215,9 @@ def main():
         "status": status, "obj": obj, "bound": bound, "gap": gap,
         "highs_gap": info.mip_gap, "nodes": info.mip_node_count,
         "time": t_total, "time_build": t_build, "cols": ncol, "rows": nrow,
-        "water": args.water, "time_limit": args.time_limit,
+        "water": args.water, "bigm": args.bigm, "bigm_value": bigm_value,
+        "neighbor_cuts": args.neighbor_cuts, "initial": args.initial or None,
+        "initial_obj": initial_obj, "time_limit": args.time_limit,
         "threads": args.threads, "seed": args.seed}), file=sys.stderr)
 
 

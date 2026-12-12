@@ -2,7 +2,8 @@
 """Collect solver results into results/solver/RUN_ID/summary.csv.
 
 Reads jifcXX.json (stderr of src/ilp.py) and checks every solution with
-src/check.py. Usage: python3 experiments/collect_solver.py RUN_ID
+src/check.py. Only the instances with a jifcXX.json in the run are collected.
+Usage: python3 experiments/collect_solver.py RUN_ID
 """
 
 import csv
@@ -19,6 +20,8 @@ def main():
     rows = []
     for i in range(1, 13):
         b = f"jifc{i:02d}"
+        if not os.path.exists(os.path.join(out, b + ".json")):
+            continue
         js = json.loads(open(os.path.join(out, b + ".json")).read()
                         .strip().splitlines()[-1])
         chk = json.loads(subprocess.run(

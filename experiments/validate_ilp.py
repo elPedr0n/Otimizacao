@@ -2,7 +2,9 @@
 """Validate src/ilp.py on small random instances.
 
 For each instance, compares the optimum of the compact model, the literal
-pair model (constraint (3) of the report) and brute force over all subsets.
+pair model (constraint (3) of the report), the compact model with the
+optional strengthenings (--bigm tight --neighbor-cuts) and brute force over
+all subsets.
 Seed 125 (fixed). Usage: python3 experiments/validate_ilp.py [count]
 """
 
@@ -61,10 +63,10 @@ def brute(n, edges, e, a, f, H):
     return best   # None: even {palace} infeasible
 
 
-def ilp(text, water):
+def ilp(text, water, extra=()):
     with tempfile.NamedTemporaryFile("r", suffix=".sol") as out:
         r = subprocess.run([sys.executable, os.path.join(SRC, "ilp.py"),
-                            out.name, "--water", water],
+                            out.name, "--water", water, *extra],
                            input=text, capture_output=True, text=True,
                            check=True)
         import json
@@ -81,12 +83,14 @@ def main():
         bf = brute(n, edges, e, a, f, H)
         c = ilp(text, "compact")
         p = ilp(text, "pairs")
+        s = ilp(text, "compact", ("--bigm", "tight", "--neighbor-cuts"))
         oc = c["obj"] if c["status"] == "Optimal" else None
         op = p["obj"] if p["status"] == "Optimal" else None
-        if not (oc == op == bf):
+        os_ = s["obj"] if s["status"] == "Optimal" else None
+        if not (oc == op == os_ == bf):
             bad += 1
             print(f"MISMATCH t={t} n={n} brute={bf} compact={oc} "
-                  f"pairs={op}\n{text}")
+                  f"pairs={op} strengthened={os_}\n{text}")
     print(f"{count} instances, {bad} mismatches")
     sys.exit(1 if bad else 0)
 
