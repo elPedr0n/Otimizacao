@@ -52,7 +52,7 @@ Rscript analysis/calibration.R 2026-12-12-calibration 2026-12-12-calibration2 20
 Rscript analysis/results.R 2026-12-12-final 2026-12-12-tl3600
 
 # 6. documentos (as figuras dos slides saem dos mesmos scripts R)
-python3 slides/tabela_resultados.py
+(cd slides && python3 tabela_resultados.py)
 (cd report && latexmk -pdf relatorio.tex)
 (cd slides && latexmk -pdf apresentacao.tex)
 ```
