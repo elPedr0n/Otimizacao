@@ -323,7 +323,9 @@ são definidos pela linha de comando.
 A configuração usada nos experimentos finais é a de menor desvio médio
 na calibração da Seção~\ref{sec:calib}: destruição por subárvores até
 $k$, $\beta = 0{,}05$, $\alpha = 0{,}7$ e busca local com reposição. Esses
-são os valores padrão do programa.
+são os valores padrão do programa, e $\alpha$ e $\beta$ ficam fixos
+durante toda a execução (variá-los não melhorou o resultado,
+Seção~\ref{sec:calib}).
 
 %----------------------------------------------------------------------
 \section{Resultados e análise}\label{sec:res}
@@ -403,6 +405,23 @@ mesma instância nas oito melhores configurações (0,37 ponto percentual
 em média, até 1,39). A calibração separa os grupos (com ou sem
 reposição, $\alpha$ pequeno ou grande), mas não as melhores
 configurações entre si.
+
+\textbf{Parâmetros variáveis.} Também testamos se valia a pena variar
+$\alpha$ ou $\beta$ durante a execução, em vez de mantê-los fixos.
+Na variante (a), $\alpha$ cai linearmente de 0,9 para 0,3 ao longo
+do tempo limite, para diversificar no início e intensificar no fim. Na
+variante (b), $\beta$ dobra a cada 200 iterações seguidas sem melhora,
+até 0,3, e volta a 0,05 quando a melhor solução melhora, para
+destruir mais quando a busca estagna. As duas foram comparadas com a
+configuração escolhida nas mesmas instâncias e sementes (seis execuções
+cada, script \texttt{experiments/summarize\_variants.py}). Os desvios
+médios do BKV foram 0,00\% com parâmetros fixos, 0,03\% na variante
+(b) e 0,14\% na variante (a). A variante (a) foi pior em 5 das 6
+execuções; a (b) empatou em 3 e foi pior nas outras 3, e na
+\texttt{jifc11}, com cerca de 470 iterações em 60~s, quase não chega a
+aumentar $\beta$. As diferenças são menores que a variação entre
+sementes, então o teste não mostra que as variantes são piores, apenas
+que não melhoram. Mantivemos $\alpha$ e $\beta$ fixos.
 
 
 \subsection{Resultados finais}
