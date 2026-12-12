@@ -1,5 +1,5 @@
 # Calibration of the IGA: destroy mode x alpha x beta (and refill move).
-# Usage: Rscript analysis/calibration.R CALIB_RUN_ID [REFILL_RUN_ID]
+# Usage: Rscript analysis/calibration.R RUN_ID [RUN_ID ...]
 # Reads results/heuristic/<id>/runs.csv and data/bkv.csv.
 # Writes report/figures/calibracao.pdf, report/tables/calibration.tex and
 # results/analysis/calibration-summary.csv.
@@ -10,8 +10,6 @@ suppressPackageStartupMessages({
 })
 
 args <- commandArgs(trailingOnly = TRUE)
-calib_id <- args[1]
-refill_id <- if (length(args) > 1) args[2] else NA
 
 bkv <- read_csv("data/bkv.csv", show_col_types = FALSE)
 read_runs <- function(id) {
@@ -23,8 +21,7 @@ read_runs <- function(id) {
   if (!"refill" %in% names(r)) r$refill <- 0
   r
 }
-runs <- read_runs(calib_id)
-if (!is.na(refill_id)) runs <- bind_rows(runs, read_runs(refill_id))
+runs <- bind_rows(lapply(args, read_runs))
 
 # one value per configuration: mean over instances and seeds
 summ <- runs |>
@@ -38,28 +35,33 @@ dir.create("results/analysis", showWarnings = FALSE, recursive = TRUE)
 write_csv(summ, "results/analysis/calibration-summary.csv")
 print(summ, n = 20)
 
-# figure: deviation per beta, one panel per destroy mode, line per alpha
+# figure: deviation per beta, one panel per destroy mode (with and
+# without the refill move), one line per alpha
 mode_lab <- c(leaves = "folhas", budget = "subárvores até k",
               subtree = "k subárvores (proposta)")
+panels <- c("folhas", "subárvores até k", "k subárvores (proposta)",
+            "folhas + reposição", "subárvores até k + reposição")
 plot_df <- runs |>
-  filter(refill == 0) |>
-  group_by(destroy, alpha, beta, instance) |>
+  group_by(destroy, alpha, beta, refill, instance) |>
   summarise(dev = mean(dev), .groups = "drop") |>
-  group_by(destroy, alpha, beta) |>
-  summarise(m = mean(dev), lo = min(dev), hi = max(dev), .groups = "drop") |>
-  mutate(destroy = factor(mode_lab[destroy], levels = mode_lab),
+  group_by(destroy, alpha, beta, refill) |>
+  summarise(m = mean(dev), .groups = "drop") |>
+  mutate(panel = paste0(mode_lab[destroy],
+                        ifelse(refill == 1, " + reposição", "")),
+         panel = factor(panel, levels = panels),
          alpha = factor(alpha))
 g <- ggplot(plot_df, aes(beta, m, colour = alpha, shape = alpha)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50") +
   geom_line(linewidth = 0.8) + geom_point(size = 3) +
-  facet_wrap(~destroy, nrow = 1) +
+  facet_wrap(~panel, nrow = 2) +
   scale_x_continuous(breaks = c(0.05, 0.1, 0.2, 0.3)) +
-  scale_colour_manual(values = c("#257de0", "#f47230", "#3a3a3a")) +
+  scale_colour_viridis_d(end = 0.85) +
   labs(x = expression(beta), y = "desvio médio do BKV (%)",
        colour = expression(alpha), shape = expression(alpha)) +
   theme_bw(base_size = 16) +
   theme(legend.position = "top", panel.grid.minor = element_blank())
 dir.create("report/figures", showWarnings = FALSE, recursive = TRUE)
-ggsave("report/figures/calibracao.pdf", g, width = 10, height = 3.8)
+ggsave("report/figures/calibracao.pdf", g, width = 10, height = 6.5)
 
 # table: best configurations (LaTeX, numbers right aligned)
 best <- head(summ, 8)
@@ -68,7 +70,7 @@ mode_tab <- c(leaves = "folhas", budget = "subárv. até $k$",
               subtree = "$k$ subárv.")
 lines <- c(
   "\\begin{tabular}{llrrrrr}", "\\toprule",
-  "Destruição & Refill & $\\alpha$ & $\\beta$ & Desvio (\\%) & Iterações & Tempo (s) \\\\",
+  "Destruição & Reposição & $\\alpha$ & $\\beta$ & Desvio (\\%) & Iterações & Tempo (s) \\\\",
   "\\midrule")
 for (i in seq_len(nrow(best))) {
   r <- best[i, ]
