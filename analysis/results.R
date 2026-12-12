@@ -44,8 +44,10 @@ print(as.data.frame(summ))
 
 # ---------------------------------------------------------------- table
 fi <- function(x) formatC(round(x), format = "d", big.mark = ".")
-fd <- function(x, d = 2) formatC(x, format = "f", digits = d,
-                                 decimal.mark = ",")
+fd <- function(x, d = 2) sub("^-", "$-$", formatC(x, format = "f", digits = d,
+                                              decimal.mark = ","))
+# solver gaps can be huge when only a poor solution was found
+fgap <- function(x) ifelse(x >= 1000, fi(x), fd(x))
 bold <- function(s, cond) ifelse(cond, paste0("\\textbf{", s, "}"), s)
 lines <- c(
   "\\begin{tabular}{lrrrrrrrrrrr}", "\\toprule",
@@ -60,14 +62,14 @@ for (i in seq_len(nrow(summ))) {
     sub("jifc", "", r$instance), fi(r$bkv), fi(r$SI), fi(r$SF_mean),
     bold(fi(r$SF_best), r$SF_best == top), fd(r$impr), fd(r$dev_mean),
     fd(r$time, 1), bold(fi(r$s_obj), r$s_obj == top), fi(r$s_bound),
-    fd(r$s_gap), fd(r$s_time, 0), sep = " & ") |> paste("\\\\"))
+    fgap(r$s_gap), fd(r$s_time, 0), sep = " & ") |> paste("\\\\"))
 }
 avg <- summ |> summarise(impr = mean(impr), dev = mean(dev_mean),
                          time = mean(time), gap = mean(s_gap),
                          stime = mean(s_time))
 lines <- c(lines, "\\midrule", paste(
   "Média", "", "", "", "", fd(avg$impr), fd(avg$dev), fd(avg$time, 1),
-  "", "", fd(avg$gap), fd(avg$stime, 0), sep = " & ") |> paste("\\\\"),
+  "", "", "", fd(avg$stime, 0), sep = " & ") |> paste("\\\\"),
   "\\bottomrule", "\\end{tabular}")
 dir.create("report/tables", showWarnings = FALSE, recursive = TRUE)
 writeLines(lines, "report/tables/results.tex")
@@ -79,11 +81,20 @@ theme_set(theme_bw(base_size = 16) +
 pts <- bind_rows(
   heur |> transmute(instance, metodo = "IGA (cada semente)", dev),
   solv |> transmute(instance, metodo = "HiGHS (3600 s)", dev))
-means <- heur |> group_by(instance) |> summarise(dev = mean(dev))
-g <- ggplot(pts, aes(sub("jifc", "", instance), dev)) +
+# solver values far below the BKV would flatten the plot: clip them at the
+# top of the panel and print their value
+ytop <- 12
+clipped <- pts |> filter(dev > ytop) |>
+  mutate(lab = paste0(formatC(dev, format = "f", digits = 0), "%"),
+         dev = ytop)
+g <- ggplot(pts |> mutate(dev = pmin(dev, ytop)),
+            aes(sub("jifc", "", instance), dev)) +
   geom_hline(yintercept = 0, linetype = "dashed", colour = "grey40") +
   geom_point(aes(colour = metodo, shape = metodo), size = 3,
              position = position_dodge(width = 0.5), alpha = 0.85) +
+  geom_text(data = clipped, aes(label = lab), nudge_x = -0.12,
+            nudge_y = 1.6, size = 4, colour = "grey20") +
+  scale_y_continuous(limits = c(NA, ytop + 2.5)) +
   scale_colour_manual(values = c("#f47230", "#257de0")) +
   labs(x = "instância", y = "desvio do BKV (%)", colour = NULL,
        shape = NULL)
