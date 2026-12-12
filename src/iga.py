@@ -7,9 +7,12 @@ Follows papers/proposta-jifc-iga.tex:
   - water: sum(a_i, i in C) + two largest f_i in C <= H;
   - construction: add the frontier sector with the best ratio
     e_j / (extra water it really costs), RCL controlled by alpha;
-  - local search: "add" (fill remaining water) and "swap" (remove a leaf,
-    insert a better neighbor that fits);
-  - destroy: remove a fraction beta of C (with their subtrees), then rebuild;
+  - local search: "add" (fill remaining water), "swap" (remove a leaf,
+    insert a better neighbor that fits) and "refill" (remove a leaf, fill
+    greedily, keep if better; added after the calibration);
+  - destroy: remove a fraction beta of C, then rebuild. Three modes:
+    "subtree" (literal proposal: beta|C| sectors with their subtrees),
+    "budget" (subtrees until beta|C| sectors are gone) and "leaves";
   - acceptance: the new solution replaces the current one if not worse;
   - stop: max_time seconds or max_non_improving iterations without
     improving the best.
@@ -20,8 +23,11 @@ Conventions (course rules):
   - best solution printed to stdout (sorted sector ids, one line);
   - statistics printed to stderr.
 
+Defaults are the calibrated configuration (experiments/, analysis/):
+alpha 0.7, beta 0.05, destroy budget, refill on, 60 s or 1000 iterations.
+
 Usage:
-  python3 src/iga.py best.sol --seed 1 < instances/jifc01.dat
+  python3 src/iga.py best.sol --seed 125 < instances/jifc01.dat
 """
 
 import argparse
@@ -401,22 +407,24 @@ def main():
         description="IGA for JIFC. Instance from stdin, best solution to "
                     "stdout and to OUTPUT.")
     ap.add_argument("output", help="file to write the best solution")
-    ap.add_argument("--alpha", type=float, default=0.1,
-                    help="RCL width in reconstruction, in [0,1] (0.1)")
-    ap.add_argument("--beta", type=float, default=0.3,
-                    help="fraction of C destroyed per iteration (0.3)")
+    ap.add_argument("--alpha", type=float, default=0.7,
+                    help="RCL width in reconstruction, in [0,1] (0.7)")
+    ap.add_argument("--beta", type=float, default=0.05,
+                    help="fraction of C destroyed per iteration (0.05)")
     ap.add_argument("--max-non-improving", type=int, default=1000,
                     help="stop after N iterations without improving (1000)")
     ap.add_argument("--max-time", type=float, default=60.0,
                     help="time limit in seconds (60)")
-    ap.add_argument("--seed", type=int, default=42, help="random seed (42)")
+    ap.add_argument("--seed", type=int, default=125,
+                    help="random seed (125)")
     ap.add_argument("--no-local-search", action="store_true",
                     help="disable add/swap local search")
     ap.add_argument("--destroy", choices=["leaves", "budget", "subtree"],
-                    default="leaves",
-                    help="destruction mode (leaves)")
-    ap.add_argument("--refill", action="store_true",
-                    help="add the refill move to the local search")
+                    default="budget",
+                    help="destruction mode (budget)")
+    ap.add_argument("--refill", action=argparse.BooleanOptionalAction,
+                    default=True,
+                    help="use the refill move in the local search (on)")
     ap.add_argument("--trace", default="",
                     help="CSV file for per-iteration values (optional)")
     args = ap.parse_args()

@@ -60,8 +60,7 @@ def run_one(job, out, python):
            "--destroy", cfg["destroy"],
            "--max-time", str(cfg["max_time"]),
            "--max-non-improving", str(cfg["mni"])]
-    if cfg["refill"]:
-        cmd += ["--refill"]
+    cmd += ["--refill" if cfg["refill"] else "--no-refill"]
     if cfg["trace"]:
         cmd += ["--trace", os.path.join(out, "trace", tag + ".csv")]
     with open(os.path.join(ROOT, "instances", inst + ".dat")) as fin:
