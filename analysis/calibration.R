@@ -37,26 +37,40 @@ print(summ, n = 20)
 
 # figure: deviation per beta, one panel per destroy mode (with and
 # without the refill move), one line per alpha
-mode_lab <- c(leaves = "folhas", budget = "subárvores até k",
-              subtree = "k subárvores (proposta)")
-panels <- c("folhas", "subárvores até k", "k subárvores (proposta)",
-            "folhas + reposição", "subárvores até k + reposição")
+mode_lab <- c(leaves = "leaves", budget = "budget",
+              subtree = "subtree (proposta)")
+panels <- c("leaves", "budget", "subtree (proposta)",
+            "leaves + refill", "budget + refill", "subtree + refill")
 plot_df <- runs |>
   group_by(destroy, alpha, beta, refill, instance) |>
   summarise(dev = mean(dev), .groups = "drop") |>
   group_by(destroy, alpha, beta, refill) |>
   summarise(m = mean(dev), .groups = "drop") |>
-  mutate(panel = paste0(mode_lab[destroy],
-                        ifelse(refill == 1, " + reposição", "")),
+  mutate(panel = paste0(ifelse(refill == 1, sub(" \\(proposta\\)", "", mode_lab[destroy]), mode_lab[destroy]),
+                        ifelse(refill == 1, " + refill", "")),
          panel = factor(panel, levels = panels),
          alpha = factor(alpha))
+# best configuration (lowest mean deviation), ringed and labelled
+best_pt <- plot_df[which.min(plot_df$m), ]
+best_pt$lab <- paste0("melhor: ",
+                      formatC(best_pt$m, format = "f", digits = 2,
+                              decimal.mark = ","), "%")
 g <- ggplot(plot_df, aes(beta, m, colour = alpha, shape = alpha)) +
   geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50") +
   geom_line(linewidth = 0.8) + geom_point(size = 3) +
+  geom_point(data = best_pt, aes(beta, m), inherit.aes = FALSE,
+             shape = 21, size = 7, stroke = 1.3, colour = "black") +
+  geom_text(data = best_pt, aes(beta, m, label = lab),
+            inherit.aes = FALSE, colour = "black", size = 5,
+            hjust = -0.15, vjust = -0.6) +
   facet_wrap(~panel, nrow = 2) +
   scale_x_continuous(breaks = c(0.05, 0.1, 0.2, 0.3)) +
-  scale_colour_viridis_d(end = 0.85) +
-  labs(x = expression(beta), y = "desvio médio do BKV (%)",
+  # categorical palette (Okabe-Ito based, wine instead of black), checked
+  # with the dataviz validate_palette.js script: CVD-safe on white
+  scale_colour_manual(values = c("#882255", "#E69F00", "#56B4E9",
+                                 "#009E73", "#D55E00", "#CC79A7")) +
+  labs(x = expression(beta),
+       y = "desvio médio do BKV (%)\n(menor é melhor)",
        colour = expression(alpha), shape = expression(alpha)) +
   theme_bw(base_size = 16) +
   theme(legend.position = "top", panel.grid.minor = element_blank())
@@ -64,8 +78,8 @@ dir.create("report/figures", showWarnings = FALSE, recursive = TRUE)
 ggsave("report/figures/calibracao.pdf", g, width = 10, height = 6.5)
 # slide version: smaller page, so text is relatively larger
 dir.create("slides/figures", showWarnings = FALSE, recursive = TRUE)
-short <- c("folhas", "subárv. até k", "k subárv.", "folhas + rep.",
-           "subárv. até k + rep.")
+short <- c("leaves", "budget", "subtree", "leaves + refill",
+           "budget + refill", "subtree + refill")
 names(short) <- panels
 g_s <- g %+% mutate(plot_df, panel = factor(short[as.character(panel)],
                                              levels = short)) +
@@ -77,11 +91,11 @@ ggsave("slides/figures/calibracao.pdf", g_s, width = 12, height = 6.2)
 # table: best configurations (LaTeX, numbers right aligned)
 best <- head(summ, 8)
 fmt <- function(x, d) formatC(x, format = "f", digits = d, decimal.mark = ",")
-mode_tab <- c(leaves = "folhas", budget = "subárv. até $k$",
-              subtree = "$k$ subárv.")
+mode_tab <- c(leaves = "\\emph{leaves}", budget = "\\emph{budget}",
+              subtree = "\\emph{subtree}")
 lines <- c(
   "\\begin{tabular}{llrrrrr}", "\\toprule",
-  "Destruição & Reposição & $\\alpha$ & $\\beta$ & Desvio (\\%) & Iterações & Tempo (s) \\\\",
+  "Destruição & \\emph{refill} & $\\alpha$ & $\\beta$ & Desvio (\\%) & Iterações & Tempo (s) \\\\",
   "\\midrule")
 for (i in seq_len(nrow(best))) {
   r <- best[i, ]

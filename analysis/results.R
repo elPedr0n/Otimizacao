@@ -1,9 +1,11 @@
 # Final results: heuristic (5 seeds) and solver, per instance.
-# Usage: Rscript analysis/results.R HEUR_RUN_ID SOLVER_RUN_ID
+# Usage: Rscript analysis/results.R HEUR_RUN_ID SOLVER_RUN_ID [COMPARE_RUN_ID]
+# COMPARE_RUN_ID: optional second heuristic run (e.g. shorter time limit)
+# shown as an extra series in desvio.pdf.
 # Reads results/heuristic/<id>/runs.csv, results/heuristic/<id>/trace/,
 # results/solver/<id>/summary.csv and data/bkv.csv.
 # Writes report/tables/results.tex, report/figures/desvio.pdf,
-# report/figures/convergencia.pdf, results/analysis/results-summary.csv.
+# report/figures/convergencia.pdf, results/analysis/results-summary-<HEUR_RUN_ID>.csv.
 # Maximization: improvement = 100 (SF - SI) / SI, deviation = 100 (BKV - SF) / BKV
 # (negative deviation = better than BKV); solver gap = 100 (bound - obj) / obj.
 
@@ -14,6 +16,7 @@ suppressPackageStartupMessages({
 
 args <- commandArgs(trailingOnly = TRUE)
 heur_id <- args[1]; solver_id <- args[2]
+cmp_id <- if (length(args) >= 3) args[3] else NA
 bkv <- read_csv("data/bkv.csv", show_col_types = FALSE)
 heur <- read_csv(file.path("results/heuristic", heur_id, "runs.csv"),
                  show_col_types = FALSE) |>
@@ -40,11 +43,13 @@ summ <- heur |>
                            s_dev = dev),
             by = "instance")
 dir.create("results/analysis", showWarnings = FALSE, recursive = TRUE)
-write_csv(summ, "results/analysis/results-summary.csv")
+write_csv(summ, file.path("results/analysis",
+                          paste0("results-summary-", heur_id, ".csv")))
 print(as.data.frame(summ))
 
 # ---------------------------------------------------------------- table
-fi <- function(x) formatC(round(x), format = "d", big.mark = ".")
+fi <- function(x) formatC(round(x), format = "d", big.mark = ".",
+                          decimal.mark = ",")
 fd <- function(x, d = 2) sub("^-", "$-$", formatC(x, format = "f", digits = d,
                                               decimal.mark = ","))
 # solver gaps can be huge when only a poor solution was found
@@ -79,24 +84,52 @@ writeLines(lines, "report/tables/results.tex")
 theme_set(theme_bw(base_size = 16) +
             theme(legend.position = "top",
                   panel.grid.minor = element_blank()))
+tl <- function(h) paste0(format(max(h$max_time)), " s")
 pts <- bind_rows(
-  heur |> transmute(instance, metodo = "IGA (cada semente)", dev),
+  heur |> transmute(instance, metodo = paste("IGA", tl(heur)), dev),
   solv |> transmute(instance, metodo = "HiGHS (3600 s)", dev))
-# solver values far below the BKV would flatten the plot: clip them at the
-# top of the panel and print their value
+cols <- c("#f47230", "#257de0")
+if (!is.na(cmp_id)) {
+  cmp <- read_csv(file.path("results/heuristic", cmp_id, "runs.csv"),
+                  show_col_types = FALSE) |>
+    left_join(bkv, by = "instance") |>
+    mutate(dev = 100 * (bkv - SF) / bkv)
+  pts <- bind_rows(pts, cmp |> transmute(instance,
+                                         metodo = paste("IGA", tl(cmp)), dev))
+  cols <- c(cols, "#8c8c8c")
+}
+# legend order: main IGA run, comparison IGA run, solver
+lev <- unique(pts$metodo)
+lev <- c(setdiff(lev, "HiGHS (3600 s)"), "HiGHS (3600 s)")
+cols <- c("#f47230", if (!is.na(cmp_id)) "#8c8c8c", "#257de0")
+pts <- pts |> mutate(metodo = factor(metodo, levels = lev))
+# solver values far below the BKV would flatten the plot: they are drawn
+# as an upward arrow at the top of the panel (value off scale), with the
+# real deviation written above it
 ytop <- 12
+inst_lev <- sort(unique(sub("jifc", "", pts$instance)))
+ngrp <- length(lev)
 clipped <- pts |> filter(dev > ytop) |>
   mutate(lab = paste0(formatC(dev, format = "f", digits = 0), "%"),
-         dev = ytop)
-g <- ggplot(pts |> mutate(dev = pmin(dev, ytop)),
-            aes(sub("jifc", "", instance), dev)) +
+         x = match(sub("jifc", "", instance), inst_lev) +
+           0.5 * (match(as.character(metodo), lev) - (ngrp + 1) / 2) / ngrp)
+g <- ggplot(pts |> filter(dev <= ytop),
+            aes(factor(sub("jifc", "", instance), levels = inst_lev), dev)) +
   geom_hline(yintercept = 0, linetype = "dashed", colour = "grey40") +
   geom_point(aes(colour = metodo, shape = metodo), size = 3,
              position = position_dodge(width = 0.5), alpha = 0.85) +
-  geom_text(data = clipped, aes(label = lab), nudge_x = -0.12,
-            nudge_y = 1.6, size = 4, colour = "grey20") +
-  scale_y_continuous(limits = c(NA, ytop + 2.5)) +
-  scale_colour_manual(values = c("#f47230", "#257de0")) +
+  geom_segment(data = clipped, aes(x = x, xend = x, y = ytop - 3,
+                                   yend = ytop + 0.5),
+               inherit.aes = FALSE, colour = cols[length(cols)],
+               linewidth = 1.1,
+               arrow = arrow(length = unit(0.25, "cm"), type = "closed")) +
+  geom_text(data = clipped, aes(x = x, y = ytop + 2, label = lab),
+            inherit.aes = FALSE, size = 4, colour = "grey20") +
+  scale_x_discrete(drop = FALSE) +
+  scale_y_continuous(limits = c(NA, ytop + 3),
+                     breaks = seq(-10, ytop, by = 5)) +
+  scale_colour_manual(values = cols, drop = FALSE) +
+  scale_shape_discrete(drop = FALSE) +
   labs(x = "instância", y = "desvio do BKV (%)", colour = NULL,
        shape = NULL)
 dir.create("report/figures", showWarnings = FALSE, recursive = TRUE)
