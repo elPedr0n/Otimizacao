@@ -15,7 +15,7 @@ OUT=results/solver/$RUN
 [ -e "$OUT" ] && { echo "$OUT exists"; exit 1; }
 mkdir -p "$OUT"
 if [ -n "$WAIT" ]; then until [ -f "$WAIT/DONE" ]; do sleep 60; done; fi
-{ date -Is; uname -a; grep -m1 "model name" /proc/cpuinfo 2>/dev/null || sysctl -n machdep.cpu.brand_string;
+{ date +%Y-%m-%dT%H:%M:%S%z; uname -a; grep -m1 "model name" /proc/cpuinfo 2>/dev/null || sysctl -n machdep.cpu.brand_string;
   free -g 2>/dev/null | head -2;
   .venv/bin/python -c "import highspy; print('highspy', highspy.Highs().version())";
   echo "time_limit $TL threads 1 seed 125 water pairs sequential cap ${CAP}GB (ulimit -v)"; } > "$OUT/machine.txt"

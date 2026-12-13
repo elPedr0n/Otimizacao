@@ -60,8 +60,24 @@ inicial).
 
 * Reproduzir
 
-Comandos que geram os dados do relatório, na ordem das seções. Rodam da raiz
-do repositório. As pastas em =results/= já contêm as saídas e os logs.
+Para facilitar a reprodução, o script =rerun-all.sh= roda todos os
+experimentos do relatório de uma vez e recompila o relatório e os slides:
+
+#+begin_src sh
+./rerun-all.sh [DESTINO] [PARALELO]
+#+end_src
+
+Ele copia o código, os dados e os documentos (sem =results/=) para um
+diretório novo (padrão =../jifc-rerun-AAAA-MM-DD=) e roda tudo lá, com os
+mesmos identificadores de rodada do relatório. Nada neste repositório é
+sobrescrito. No fim, =experiments/verify_report.py= compara os números do
+relatório com os dados novos. Os resultados que dependem do limite de tempo
+mudam com a velocidade da máquina. Com 8 execuções em paralelo, leva cerca
+de 15 horas.
+
+Os comandos de cada etapa, que o script executa nessa ordem, estão abaixo.
+Rodam da raiz do repositório. As pastas em =results/= já contêm as saídas e
+os logs.
 
 ** Modelo (Seção 2)
 
