@@ -47,7 +47,7 @@ JARDIM IMPERIAL DAS FLORES CAPRICHOSAS\par}
 \textbf{Pedro Henrique Moreira de Andrade Jacinto}\\
 Instituto de Informática, Universidade Federal do Rio Grande do Sul\\
 Porto Alegre, RS\\[1em]
-\textbf{Rayan Raddatz}\\
+\textbf{Rayan Raddatz de Matos}\\
 Instituto de Informática, Universidade Federal do Rio Grande do Sul\\
 Porto Alegre, RS
 \end{center}
@@ -331,8 +331,8 @@ número de iterações seguidas sem melhora da melhor solução. Os valores
 padrão do programa, usados na calibração, são 60~s e 1000 iterações, e o
 experimento final usou 1200~s e 20000 iterações. Os parâmetros $\alpha$
 e $\beta$, o modo de destruição, os critérios de parada e a semente são
-definidos na linha de comando. Os valores padrão são os escolhidos na
-calibração (Seção~\ref{sec:calib}): destruição \emph{budget},
+definidos na linha de comando. Os valores padrão são os de uma das duas
+melhores configurações da calibração (Seção~\ref{sec:calib}): destruição \emph{budget},
 $\beta = 0{,}05$, $\alpha = 0{,}7$ e busca local com \emph{refill}, com
 $\alpha$ e $\beta$ fixos durante toda a execução.
 
@@ -367,8 +367,8 @@ processador AMD Ryzen AI 7 350 (8 núcleos físicos) e 61~GB de memória.
 O IGA foi implementado em Python 3.13. O
 experimento final rodou na mesma máquina, com limite de 1200~s e 20000 iterações sem melhora, mantendo a
 proporção dos 60~s e 1000 iterações da calibração. Para comparação, usamos
-também uma rodada anterior com 60~s e 1000 iterações. A calibração rodou em
-um Apple M4. As sementes são 125, 625, 3125, 15625 e 78125, isto é, 125
+também uma rodada com 60~s e 1000 iterações. A calibração rodou na mesma
+máquina. As sementes são 125, 625, 3125, 15625 e 78125, isto é, 125
 seguida de potências de 5. Com a mesma semente, uma execução que termina
 pelo critério de iterações é idêntica nas duas máquinas, enquanto as que
 terminam pelo tempo dependem da velocidade da máquina.
@@ -400,13 +400,11 @@ $\beta$ e o uso do \emph{refill} pelo desvio médio do BKV em seis
 execuções: as instâncias \texttt{jifc01}, \texttt{jifc06} e
 \texttt{jifc11}, uma de cada tamanho até $n = 1500$, com as sementes 125
 e 625 e os critérios de parada padrão (60~s ou 1000 iterações sem
-melhora). Em vez da grade completa de 144 configurações, partimos de
-$\alpha$ igual a 0, 0,1 ou 0,3, $\beta$ igual a 0,05, 0,1, 0,2 ou 0,3 e
-dos três modos, sem \emph{refill}, e estendemos a grade na direção em
-que a melhor configuração ficava na borda, até $\alpha = 0{,}9$, com e
-sem \emph{refill}. A Figura~\ref{fig:calib} mostra o desvio médio do BKV
-das 85 configurações testadas, e a Tabela~\ref{tab:calib} lista as três
-melhores.
+melhora). Testamos a grade completa: os três modos, $\alpha$ igual a 0,
+0,1, 0,3, 0,5, 0,7 ou 0,9, $\beta$ igual a 0,05, 0,1, 0,2 ou 0,3, com e
+sem \emph{refill}, o que dá 144 configurações e 864 execuções. A
+Figura~\ref{fig:calib} mostra o desvio médio do BKV de cada
+configuração, e a Tabela~\ref{tab:calib} lista as três melhores.
 
 \begin{figure}[ht]
 \centering
@@ -415,7 +413,7 @@ melhores.
 \todo{figures/calibracao.pdf}}
 \caption{Desvio médio do BKV na calibração (\texttt{jifc01},
 \texttt{jifc06} e \texttt{jifc11}, sementes 125 e 625). Menor é
-melhor. O círculo preto marca a melhor configuração.}
+melhor. Os círculos pretos marcam as duas melhores configurações.}
 \label{fig:calib}
 \end{figure}
 
@@ -427,22 +425,31 @@ execuções).}\label{tab:calib}
 \todo{tables/calibration.tex}}
 \end{table}
 
-Na grade inicial, sem \emph{refill}, $\alpha = 0$ foi a pior escolha em 11 das 12
-combinações de modo e $\beta$, e $\alpha = 0{,}3$ foi a melhor em 9
-delas. O melhor
-resultado sem \emph{refill}, 0,50\%, veio do modo \emph{leaves} com
-$\alpha = 0{,}3$ e $\beta = 0{,}1$. O \emph{refill} reduziu o desvio em 26
-dos 27 pares de configurações testados com e sem ele, e as 13 melhores
-configurações o usam. No \emph{subtree}, a melhor configuração com
-\emph{refill} ($\alpha = 0{,}3$, $\beta = 0{,}05$) teve desvio de
-0,69\% e ficou na 25ª posição entre as 85 testadas. A melhor configuração foi \emph{budget} com
-$\alpha = 0{,}7$, $\beta = 0{,}05$ e \emph{refill}, com desvio de 0,04\%. A
-diferença para as duas seguintes (0,09\% e 0,17\%) é menor que a
-variação entre as duas sementes de uma mesma instância nas oito melhores
-configurações, que foi de 0,37 ponto percentual em média e chegou a
-1,39. A calibração distingue os grupos de configurações (com ou sem
-\emph{refill}, $\alpha$ pequeno ou grande), mas não separa as melhores
-configurações entre si.
+O \emph{refill} reduziu o desvio em 68 dos 72 pares de configurações
+com e sem ele, em média 0,91 ponto percentual, e as 14 melhores
+configurações o usam. Sem \emph{refill}, $\alpha = 0{,}3$ foi o melhor
+valor em 9 das 12 combinações de modo e $\beta$, e o melhor resultado,
+0,50\%, veio do \emph{leaves} com $\beta = 0{,}1$. Com \emph{refill}, o
+melhor $\alpha$ fica entre 0,3 e 0,7, e $\alpha = 0$ foi o pior em 8
+das 12 combinações. Entre os modos, o \emph{leaves} é o mais robusto: a
+média de todas as suas configurações com \emph{refill} é 0,96\%, contra
+1,01\% do \emph{budget} e 1,67\% do \emph{subtree}, e 11 das 15
+melhores configurações usam o \emph{leaves}. O \emph{subtree} da
+proposta fica em 14º lugar, com 0,48\%.
+
+As duas melhores configurações, \emph{leaves} com $\alpha = 0{,}5$ e
+$\beta = 0{,}1$ (0,056\%) e \emph{budget} com $\alpha = 0{,}7$ e
+$\beta = 0{,}05$ (0,058\%), diferem em 0,002 ponto percentual, e cada
+semente aponta uma delas como a melhor. A diferença entre as duas
+sementes de uma mesma instância nas oito melhores configurações é de
+0,38 ponto percentual em média e chega a 1,39. Como a calibração não
+distingue as duas, rodamos o experimento final (Seção~\ref{sec:final})
+com ambas, nas mesmas instâncias e sementes. Com 60~s, elas empatam,
+com desvio médio de $-1{,}50$\% no \emph{budget} e $-1{,}48$\% no
+\emph{leaves}. Com 1200~s, o \emph{budget} é melhor, com $-2{,}69$\%
+contra $-2{,}36$\%, e vence em 42 das 60 execuções. Por isso, os
+resultados a seguir usam o \emph{budget}. Os resultados e os logs
+completos do \emph{leaves} estão no repositório.
 
 Também testamos variar $\alpha$ ou $\beta$ durante a execução. Na
 variante (a), $\alpha$ cai linearmente de 0,9 para 0,3 ao longo do
@@ -450,7 +457,7 @@ tempo limite, para diversificar no início e intensificar no fim. Na
 variante (b), $\beta$ dobra a cada 200 iterações seguidas sem melhora,
 até 0,3, e volta a 0,05 quando a melhor solução melhora, de modo a
 destruir mais quando a busca estagna. As duas variantes foram comparadas
-com a configuração escolhida nas mesmas instâncias e sementes, com seis
+com a configuração \emph{budget} nas mesmas instâncias e sementes, com seis
 execuções cada (script \texttt{experiments/summarize\_variants.py}). O
 desvio médio do BKV foi de 0,00\% com parâmetros fixos, 0,03\% na
 variante (b) e 0,14\% na variante (a). A variante (a) foi pior em 5 das
@@ -462,7 +469,7 @@ piores, apenas que não trazem ganho, e por isso mantivemos $\alpha$ e
 $\beta$ fixos.
 
 
-\subsection{Resultados finais}
+\subsection{Resultados finais}\label{sec:final}
 
 A Tabela~\ref{tab:res} apresenta, para cada instância, os resultados do
 IGA nas cinco sementes e os do HiGHS. SI, SF médio, melhoria (Melh.),

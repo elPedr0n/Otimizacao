@@ -1,0 +1,35 @@
+# Rscript analysis/calibration.R 2026-12-13-calibration-full (two best marked) | 2026-12-13 18:58
+# A tibble: 144 × 10
+   destroy alpha  beta refill dev_mean dev_sd     n time_mean iters_mean
+   <chr>   <dbl> <dbl>  <dbl>    <dbl>  <dbl> <int>     <dbl>      <dbl>
+ 1 leaves    0.5  0.1       1   0.0562   1.66     6      48.5      1049 
+ 2 budget    0.7  0.05      1   0.0577   1.36     6      60.0      1056.
+ 3 leaves    0.7  0.2       1   0.186    1.48     6      52.4      1000.
+ 4 leaves    0.7  0.05      1   0.210    1.22     6      46.6      1154 
+ 5 leaves    0.3  0.2       1   0.213    1.72     6      46.5      1058.
+ 6 leaves    0.9  0.1       1   0.253    1.47     6      54.4      1053.
+ 7 leaves    0.7  0.1       1   0.317    1.21     6      50.9      1146.
+ 8 leaves    0.5  0.05      1   0.328    1.45     6      46.6      1134.
+ 9 leaves    0.9  0.05      1   0.357    1.44     6      51.4      1227.
+10 budget    0.5  0.05      1   0.414    1.42     6      52.6       967.
+11 leaves    0.3  0.05      1   0.431    1.59     6      43.1      1324.
+12 budget    0.3  0.05      1   0.437    1.78     6      48.5       938.
+13 leaves    0.5  0.2       1   0.453    1.29     6      51.4      1203.
+14 subtree   0.1  0.05      1   0.477    1.87     6      53.6      1136.
+15 leaves    0.3  0.1       0   0.503    1.45     6      35.8      2360.
+16 budget    0.7  0.1       1   0.513    1.45     6      56.5      1048 
+17 budget    0.9  0.05      1   0.520    1.59     6      59.2      1109 
+18 budget    0.9  0.1       1   0.530    1.87     6      59.3       937.
+19 leaves    0.3  0.3       1   0.531    1.47     6      47.4       860.
+20 budget    0.5  0.2       1   0.539    1.52     6      55.9       903.
+# ℹ 124 more rows
+# ℹ 1 more variable: stop_by_time <dbl>
+Warning message:
+The `label.size` argument of `geom_label()` is deprecated as of ggplot2 3.5.0.
+ℹ Please use the `linewidth` argument instead. 
+Scale for x is already present.
+Adding another scale for x, which will replace the existing scale.
+Warning message:
+<ggplot> %+% x was deprecated in ggplot2 4.0.0.
+ℹ Please use <ggplot> + x instead. 
+# exit 0

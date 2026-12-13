@@ -1,0 +1,24 @@
+# analysis/compare_configs.py 2026-12-13-final-t1200-leaves 2026-12-12-final-t1200-r2 | 2026-12-13 18:50
+A = 2026-12-13-final-t1200-leaves
+B = 2026-12-12-final-t1200-r2
+60 paired runs
+
+inst   meanA   meanB   bestA   bestB  A<B(seeds)
+jifc01    1.96    1.23    1.89    1.03  0/5
+jifc02   -4.11   -4.02   -4.21   -4.40  2/5
+jifc03   -0.01   -2.51   -0.17   -3.59  0/5
+jifc04   -9.63   -9.10   -9.98   -9.25  4/5
+jifc05   -1.06   -1.66   -1.93   -2.29  1/5
+jifc06   -0.50   -0.49   -0.77   -0.76  2/5
+jifc07   -4.69   -4.55   -5.41   -5.19  2/5
+jifc08   -6.66   -6.86   -7.09   -7.28  0/5
+jifc09    0.30   -0.08    0.25   -0.24  0/5
+jifc10    0.23    0.20    0.05   -0.30  3/5
+jifc11   -1.56   -2.22   -2.07   -2.37  0/5
+jifc12   -2.62   -2.20   -2.75   -2.92  4/5
+
+mean deviation A -2.36  B -2.69
+A better in 18, B better in 42, ties 0
+A better on instance mean in 5 of 12
+Wilcoxon signed-rank (two-sided, normal approx., n=60 nonzero): W+=1232.0 W-=598.0 z=-2.33 p=0.0196
+# exit 0

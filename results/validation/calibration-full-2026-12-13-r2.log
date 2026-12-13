@@ -1,0 +1,56 @@
+# analysis/calibration_full.py 2026-12-13-calibration-full | 2026-12-13 16:13
+864 runs, 144 configurations -> /Users/rayanraddatz/graduation/estudos/otimizacao/results/analysis/calibration-full-summary-2026-12-13-calibration-full.csv
+
+Top 15:
+  1 leaves   r1 a=0.5 b=0.10 dev= 0.056 s125= 0.189 s625=-0.077 it=  1049 t= 48.5
+  2 budget   r1 a=0.7 b=0.05 dev= 0.058 s125=-0.018 s625= 0.133 it=  1056 t= 60.0
+  3 leaves   r1 a=0.7 b=0.20 dev= 0.186 s125= 0.407 s625=-0.035 it=  1000 t= 52.4
+  4 leaves   r1 a=0.7 b=0.05 dev= 0.210 s125= 0.189 s625= 0.230 it=  1154 t= 46.6
+  5 leaves   r1 a=0.3 b=0.20 dev= 0.213 s125= 0.257 s625= 0.168 it=  1058 t= 46.5
+  6 leaves   r1 a=0.9 b=0.10 dev= 0.253 s125= 0.365 s625= 0.141 it=  1053 t= 54.4
+  7 leaves   r1 a=0.7 b=0.10 dev= 0.317 s125= 0.302 s625= 0.331 it=  1146 t= 50.9
+  8 leaves   r1 a=0.5 b=0.05 dev= 0.328 s125= 0.384 s625= 0.271 it=  1134 t= 46.6
+  9 leaves   r1 a=0.9 b=0.05 dev= 0.357 s125= 0.322 s625= 0.393 it=  1227 t= 51.4
+ 10 budget   r1 a=0.5 b=0.05 dev= 0.414 s125= 0.538 s625= 0.291 it=   967 t= 52.6
+ 11 leaves   r1 a=0.3 b=0.05 dev= 0.431 s125= 0.246 s625= 0.616 it=  1324 t= 43.1
+ 12 budget   r1 a=0.3 b=0.05 dev= 0.437 s125= 0.471 s625= 0.403 it=   938 t= 48.5
+ 13 leaves   r1 a=0.5 b=0.20 dev= 0.453 s125= 0.321 s625= 0.584 it=  1203 t= 51.4
+ 14 subtree  r1 a=0.1 b=0.05 dev= 0.477 s125= 0.528 s625= 0.425 it=  1136 t= 53.6
+ 15 leaves   r0 a=0.3 b=0.10 dev= 0.503 s125= 0.645 s625= 0.360 it=  2360 t= 35.8
+
+Best per mode and refill (rank, config):
+ 15 leaves   r0 a=0.3 b=0.10 dev= 0.503 s125= 0.645 s625= 0.360 it=  2360 t= 35.8  mean of group=1.673
+  1 leaves   r1 a=0.5 b=0.10 dev= 0.056 s125= 0.189 s625=-0.077 it=  1049 t= 48.5  mean of group=0.957
+ 25 budget   r0 a=0.3 b=0.05 dev= 0.593 s125= 0.681 s625= 0.505 it=  2230 t= 42.9  mean of group=2.056
+  2 budget   r1 a=0.7 b=0.05 dev= 0.058 s125=-0.018 s625= 0.133 it=  1056 t= 60.0  mean of group=1.015
+ 36 subtree  r0 a=0.3 b=0.05 dev= 0.982 s125= 0.942 s625= 1.021 it=  1738 t= 44.4  mean of group=2.659
+ 14 subtree  r1 a=0.1 b=0.05 dev= 0.477 s125= 0.528 s625= 0.425 it=  1136 t= 53.6  mean of group=1.673
+
+Refill effect (same mode, alpha, beta):
+refill better in 68 of 72 pairs, mean gain 0.914 pp
+
+Mean deviation per alpha (all configs):
+  alpha 0.0: 2.196
+  alpha 0.1: 1.593
+  alpha 0.3: 0.930
+  alpha 0.5: 1.351
+  alpha 0.7: 1.593
+  alpha 0.9: 2.370
+
+Seed agreement: rank of top-5 by seed 125 under seed 625
+  1: budget r1 a=0.7 b=0.05 -> rank 3 by 625
+  2: leaves r1 a=0.7 b=0.05 -> rank 8 by 625
+  3: leaves r1 a=0.5 b=0.1 -> rank 1 by 625
+  4: leaves r1 a=0.3 b=0.05 -> rank 24 by 625
+  5: leaves r1 a=0.3 b=0.2 -> rank 5 by 625
+
+Per (mode, refill, beta): which alpha is best / worst
+  best  (refill, alpha): count [((0, 0.1), 3), ((0, 0.3), 9), ((1, 0.1), 1), ((1, 0.3), 5), ((1, 0.5), 2), ((1, 0.7), 4)]
+  worst (refill, alpha): count [((0, 0.0), 3), ((0, 0.9), 9), ((1, 0.0), 8), ((1, 0.9), 4)]
+  groups per refill: Counter({1: 12, 0: 12})
+
+Leading configurations that all use refill: 14
+
+Seed spread |dev(125) - dev(625)| per instance, top 8 configs:
+  n=24 mean=0.38 max=1.39
+# exit 0

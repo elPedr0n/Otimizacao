@@ -41,10 +41,22 @@ experiments/run_solver.sh 2026-12-12-tl3600 3600 6
 # 3. medição de quanto cada modo de destruição remove
 .venv/bin/python experiments/destroy_fraction.py
 
-# 4. calibração (3 rodadas, feita no Mac M4, 4 em paralelo)
-.venv/bin/python experiments/run_heuristic.py 2026-12-12-calibration calibration --parallel 4
-#    rodadas 2 e 3: ver argv em results/heuristic/2026-12-12-calibration{2,3}/machine.txt
-Rscript analysis/calibration.R 2026-12-12-calibration 2026-12-12-calibration2 2026-12-12-calibration3 2026-12-13-calibration4
+# 4. calibração: grade completa, 144 configurações (adapa, 8 em paralelo)
+#    (as rodadas antigas 2026-12-12-calibration* e 2026-12-13-calibration4,
+#    feitas no Mac M4, ficam no repositório mas não entram no relatório)
+#    argv completo em results/heuristic/2026-12-13-calibration-full/machine.txt
+.venv/bin/python experiments/check_heuristic.py 2026-12-13-calibration-full
+.venv/bin/python analysis/calibration_full.py 2026-12-13-calibration-full
+Rscript analysis/calibration.R 2026-12-13-calibration-full
+#    as duas melhores empatam: experimentos finais também com leaves
+#    (adapa, 8 em paralelo): 60 s, alpha 0, variantes e 1200 s
+experiments/rerun_leaves.sh
+.venv/bin/python analysis/compare_configs.py 2026-12-13-final-leaves 2026-12-12-final
+.venv/bin/python analysis/compare_configs.py 2026-12-13-final-t1200-leaves 2026-12-12-final-t1200-r2
+#    warm start com a melhor solução do leaves de 60 s (Mac M4)
+.venv/bin/python experiments/best_iga_solutions.py 2026-12-13-final-leaves results/heuristic/2026-12-13-final-leaves-best
+experiments/run_solver.sh 2026-12-13-warm-iga-leaves-tl3600-r2 3600 8 compact \
+    "jifc02 jifc03 jifc04 jifc06 jifc07 jifc08 jifc11 jifc12" "" results/heuristic/2026-12-13-final-leaves-best
 
 # 5. experimento final: 12 instâncias x 5 sementes, 1200 s (feito no adapa, 5 em paralelo)
 .venv/bin/python experiments/run_heuristic.py 2026-12-12-final-t1200-r2 final --parallel 5 \
@@ -133,8 +145,8 @@ Execuções que param pelo tempo limite dependem da velocidade da máquina.
 8. **SBPO**: o pacote LaTeX oficial não pôde ser baixado (Overleaf pede
    login). O preâmbulo segue as regras do modelo Word 2026 (A4, margens
    3,3/2,5/2,9 cm, Times 11, sem número de página, resumo; o abstract em inglês foi retirado a pedido).
-9. **Nome do autor**: usei "Rayan Raddatz"; a lista de grupos do site diz
-   "Rayan Raddatz de Matos".
+9. **Nome do autor**: relatório e slides usam o nome completo, "Rayan Raddatz
+   de Matos", como na lista de grupos do site.
 10. **Apresentação**: duração não definida no site; slides com ~16-20
     quadros. Confirmar a duração com o professor.
 11. **Parte do solver**: o combinado era o Pedro fazer o solver; o

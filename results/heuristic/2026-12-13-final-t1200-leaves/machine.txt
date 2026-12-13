@@ -1,0 +1,5 @@
+2026-12-13T19:25:43+0000
+Linux-6.18.67-x86_64-with-glibc2.42 
+python 3.13.17
+plan final parallel 8 max_time 1200.0 mni 20000
+argv experiments/run_heuristic.py 2026-12-13-final-t1200-leaves final --parallel 8 --configs 0.5:0.1:leaves:1 --max-time 1200 --mni 20000

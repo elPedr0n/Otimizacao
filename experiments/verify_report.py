@@ -8,6 +8,7 @@ Usage: python3 experiments/verify_report.py > results/validation/verify-report-D
 """
 
 import csv
+import sys
 import glob
 import json
 import math
@@ -236,17 +237,14 @@ chk("4.1", "máquina 61 GB, Ryzen AI 7 350, 8 núcleos físicos",
     re.findall(r"Mem:\s+\d+|Model name:.*|Core\(s\) per socket:.*", mach),
     re.search(r"Mem:\s+61\b", mach) is not None and "Ryzen AI 7 350" in mach
     and re.search(r"Core\(s\) per socket:\s+8\b", mach) is not None)
-chk("4.1", "calibração em um Apple M4", re.findall(r"Apple M\d", mach),
-    "Apple M4" in mach)
+
 mt = open(R("results", "solver", "2026-12-12-tl3600", "machine.txt")).read()
 chk("4.1", "solver em adapa, 6 em paralelo", re.findall(r"parallel \d+", mt),
     "adapa" in mt and "parallel 6" in mt)
 for run, par, host in (("2026-12-12-final-t1200-r2", 5, "Linux"),
                        ("2026-12-12-final", 6, "Linux"),
                        ("2026-12-13-final-alpha0", 6, "Linux"),
-                       ("2026-12-12-calibration", 4, "macOS"),
-                       ("2026-12-12-calibration2", 4, "macOS"),
-                       ("2026-12-12-calibration3", 4, "macOS")):
+                       ("2026-12-13-calibration-full", 8, "Linux")):
     mt = open(R("results", "heuristic", run, "machine.txt")).read()
     chk("4.1", f"{run}: {par} simultâneas em {host}",
         re.findall(r"parallel \d+", mt), f"parallel {par}" in mt and
@@ -278,13 +276,10 @@ chk("4.2", "subárvores até k: 24% a 50%", bm,
     round(100 * min(bm)) == 24 and round(100 * max(bm)) == 50)
 
 # -------------------------------------------------------- calibration
-cal = []
-for d in ("2026-12-12-calibration", "2026-12-12-calibration2",
-          "2026-12-12-calibration3", "2026-12-13-calibration4"):
-    for r in runs(d):
-        r["refill"] = r.get("refill", "0")
-        r["round"] = d
-        cal.append(r)
+# full grid, 2026-12-13-calibration-full (adapa)
+cal = runs("2026-12-13-calibration-full")
+for r in cal:
+    r["refill"] = str(r["refill"])
 calinst = sorted({r["instance"] for r in cal})
 chk("4.2", "calibração em jifc01, jifc06, jifc11", calinst,
     calinst == ["jifc01", "jifc06", "jifc11"])
@@ -299,106 +294,100 @@ for r in cal:
     conf.setdefault(k, []).append(r)
 chk("4.2", "seis execuções por configuração", {len(v) for v in conf.values()},
     {len(v) for v in conf.values()} == {6})
-cm = {k: st.mean(r["dev"] for r in v) for k, v in conf.items()}
-r1 = [r for r in cal if r["round"] == "2026-12-12-calibration"]
-g1 = (sorted({r["alpha"] for r in r1}), sorted({r["beta"] for r in r1}),
-      sorted({r["destroy"] for r in r1}), sorted({r["refill"] for r in r1}))
-chk("4.2", "rodada 1: alpha {0,0.1,0.3}, beta {0.05..0.3}, 3 modos, "
-    "sem reposição", g1,
-    g1 == ([0.0, 0.1, 0.3], [0.05, 0.1, 0.2, 0.3],
-           ["budget", "leaves", "subtree"], ["0"]))
-r2 = [r for r in cal if r["round"] in ("2026-12-12-calibration2",
-                                       "2026-12-13-calibration4")]
-g2 = (sorted({r["alpha"] for r in r2}), sorted({r["beta"] for r in r2}),
-      sorted({r["destroy"] for r in r2 if r["refill"] == "1"}))
-chk("4.2", "rodada 2 (calibration2 + calibration4): alpha 0.5/0.7, "
-    "refill nos três modos, beta <= 0.2", g2,
-    g2 == ([0.3, 0.5, 0.7], [0.05, 0.1, 0.2],
-           ["budget", "leaves", "subtree"]))
-r3 = [r for r in cal if r["round"] == "2026-12-12-calibration3"]
-chk("4.2", "rodada 3: alpha 0.9", sorted({r["alpha"] for r in r3}),
-    sorted({r["alpha"] for r in r3}) == [0.9])
-# no refill: alpha 0 worst / alpha 0.3 best among (mode, beta) combos
-combos = sorted({(k[0], k[2]) for k in cm if k[3] == "0"})
-r1k = {(r["destroy"], r["alpha"], r["beta"]) for r in r1}
-worst0 = best03 = 0
-for mo, be in combos:
-    vals = {k[1]: v for k, v in cm.items()
-            if k[0] == mo and k[2] == be and k[3] == "0" and k[:3] in r1k}
-    worst0 += max(vals, key=vals.get) == 0.0
-    best03 += min(vals, key=vals.get) == 0.3
-chk("4.2", "12 combinações de modo e beta (sem reposição)", len(combos),
-    len(combos) == 12)
-chk("4.2", "rodada 1: alpha 0 pior em 11 das 12", worst0, worst0 == 11)
-chk("4.2", "rodada 1: alpha 0,3 melhor em 9", best03, best03 == 9)
-nr_ = {k: v for k, v in cm.items() if k[3] == "0"}
-b = min(nr_, key=nr_.get)
-chk("4.2", "melhor sem reposição 0,50% folhas alpha 0,3 beta 0,1",
-    (b, round(nr_[b], 2)),
-    b[:3] == ("leaves", 0.3, 0.1) and round(nr_[b], 2) == 0.50)
-pairs = [(cm[k[:3] + ("0",)], cm[k]) for k in cm
-         if k[3] == "1" and k[:3] + ("0",) in cm]
-better = sum(w < wo for wo, w in pairs)
-chk("4.2", "refill melhora 26 de 27 pares", (better, len(pairs)),
-    (better, len(pairs)) == (26, 27))
-red = st.mean(wo - w for wo, w in pairs)
-chk("5", "refill reduz 0,83 ponto em média", round(red, 2),
-    round(red, 2) == 0.83)
+grid = (sorted({k[0] for k in conf}), sorted({k[1] for k in conf}),
+        sorted({k[2] for k in conf}), sorted({k[3] for k in conf}))
+chk("4.2", "grade completa: 3 modos, alpha 0..0.9, beta 0.05..0.3, "
+    "com e sem refill = 144 configurações, 864 execuções",
+    (grid, len(conf), len(cal)),
+    grid == (["budget", "leaves", "subtree"], [0.0, 0.1, 0.3, 0.5, 0.7, 0.9],
+             [0.05, 0.1, 0.2, 0.3], ["0", "1"])
+    and len(conf) == 144 and len(cal) == 864)
+dev = lambda r: r["dev"]  # noqa
+cm = {k: st.mean(dev(r) for r in v) for k, v in conf.items()}
 rank = sorted(cm, key=cm.get)
-chk("4.2", "13 melhores usam reposição",
-    [k[3] for k in rank[:14]], all(k[3] == "1" for k in rank[:13]) and rank[13][3] == "0")
-ntop = next(j for j, k in enumerate(rank) if k[3] == "0")
-chk("4.2", "quantas melhores seguidas usam reposição (de quantas com "
-    "reposição)", (ntop, sum(k[3] == "1" for k in rank)), True)
-chk("4.2", "melhor: budget 0,7 0,05 reposição, 0,04%",
-    (rank[0], round(cm[rank[0]], 2)),
-    rank[0] == ("budget", 0.7, 0.05, "1") and round(cm[rank[0]], 2) == 0.04)
-chk("4.2", "seguintes 0,09% e 0,17%",
-    [round(cm[k], 2) for k in rank[1:3]],
-    [round(cm[k], 2) for k in rank[1:3]] == [0.09, 0.17])
+pairs = [(k, (k[0], k[1], k[2], "1")) for k in cm if k[3] == "0"]
+better = sum(cm[b] < cm[a] for a, b in pairs)
+red = st.mean(cm[a] - cm[b] for a, b in pairs)
+chk("4.2", "refill melhora 68 de 72 pares, 0,91 ponto em média",
+    (better, len(pairs), round(red, 2)),
+    (better, len(pairs), round(red, 2)) == (68, 72, 0.91))
+lead = 0
+for k in rank:
+    if k[3] != "1":
+        break
+    lead += 1
+chk("4.2", "14 melhores usam refill", lead, lead == 14)
+cnt_b, cnt_w = {}, {}
+for mo in ("leaves", "budget", "subtree"):
+    for be in (0.05, 0.1, 0.2, 0.3):
+        for rf in ("0", "1"):
+            g = sorted((k for k in cm if k[0] == mo and k[2] == be
+                        and k[3] == rf), key=cm.get)
+            cnt_b[(rf, g[0][1])] = cnt_b.get((rf, g[0][1]), 0) + 1
+            cnt_w[(rf, g[-1][1])] = cnt_w.get((rf, g[-1][1]), 0) + 1
+chk("4.2", "sem refill: alpha 0,3 melhor em 9 das 12",
+    cnt_b.get(("0", 0.3)), cnt_b.get(("0", 0.3)) == 9)
+b0 = min((k for k in cm if k[3] == "0"), key=cm.get)
+chk("4.2", "melhor sem refill 0,50% leaves beta 0,1",
+    (b0, round(cm[b0], 2)), b0[0] == "leaves" and b0[2] == 0.1
+    and round(cm[b0], 2) == 0.50)
+in37 = sum(v for (rf, a), v in cnt_b.items() if rf == "1" and 0.3 <= a <= 0.7)
+chk("4.2", "com refill: melhor alpha entre 0,3 e 0,7 (11 de 12), "
+    "alpha 0 pior em 8 das 12", (in37, cnt_w.get(("1", 0.0))),
+    in37 == 11 and cnt_w.get(("1", 0.0)) == 8)
+gm = {mo: round(st.mean(cm[k] for k in cm if k[0] == mo and k[3] == "1"), 2)
+      for mo in ("leaves", "budget", "subtree")}
+chk("4.2", "média com refill: leaves 0,96, budget 1,01, subtree 1,67", gm,
+    gm == {"leaves": 0.96, "budget": 1.01, "subtree": 1.67})
+nl = sum(k[0] == "leaves" for k in rank[:15])
+chk("4.2", "11 das 15 melhores usam leaves", nl, nl == 11)
+ps = [i for i, k in enumerate(rank, 1) if k[0] == "subtree"][0]
+chk("4.2", "melhor subtree em 14o, 0,48%",
+    (ps, round(cm[rank[ps - 1]], 2)), ps == 14
+    and round(cm[rank[ps - 1]], 2) == 0.48)
+t2 = [(k, round(cm[k], 3)) for k in rank[:2]]
+chk("4.2", "melhores: leaves 0,5 0,1 (0,056) e budget 0,7 0,05 (0,058), "
+    "diferença 0,002", t2,
+    t2 == [(("leaves", 0.5, 0.1, "1"), 0.056),
+           (("budget", 0.7, 0.05, "1"), 0.058)])
+sm = {}
+for k in rank[:2]:
+    sm[k[0]] = {sd: st.mean(dev(r) for r in conf[k] if r["seed"] == sd)
+                for sd in ("125", "625")}
+chk("4.2", "cada semente aponta uma delas", sm,
+    (sm["budget"]["125"] < sm["leaves"]["125"]) and
+    (sm["leaves"]["625"] < sm["budget"]["625"]))
 spread = []
 for k in rank[:8]:
-    d = by_inst(conf[k])
-    spread += [abs(d[i][0]["dev"] - d[i][1]["dev"]) for i in d]
-chk("4.2", "variação entre sementes nas 8 melhores: 0,37 média, até 1,39",
+    for ci in calinst:
+        d = {r["seed"]: dev(r) for r in conf[k] if r["instance"] == ci}
+        spread.append(abs(d["125"] - d["625"]))
+chk("4.2", "variação entre sementes nas 8 melhores: 0,38 média, até 1,39",
     (round(st.mean(spread), 2), round(max(spread), 2)),
-    (round(st.mean(spread), 2), round(max(spread), 2)) == (0.37, 1.39))
-nrounds = len({r["round"] for r in cal})
-chk("4.2", "três rodadas (4 diretórios; calibration4 completa a "
-    "rodada 2)", nrounds, nrounds == 4)
-grid = (len({k[0] for k in cm}), len({k[1] for k in cm}),
-        len({k[2] for k in cm}), len({k[3] for k in cm}))
-chk("4.2", "grade completa 3x6x4x2 = 144, ~14 h (6 x 60 s cada)",
-    (grid, 144 * 6 * 60 / 3600), grid == (3, 6, 4, 2))
-r3 = sorted({(r["destroy"], r["beta"], r["refill"]) for r in cal
-             if r["round"] == "2026-12-12-calibration3"})
-chk("4.2", "rodada 3: leaves e budget, refill, beta 0,05 e 0,1", r3,
-    r3 == [("budget", 0.05, "1"), ("budget", 0.1, "1"),
-           ("leaves", 0.05, "1"), ("leaves", 0.1, "1")])
-r2best = min((k for k in cm if k[1] <= 0.7 and k[0] != "subtree"),
-             key=cm.get)
-chk("4.2", "melhor após rodada 2 com alpha 0,7", r2best, r2best[1] == 0.7)
-r4 = {k[:3] for k in cm if k[0] == "subtree" and k[1] >= 0.3 and
-      k[3] == "1"} | {k[:3] for k in cm if k[0] == "subtree" and
-                      k[1] >= 0.5}
-r2g = {(k[1], k[2]) for k in cm if k[0] == "leaves" and k[1] >= 0.3 and
-       (k[3] == "1" or k[1] >= 0.5) and k[1] <= 0.7}
-chk("4.2", "rodada 4: subtree com a grade da rodada 2",
-    sorted((a, b) for _, a, b in r4) == sorted(r2g), True)
-sb = ("subtree", 0.3, 0.05, "1")
-chk("4.2", "melhor subtree+refill 0,69%, 25a de 85",
-    (round(cm[sb], 2), rank.index(sb) + 1, len(rank)),
-    min((k for k in cm if k[0] == "subtree" and k[3] == "1"),
-        key=cm.get) == sb and round(cm[sb], 2) == 0.69 and
-    rank.index(sb) + 1 == 25 and len(rank) == 85)
+    (round(st.mean(spread), 2), round(max(spread), 2)) == (0.38, 1.39))
 
-r1best = {m: round(min(v for k, v in cm.items() if k[0] == m and
-                        k[3] == "0" and k[1] in (0.0, 0.1, 0.3)), 2)
-          for m in ("leaves", "budget", "subtree")}
-chk("4.2", "rodada 1: melhor subtree 0,90 contra 0,50 leaves e 0,54 "
-    "budget", r1best, r1best == {"leaves": 0.50, "budget": 0.54,
-                                 "subtree": 0.90})
-
+# ------------------------------------------- leaves vs budget (final)
+import subprocess  # noqa: E402
+for ra, rb, exp in (("2026-12-13-final-leaves", "2026-12-12-final",
+                     ("-1.48", "-1.50", "p=0.8195")),
+                    ("2026-12-13-final-t1200-leaves",
+                     "2026-12-12-final-t1200-r2",
+                     ("-2.36", "-2.69", "p=0.0196"))):
+    o = subprocess.run([sys.executable, R("analysis", "compare_configs.py"),
+                        ra, rb], capture_output=True, text=True).stdout
+    m = re.search(r"mean deviation A (\S+)  B (\S+)", o)
+    pv = re.search(r"p=[0-9.]+", o).group(0)
+    nb = re.search(r"B better in (\d+)", o).group(1)
+    chk("4.2", f"{rb} vs {ra}: médias e p", (m.groups(), pv, nb),
+        (m.group(1), m.group(2), pv) == exp)
+    if "t1200" in ra:
+        chk("4.2", "budget melhor em 42 de 60 (1200 s)", nb, nb == "42")
+LV = runs("2026-12-13-final-t1200-leaves")
+tbl = round(st.mean(r["time_best"] for r in LV if r["by_time"]))
+tbb = round(st.mean(r["time_best"] for r in runs("2026-12-12-final-t1200-r2")
+                    if r["by_time"]))
+chk("4.2", "melhor solução aos 681 s (leaves) e 902 s (budget)", (tbl, tbb),
+    (tbl, tbb) == (681, 902))
 
 # ------------------------------------------------------------ variants
 V = runs("2026-12-12-variants")
@@ -775,11 +764,11 @@ body = tex.split("\\midrule")[1].split("\\bottomrule")[0]
 modes = {"\\emph{budget}": "budget", "\\emph{leaves}": "leaves",
          "\\emph{subtree}": "subtree"}
 for line, k in zip([x for x in body.strip().splitlines() if "&" in x],
-                   rank[:8]):
+                   rank[:3]):
     c = [x.strip() for x in line.rstrip("\\ ").split("&")]
     num = lambda x: float(re.sub(r"[^0-9,]", "", x).replace(",", "."))  # noqa
     got = (modes[c[0]], num(c[2]), num(c[3]), "1" if c[1] == "sim" else "0")
-    comp = (round(cm[k], 2), round(st.mean(r["iterations"] for r in conf[k])),
+    comp = (round(cm[k], 3), round(st.mean(r["iterations"] for r in conf[k])),
             round(st.mean(r["time"] for r in conf[k]), 1))
     tab = (num(c[4]), int(re.sub(r"\D", "", c[5])), num(c[6]))
     chk("Tab1", f"{c[:4]} {tab}", (k, comp), got == k and tab == comp)

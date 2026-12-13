@@ -1,0 +1,1 @@
+SI 129877 SF 141827 water 52983/52993 size 194 iterations 21950 time 1200.02 time_best 902.30 seed 3125 alpha 0.5 beta 0.1 destroy leaves refill 1 alpha_end None beta_max None beta_step 200

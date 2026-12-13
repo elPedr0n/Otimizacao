@@ -1,0 +1,1 @@
+SI 82135 SF 83018 water 37721/37728 size 117 iterations 1929 time 4.24 time_best 2.05 seed 625 alpha 0.0 beta 0.1 destroy leaves refill 0 alpha_end None beta_max None beta_step 200

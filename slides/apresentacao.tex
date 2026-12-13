@@ -89,7 +89,7 @@
 \title{JIFC + IGA}
 \subtitle{O Jardim Imperial das Flores Caprichosas\\
   com formulação inteira e algoritmo guloso iterado}
-\author{Pedro Henrique Moreira de Andrade Jacinto e Rayan Raddatz}
+\author{Pedro Henrique Moreira de Andrade Jacinto e Rayan Raddatz de Matos}
 \institute{INF05010 Otimização Combinatória\\UFRGS, 2026/2}
 \date{16/12/2026}
 
@@ -144,7 +144,7 @@
   \end{columns}
 \end{frame}
 \begin{frame}{Como escrever como programa inteiro?}
-  \centerline{\small $x_i = 1$ se $i \in C$; \quad $g_{ij} \ge 0$: fluxo no arco $(i,j)$, dois arcos por portão}
+  \centerline{\small $x_i = 1$ se $i \in C$, \quad $g_{ij} \ge 0$: fluxo no arco $(i,j)$, dois arcos por portão}
   \vspace{-3mm}
   {\small
   \begin{align*}
@@ -163,7 +163,7 @@
   \centering
   (3) tem $n(n-1)/2$ linhas com até $n$ coeficientes cada.\\
   Para $n = 2000$: $\approx 2 \cdot 10^6$ linhas e $\approx 4 \cdot 10^9$ não nulos.\\
-  {\footnotesize\color{cinza}testado: $n = 500$ pior que a compacta; $n = 1000$ não sai do pré-processamento em 1 h; $n \ge 1500$ esgota 40 GB}
+  {\footnotesize\color{cinza}testado: $n = 500$ pior que a compacta, $n = 1000$ não sai do pré-processamento em 1 h, $n \ge 1500$ esgota 40 GB}
 
   \vspace{0mm}
   \begin{columns}[c]
@@ -194,7 +194,7 @@
     \end{column}
   \end{columns}
 
-  \centerline{$\lambda$: segundo maior $f$ em $C$; \ $\mu_i$: excesso de $f_i x_i$ sobre $\lambda$}
+  \centerline{$\lambda$: segundo maior $f$ em $C$, \ $\mu_i$: excesso de $f_i x_i$ sobre $\lambda$}
 \end{frame}
 \begin{frame}{Como funciona o IGA?}
   \centering
@@ -228,7 +228,7 @@
   \end{tabular}
 
   \vspace{2mm}
-  {\color{cinza}para por tempo ou por iterações sem melhora; baseado em Ruiz e Stützle (2007)}
+  {\color{cinza}para por tempo ou por iterações sem melhora. Baseado em Ruiz e Stützle (2007)}
 \end{frame}
 
 \begin{frame}{Qual configuração usar?}
@@ -239,7 +239,7 @@
   empate entre duas configurações com \emph{refill}:\\
   \emph{leaves}, $\alpha = 0{,}5$, $\beta = 0{,}1$ (0,056\%) e
   \emph{budget}, $\alpha = 0{,}7$, $\beta = 0{,}05$ (0,058\%)\\
-  {\color{cinza}cada semente aponta uma delas: rodamos o experimento final com as duas}
+  {\color{cinza}rodamos as duas: empatam com 60 s, \emph{budget} melhor com 1200 s (vence 42 de 60)}
 \end{frame}
 \begin{frame}{Quem encontra a melhor solução?}
   \centering
@@ -258,24 +258,24 @@
 
   \footnotesize
   \begin{tabular}{@{}l@{\ \ }l@{}}
-    HiGHS: & ótimo só na jifc01 (833 s, igual ao BKV); supera o BKV em 02, 05 e 10 \\
-           & com $n \ge 1500$: gap de 161\% na 04; esplendor $\le 377$ em 07, 08, 11 e 12 \\[1mm]
+    HiGHS: & ótimo só na jifc01 (833 s, igual ao BKV), supera o BKV em 02, 05 e 10 \\
+           & com $n \ge 1500$: gap de 161\% na 04, esplendor $\le 377$ em 07, 08, 11 e 12 \\[1mm]
     IGA:   & média das sementes acima do BKV em 10 instâncias, melhor semente em 11 \\
-           & desvio médio $-2{,}69$\% (com 60 s: $-1{,}50$\%); na jifc01, 1,23\% abaixo do ótimo
+           & desvio médio $-2{,}69$\% (com 60 s: $-1{,}50$\%), na jifc01, 1,23\% abaixo do ótimo
   \end{tabular}
 \end{frame}
 \begin{frame}{O que concluímos?}
   \begin{itemize}
-    \item HiGHS, 1 hora: prova o ótimo de 1 instância e supera o BKV em 3, todas com $n \le 1000$; nas maiores, gaps de 11,87\% a mais de 100000\%
+    \item HiGHS, 1 hora: prova o ótimo de 1 instância e supera o BKV em 3, todas com $n \le 1000$. Nas maiores, gaps de 11,87\% a mais de 100000\%
     \item IGA, 1200 s: 1,23\% do ótimo na jifc01, acima do BKV em 10 instâncias (média das sementes), melhor que o solver em 10
     \item modelo mais forte ($K - 1$ e corte de vizinhança) e solução inicial do IGA mudam pouco o HiGHS
-    \item o modo de destruição da proposta remove quase toda a solução; o \emph{refill} reduz o desvio em 68 de 72 configurações
+    \item o modo de destruição da proposta remove quase toda a solução. O \emph{refill} reduz o desvio em 68 de 72 configurações
   \end{itemize}
 \end{frame}
 \begin{frame}{Referências}
   \small
   \setlength{\parskip}{4mm}
-  HUANGFU, Q.; HALL, J. A. J. Parallelizing the dual revised simplex method.
+  HUANGFU, Q. e HALL, J. A. J. Parallelizing the dual revised simplex method.
   \emph{Mathematical Programming Computation}, v.~10, n.~1, p.~119--142, 2018.
 
   RITT, M. \emph{INF05010 Otimização Combinatória: trabalhos 2026/2}.
@@ -283,7 +283,7 @@
   \url{https://ritt-home.net/doku.php?id=inf05010:2026-2-trabalhos}.
   Acesso em: 11 dez. 2026.
 
-  RUIZ, R.; STÜTZLE, T. A simple and effective iterated greedy algorithm for
+  RUIZ, R. e STÜTZLE, T. A simple and effective iterated greedy algorithm for
   the permutation flowshop scheduling problem. \emph{European Journal of
   Operational Research}, v.~177, n.~3, p.~2033--2049, 2007.
 \end{frame}
@@ -360,7 +360,7 @@
 
   \vspace{4mm}
   \begin{itemize}
-    \item só candidatos que cabem: $w(C) + \Delta_j \le H$; para quando nenhum cabe
+    \item só candidatos que cabem: $w(C) + \Delta_j \le H$, para quando nenhum cabe
     \item $\alpha = 0$: guloso puro (solução inicial a partir de $\{p\}$)
     \item exemplo, $C = \{1\}$: $r_2 = 10/8$, \ $r_3 = 8/3$ \ $\Rightarrow$ entra o 3
   \end{itemize}
@@ -403,7 +403,7 @@
   \end{tabular}
 
   \vspace{3mm}
-  \small \emph{add} até não caber; \emph{swap} enquanto houver;
+  \small \emph{add} até não caber, \emph{swap} enquanto houver,
   \emph{refill} quando o \emph{swap} esgota (usado na configuração final)
 \end{frame}
 \begin{frame}{Como destruir uma parte de $C$?}
@@ -498,7 +498,7 @@
     \begin{column}{0.52\textwidth}
       \textbf{Calibração}
       \begin{itemize}
-        \item jifc01, jifc06, jifc11; sementes 125 e 625
+        \item jifc01, jifc06, jifc11, sementes 125 e 625
         \item grade completa: 3 modos, $\alpha$ de 0 a 0,9,
               $\beta$ de 0,05 a 0,3, com e sem \emph{refill}
         \item 144 configurações, 864 execuções
@@ -517,6 +517,6 @@
   \figura[0.68\textheight]{convergencia}
 
   \small $n = 500$: 14 de 15 execuções param por 20000 iterações sem melhora (ótimo local)\\
-  $n \ge 1500$: todas param pelo tempo; melhor solução entre 849 s e 1091 s, em média
+  $n \ge 1500$: todas param pelo tempo, melhor solução entre 849 s e 1091 s, em média
 \end{frame}
 \end{document}

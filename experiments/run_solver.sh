@@ -19,14 +19,14 @@ INIT=${7:-}
 OUT=results/solver/$RUN
 mkdir -p "$OUT"
 [ -z "$(ls -A "$OUT" | grep -v '^machine.txt$' || true)" ] || { echo "$OUT not empty"; exit 1; }
-{ date -Is; uname -a; grep -m1 "model name" /proc/cpuinfo 2>/dev/null || sysctl -n machdep.cpu.brand_string;
+{ date +%Y-%m-%dT%H:%M:%S%z; uname -a; grep -m1 "model name" /proc/cpuinfo 2>/dev/null || sysctl -n machdep.cpu.brand_string;
   .venv/bin/python -c "import highspy; print('highspy', highspy.Highs().version())";
   echo "time_limit $TL parallel $PAR threads 1 seed 125 water $WATER instances ${INSTS:-all} extra ${EXTRA:-none} initial ${INIT:-none}"; } > "$OUT/machine.txt"
 if [ -n "$INSTS" ]; then FILES=$(for b in $INSTS; do echo instances/$b.dat; done)
 else FILES=$(ls instances/jifc*.dat); fi
-echo "$FILES" | xargs -P "$PAR" -I{} bash -c '
-  b=$(basename {} .dat)
+echo "$FILES" | xargs -P "$PAR" -n 1 bash -c '
+  b=$(basename "$1" .dat)
   init=""; [ -n "'"$INIT"'" ] && init="--initial '"$INIT"'/$b.sol"
   .venv/bin/python src/ilp.py '"$OUT"'/$b.sol --time-limit '"$TL"' \
-     --threads 1 --seed 125 --water '"$WATER"' '"$EXTRA"' $init --log '"$OUT"'/$b.log < {} > /dev/null 2> '"$OUT"'/$b.json'
+     --threads 1 --seed 125 --water '"$WATER"' '"$EXTRA"' $init --log '"$OUT"'/$b.log < "$1" > /dev/null 2> '"$OUT"'/$b.json' _
 echo done > "$OUT/DONE"

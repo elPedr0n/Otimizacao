@@ -1,0 +1,22 @@
+warning: Nix search path entry '/nix/var/nix/profiles/per-user/root/channels' does not exist, ignoring
+60 runs, parallel 8
+20/60
+40/60
+60/60
+done
+warning: Nix search path entry '/nix/var/nix/profiles/per-user/root/channels' does not exist, ignoring
+60 runs, parallel 8
+20/60
+40/60
+60/60
+done
+warning: Nix search path entry '/nix/var/nix/profiles/per-user/root/channels' does not exist, ignoring
+18 runs, parallel 8
+done
+warning: Nix search path entry '/nix/var/nix/profiles/per-user/root/channels' does not exist, ignoring
+60 runs, parallel 8
+20/60
+40/60
+60/60
+done
+ALLDONE

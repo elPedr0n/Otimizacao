@@ -1,0 +1,5 @@
+2026-12-13T19:23:23+0000
+Linux-6.18.67-x86_64-with-glibc2.42 
+python 3.13.17
+plan variants parallel 8 max_time 60.0 mni 1000
+argv experiments/run_heuristic.py 2026-12-13-variants-leaves variants --parallel 8 --configs 0.5:0.1:leaves:1,0.9:0.1:leaves:1:0.3:-,0.5:0.1:leaves:1:-:0.3
