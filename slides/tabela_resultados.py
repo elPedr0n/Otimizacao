@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reduced results table for the slides.
+r"""Reduced results table for the slides.
 
 Reads ../results/analysis/results-summary-<HEUR_RUN_ID>.csv (default:
 the old unversioned results-summary.csv) and writes

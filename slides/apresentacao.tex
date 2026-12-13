@@ -98,10 +98,6 @@
 \begin{frame}
   \titlepage
 \end{frame}
-
-% ====================================================================
-\capa{Problema e modelo}
-
 \begin{frame}{Quais setores cultivar?}
   \begin{columns}[T]
     \begin{column}{0.44\textwidth}
@@ -147,7 +143,6 @@
     \end{column}
   \end{columns}
 \end{frame}
-
 \begin{frame}{Como escrever como programa inteiro?}
   \centerline{\small $x_i = 1$ se $i \in C$; \quad $g_{ij} \ge 0$: fluxo no arco $(i,j)$, dois arcos por portão}
   \vspace{-3mm}
@@ -164,7 +159,6 @@
     & x_i \in \{0,1\} \ \forall i \in S, \quad g_{ij} \ge 0 \ \forall (i,j) \in A && \tag{7}
   \end{align*}}
 \end{frame}
-
 \begin{frame}{Por que não usar a restrição (3) literal?}
   \centering
   (3) tem $n(n-1)/2$ linhas com até $n$ coeficientes cada.\\
@@ -202,9 +196,109 @@
 
   \centerline{$\lambda$: segundo maior $f$ em $C$; \ $\mu_i$: excesso de $f_i x_i$ sobre $\lambda$}
 \end{frame}
+\begin{frame}{Como funciona o IGA?}
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm,
+      lbl/.style={font=\normalsize,align=center},
+      seta/.style={-{Stealth[length=2.5mm]},thick}]
+    \node[lbl] (c)  at (0,0) {$C$};
+    \node[lbl] (d)  at (2.6,0) {destruir\\$\beta$};
+    \node[lbl] (g)  at (5.4,0) {construir\\$\alpha$};
+    \node[lbl] (b)  at (8.2,0) {busca\\local};
+    \node[lbl] (c2) at (10.6,0) {$C'$};
+    \draw[seta] (c) -- (d); \draw[seta] (d) -- (g);
+    \draw[seta] (g) -- (b); \draw[seta] (b) -- (c2);
+    \draw[seta,acc] (c2.south) -- ++(0,-0.9) -| node[pos=0.25,below,font=\small]
+      {aceita se $e(C') \ge e(C)$} (c.south);
+  \end{tikzpicture}
+
+  \vspace{3mm}
+  \small
+  \begin{tabular}{p{0.29\textwidth}p{0.29\textwidth}p{0.29\textwidth}}
+    \textbf{Destruir} & \textbf{Construir} & \textbf{Busca local} \\[1mm]
+    tira $k = \lceil \beta(|C|-1) \rceil$ setores, mantendo $C$ conexo &
+    sorteia da lista dos melhores $e_j/\Delta_j$ da fronteira, que cabem na água &
+    \emph{add}, \emph{swap} e \emph{refill} \\[1mm]
+    \emph{leaves}: $k$ folhas\newline
+    \emph{budget}: subárvores até $k$\newline
+    \emph{subtree}: $k$ subárvores &
+    $\alpha = 0$: guloso puro\newline
+    $\alpha > 0$: lista maior &
+    \emph{refill}: tira uma folha e completa com guloso
+  \end{tabular}
+
+  \vspace{2mm}
+  {\color{cinza}para por tempo ou por iterações sem melhora; baseado em Ruiz e Stützle (2007)}
+\end{frame}
+
+\begin{frame}{Qual configuração usar?}
+  \centering
+  \figura[0.62\textheight]{calibracao}
+
+  \small
+  empate entre duas configurações com \emph{refill}:\\
+  \emph{leaves}, $\alpha = 0{,}5$, $\beta = 0{,}1$ (0,056\%) e
+  \emph{budget}, $\alpha = 0{,}7$, $\beta = 0{,}05$ (0,058\%)\\
+  {\color{cinza}cada semente aponta uma delas: rodamos o experimento final com as duas}
+\end{frame}
+\begin{frame}{Quem encontra a melhor solução?}
+  \centering
+  \IfFileExists{tabela-resultados.tex}{%
+    {\footnotesize\renewcommand{\arraystretch}{0.85}\input{tabela-resultados.tex}}}{%
+    \parbox[c][0.6\textheight][c]{0.8\textwidth}{\centering
+      \textcolor{red}{\Large Tabela pendente:\\[2mm] \texttt{tabela-resultados.tex}}}}
+
+  \vspace{1mm}
+  \small IGA melhor que o HiGHS em 10 de 12, com 1200 s contra 3600 s\\
+  {\footnotesize\color{cinza}em 07, 08, 11 e 12 o HiGHS só tem o palácio. Desvio negativo: acima do BKV}
+\end{frame}
+\begin{frame}{Quão longe do BKV fica cada método?}
+  \centering
+  \figura[0.56\textheight]{desvio}
+
+  \footnotesize
+  \begin{tabular}{@{}l@{\ \ }l@{}}
+    HiGHS: & ótimo só na jifc01 (833 s, igual ao BKV); supera o BKV em 02, 05 e 10 \\
+           & com $n \ge 1500$: gap de 161\% na 04; esplendor $\le 377$ em 07, 08, 11 e 12 \\[1mm]
+    IGA:   & média das sementes acima do BKV em 10 instâncias, melhor semente em 11 \\
+           & desvio médio $-2{,}69$\% (com 60 s: $-1{,}50$\%); na jifc01, 1,23\% abaixo do ótimo
+  \end{tabular}
+\end{frame}
+\begin{frame}{O que concluímos?}
+  \begin{itemize}
+    \item HiGHS, 1 hora: prova o ótimo de 1 instância e supera o BKV em 3, todas com $n \le 1000$; nas maiores, gaps de 11,87\% a mais de 100000\%
+    \item IGA, 1200 s: 1,23\% do ótimo na jifc01, acima do BKV em 10 instâncias (média das sementes), melhor que o solver em 10
+    \item modelo mais forte ($K - 1$ e corte de vizinhança) e solução inicial do IGA mudam pouco o HiGHS
+    \item o modo de destruição da proposta remove quase toda a solução; o \emph{refill} reduz o desvio em 68 de 72 configurações
+  \end{itemize}
+\end{frame}
+\begin{frame}{Referências}
+  \small
+  \setlength{\parskip}{4mm}
+  HUANGFU, Q.; HALL, J. A. J. Parallelizing the dual revised simplex method.
+  \emph{Mathematical Programming Computation}, v.~10, n.~1, p.~119--142, 2018.
+
+  RITT, M. \emph{INF05010 Otimização Combinatória: trabalhos 2026/2}.
+  Porto Alegre: UFRGS, 2026. Disponível em:
+  \url{https://ritt-home.net/doku.php?id=inf05010:2026-2-trabalhos}.
+  Acesso em: 11 dez. 2026.
+
+  RUIZ, R.; STÜTZLE, T. A simple and effective iterated greedy algorithm for
+  the permutation flowshop scheduling problem. \emph{European Journal of
+  Operational Research}, v.~177, n.~3, p.~2033--2049, 2007.
+\end{frame}
+
+\begin{frame}
+  \vfill\centering{\huge\bfseries Obrigado.\par}\vspace{6mm}
+  {\Large Perguntas?\par}\vfill
+\end{frame}
 
 % ====================================================================
-\capa{Heurística: guloso iterado}
+% Slides de reserva (perguntas)
+\appendix
+\begin{frame}
+  \vfill\centering{\huge\bfseries Slides de reserva\par}\vfill
+\end{frame}
 
 \begin{frame}{Como manter $C$ conexo sem percorrer o grafo?}
   \begin{columns}[c]
@@ -246,7 +340,6 @@
     \end{column}
   \end{columns}
 \end{frame}
-
 \begin{frame}{Qual setor da fronteira entra?}
   \[
     \Delta_j = w(C \cup \{j\}) - w(C), \qquad
@@ -272,7 +365,6 @@
     \item exemplo, $C = \{1\}$: $r_2 = 10/8$, \ $r_3 = 8/3$ \ $\Rightarrow$ entra o 3
   \end{itemize}
 \end{frame}
-
 \begin{frame}{Como melhorar sem recomeçar?}
   \centering
   \tikzset{
@@ -314,7 +406,6 @@
   \small \emph{add} até não caber; \emph{swap} enquanto houver;
   \emph{refill} quando o \emph{swap} esgota (usado na configuração final)
 \end{frame}
-
 \begin{frame}{Como destruir uma parte de $C$?}
   \centering
   $k = \lceil \beta \, (|C| - 1) \rceil$, \ aqui $|C| - 1 = 9$ e $k = 3$
@@ -336,7 +427,6 @@
     \node[k] at (5.2,0) {}; \node[right] at (5.4,0) {\small fica};
   \end{tikzpicture}
 \end{frame}
-
 \begin{frame}{Quanto cada modo remove de fato?}
   \centering
   \begin{tikzpicture}
@@ -365,7 +455,6 @@
   \small com $\beta = 0{,}3$, \emph{subtree} remove 92\% de $C$: quase uma nova construção\\
   {\color{cinza}300 destruições por modo e $\beta$ de uma solução da jifc01 (semente 125)}
 \end{frame}
-
 \begin{frame}{Quando aceitar e quando parar?}
   \centering
   \begin{tikzpicture}[x=1cm,y=1cm,
@@ -390,10 +479,6 @@
     \item baseado em Ruiz e Stützle (2007)
   \end{itemize}
 \end{frame}
-
-% ====================================================================
-\capa{Experimentos e resultados}
-
 \begin{frame}{Como foram feitos os testes?}
   \begin{columns}[T]
     \begin{column}{0.46\textwidth}
@@ -414,56 +499,19 @@
       \textbf{Calibração}
       \begin{itemize}
         \item jifc01, jifc06, jifc11; sementes 125 e 625
-        \item Apple M4
-        \item rodada 1: $\alpha \in \{0;\ 0{,}1;\ 0{,}3\}$,
-              $\beta \in \{0{,}05;\ 0{,}1;\ 0{,}2;\ 0{,}3\}$, 3 modos, sem \emph{refill}
-        \item rodada 2: $\alpha \in \{0{,}5;\ 0{,}7\}$ e \emph{refill}
-        \item rodada 3: $\alpha = 0{,}9$
+        \item grade completa: 3 modos, $\alpha$ de 0 a 0,9,
+              $\beta$ de 0,05 a 0,3, com e sem \emph{refill}
+        \item 144 configurações, 864 execuções
       \end{itemize}
       \vspace{2mm}
       \textbf{Experimento final (modelo e IGA)}
       \begin{itemize}
-        \item AMD Ryzen AI 7 350, 61 GB
+        \item AMD Ryzen AI 7 350, 61 GB (também a calibração)
         \item jifc01 a jifc12, $n$ de 500 a 2000
       \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
-
-\begin{frame}{Qual configuração usar?}
-  \centering
-  \figura[0.70\textheight]{calibracao}
-
-  \small
-  melhor: \emph{budget}, $\alpha = 0{,}7$, $\beta = 0{,}05$, com \emph{refill} (0,04\%)\\
-  {\color{cinza}seguintes (0,09\% e 0,17\%) dentro da variação entre sementes}
-\end{frame}
-
-\begin{frame}{Quem encontra a melhor solução?}
-  \centering
-  \IfFileExists{tabela-resultados.tex}{%
-    {\footnotesize\renewcommand{\arraystretch}{0.9}\input{tabela-resultados.tex}}}{%
-    \parbox[c][0.6\textheight][c]{0.8\textwidth}{\centering
-      \textcolor{red}{\Large Tabela pendente:\\[2mm] \texttt{tabela-resultados.tex}}}}
-
-  \vspace{1mm}
-  \small IGA melhor que o HiGHS em 10 de 12, com 1200 s contra 3600 s\\
-  {\footnotesize\color{cinza}em 07, 08, 11 e 12 o HiGHS só tem o palácio; desvio negativo: acima do BKV}
-\end{frame}
-
-\begin{frame}{Quão longe do BKV fica cada método?}
-  \centering
-  \figura[0.56\textheight]{desvio}
-
-  \footnotesize
-  \begin{tabular}{@{}l@{\ \ }l@{}}
-    HiGHS: & ótimo só na jifc01 (833 s, igual ao BKV); supera o BKV em 02, 05 e 10 \\
-           & com $n \ge 1500$: gap de 161\% na 04; esplendor $\le 377$ em 07, 08, 11 e 12 \\[1mm]
-    IGA:   & média das sementes acima do BKV em 10 instâncias, melhor semente em 11 \\
-           & desvio médio $-2{,}69$\% (com 60 s: $-1{,}50$\%); na jifc01, 1,23\% abaixo do ótimo
-  \end{tabular}
-\end{frame}
-
 \begin{frame}{O tempo limita o IGA?}
   \centering
   \figura[0.68\textheight]{convergencia}
@@ -471,31 +519,4 @@
   \small $n = 500$: 14 de 15 execuções param por 20000 iterações sem melhora (ótimo local)\\
   $n \ge 1500$: todas param pelo tempo; melhor solução entre 849 s e 1091 s, em média
 \end{frame}
-
-% ====================================================================
-\begin{frame}{O que concluímos?}
-  \begin{itemize}
-    \item HiGHS, 1 hora: prova o ótimo de 1 instância e supera o BKV em 3, todas com $n \le 1000$; nas maiores, gaps de 11,87\% a mais de 100000\%
-    \item IGA, 1200 s: 1,23\% do ótimo na jifc01, acima do BKV em 10 instâncias (média das sementes), melhor que o solver em 10
-    \item modelo mais forte ($K - 1$ e corte de vizinhança) e solução inicial do IGA mudam pouco o HiGHS
-    \item o modo de destruição da proposta remove quase toda a solução; o \emph{refill} reduz o desvio em 26 de 27 configurações
-  \end{itemize}
-\end{frame}
-
-\begin{frame}{Referências}
-  \small
-  \setlength{\parskip}{4mm}
-  HUANGFU, Q.; HALL, J. A. J. Parallelizing the dual revised simplex method.
-  \emph{Mathematical Programming Computation}, v.~10, n.~1, p.~119--142, 2018.
-
-  RITT, M. \emph{INF05010 Otimização Combinatória: trabalhos 2026/2}.
-  Porto Alegre: UFRGS, 2026. Disponível em:
-  \url{https://ritt-home.net/doku.php?id=inf05010:2026-2-trabalhos}.
-  Acesso em: 11 dez. 2026.
-
-  RUIZ, R.; STÜTZLE, T. A simple and effective iterated greedy algorithm for
-  the permutation flowshop scheduling problem. \emph{European Journal of
-  Operational Research}, v.~177, n.~3, p.~2033--2049, 2007.
-\end{frame}
-
 \end{document}
