@@ -1,19 +1,29 @@
 #!/usr/bin/env python3
 """Reduced results table for the slides.
 
-Reads ../results/analysis/results-summary.csv and writes
+Reads ../results/analysis/results-summary-<HEUR_RUN_ID>.csv (default:
+the old unversioned results-summary.csv) and writes
 tabela-resultados.tex (booktabs tabular, Portuguese number format:
 decimal comma, thousands dot). Bold marks the best value between the
 best IGA seed (SF_best) and the HiGHS solution (s_obj).
 
-Usage (inside slides/): python3 tabela_resultados.py
+Usage (inside slides/): python3 tabela_resultados.py [HEUR_RUN_ID]
 """
 
 import csv
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "..", "results", "analysis", "results-summary.csv")
+NAME = (f"results-summary-{sys.argv[1]}.csv" if len(sys.argv) > 1
+        else "results-summary.csv")
+SRC = os.path.join(HERE, "..", "results", "analysis", NAME)
+# IGA time limit shown in the header, read from the run itself
+TL = 60
+if len(sys.argv) > 1:
+    with open(os.path.join(HERE, "..", "results", "heuristic", sys.argv[1],
+                           "runs.csv"), newline="") as fh:
+        TL = round(max(float(r["max_time"]) for r in csv.DictReader(fh)))
 OUT = os.path.join(HERE, "tabela-resultados.tex")
 
 
@@ -44,7 +54,7 @@ def main():
     lines = [
         r"\begin{tabular}{lrrrrrrr}",
         r"\toprule",
-        r" & & & \multicolumn{3}{c}{IGA (5 sementes, 60 s)}"
+        r" & & & \multicolumn{3}{c}{IGA (5 sementes, " + str(TL) + " s)}"
         r" & \multicolumn{2}{c}{HiGHS (3600 s)} \\",
         r"\cmidrule(lr){4-6}\cmidrule(lr){7-8}",
         r"Inst. & $n$ & BKV & SF m\'edio & SF melhor & Desv. (\%)"

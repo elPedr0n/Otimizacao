@@ -11,6 +11,9 @@ Data: 12/12/2026. Branch `solver-fortalecimento-warmstart`.
 > não foram alterados. No `TRABALHO.md`, só saiu a linha do item 14 sobre o warm
 > start antigo.
 
+> **Aprovado (13/12/2026):** o texto em azul virou texto normal no relatório e o
+> bloco "removido" saiu.
+
 > **Atualização:** os arquivos paralelos do Pedro (`src/modelo.py`,
 > `src/rodar_solver.py`, `src/verificar.py`, `SOLVER.md` e `resultados/`) foram
 > removidos depois desta análise (seção 7). Eles continuam no histórico do git:
