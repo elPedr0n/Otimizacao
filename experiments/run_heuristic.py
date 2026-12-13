@@ -35,6 +35,15 @@ PLANS = {
         grid=dict(alpha=[0.0, 0.1, 0.3], beta=[0.05, 0.1, 0.2, 0.3],
                   destroy=["leaves", "budget", "subtree"], refill=[0]),
         trace=False),
+    # full calibration grid used in the report: 3 modes x 6 alpha x 4 beta
+    # x refill on/off = 144 configurations (2026-12-13-calibration-full)
+    "calibration-full": dict(
+        instances=["jifc01", "jifc06", "jifc11"],
+        seeds=SEEDS[:2],
+        grid=dict(alpha=[0.0, 0.1, 0.3, 0.5, 0.7, 0.9],
+                  beta=[0.05, 0.1, 0.2, 0.3],
+                  destroy=["leaves", "budget", "subtree"], refill=[0, 1]),
+        trace=False),
     # second calibration round (larger alpha, refill move on/off),
     # configurations given on the command line with --configs
     "calibration2": dict(

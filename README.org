@@ -1,0 +1,150 @@
+#+TITLE: JIFC + IGA (INF05010 2026/2, grupo 9)
+#+AUTHOR: Pedro Henrique Moreira de Andrade Jacinto e Rayan Raddatz de Matos
+
+Trabalho final de INF05010 Otimização Combinatória (UFRGS, 2026/2): o
+problema do Jardim Imperial das Flores Caprichosas (JIFC), resolvido com um
+modelo de programação inteira (HiGHS) e com um algoritmo guloso iterado (IGA).
+O relatório é =report/relatorio.pdf= e os slides são =slides/apresentacao.pdf=.
+
+* Estrutura
+
+| Caminho                    | Conteúdo                                                         |
+|----------------------------+------------------------------------------------------------------|
+| =src/ilp.py=               | modelo inteiro resolvido com o HiGHS                             |
+| =src/iga.py=               | heurística IGA                                                   |
+| =src/check.py=             | verificador independente de soluções (conexão e água)            |
+| =instances/=               | instâncias da disciplina, sem modificação                        |
+| =data/bkv.csv=             | melhores valores conhecidos (fonte em =data/README.md=)          |
+| =experiments/=             | scripts que rodam o solver, a heurística e as validações         |
+| =analysis/=                | scripts que geram as tabelas e as figuras                        |
+| =results/solver/<run>/=    | soluções, logs do HiGHS, =machine.txt= e =summary.csv=           |
+| =results/heuristic/<run>/= | =runs.csv=, soluções, stderr, traços e =machine.txt=             |
+| =results/analysis/=        | resumos em CSV usados no texto                                   |
+| =results/validation/=      | logs de todas as validações e verificações                       |
+| =report/=                  | relatório (formato SBPO), tabelas e figuras                      |
+| =slides/=                  | apresentação (beamer)                                            |
+| =papers/=                  | formulação, proposta e páginas de explicação do IGA              |
+
+Cada pasta de =results/= tem um =machine.txt= com a data, a máquina, a versão
+e a linha de comando usada.
+
+* Ambiente
+
+- Python 3.13 com =highspy==1.16.1= e =numpy==2.5.5= (=requirements.txt=):
+  =uv venv .venv && uv pip install -r requirements.txt=. No NixOS,
+  =nix-shell shell.nix= fornece as bibliotecas que as wheels precisam.
+- R 4.5 com =dplyr=, =readr=, =tidyr=, =purrr= e =ggplot2=.
+- LaTeX com =latexmk=.
+- Sementes: 125 e potências de 5 (125, 625, 3125, 15625, 78125).
+
+Máquinas: o solver, a calibração e o IGA rodaram em um AMD Ryzen AI 7 350
+(8 núcleos, 61 GB). Os testes de fortalecimento e o warm start do
+=budget= rodaram em um Intel Core i5-12450H (15 GB). O warm start do
+=leaves= rodou em um Apple M4.
+
+Com a mesma semente, uma execução do IGA que para por iterações sem melhora
+dá o mesmo resultado em qualquer máquina. As que param pelo tempo dependem da
+velocidade da máquina.
+
+* Uso
+
+#+begin_src sh
+.venv/bin/python src/iga.py saida.sol --seed 125 < instances/jifc01.dat
+.venv/bin/python src/ilp.py saida.sol --time-limit 3600 --log run.log < instances/jifc01.dat
+.venv/bin/python src/check.py instances/jifc01.dat saida.sol
+#+end_src
+
+=src/iga.py --help= e =src/ilp.py --help= listam as opções (alpha, beta,
+modo de destruição, refill, critérios de parada, fortalecimentos, solução
+inicial).
+
+* Reproduzir
+
+Comandos que geram os dados do relatório, na ordem das seções. Rodam da raiz
+do repositório. As pastas em =results/= já contêm as saídas e os logs.
+
+** Modelo (Seção 2)
+
+#+begin_src sh
+# validação: forma compacta = forma literal = força bruta, 300 instâncias pequenas
+.venv/bin/python experiments/validate_ilp.py 300
+
+# solver nas 12 instâncias, 3600 s
+experiments/run_solver.sh 2026-12-12-tl3600 3600 6
+.venv/bin/python experiments/collect_solver.py 2026-12-12-tl3600
+
+# restrição de água literal
+experiments/run_solver.sh 2026-12-12-pairs-tl3600 3600 3 pairs "jifc01 jifc05 jifc09"
+experiments/run_pairs_large.sh 2026-12-12-pairs-large-tl3600 3600 40
+#+end_src
+
+** Calibração (Seção 4.2)
+
+#+begin_src sh
+# quanto cada modo de destruição remove
+.venv/bin/python experiments/destroy_fraction.py
+
+# grade completa: 3 modos x 6 alpha x 4 beta x refill, 3 instâncias, 2 sementes
+.venv/bin/python experiments/run_heuristic.py 2026-12-13-calibration-full calibration-full --parallel 8
+.venv/bin/python experiments/check_heuristic.py 2026-12-13-calibration-full
+.venv/bin/python analysis/calibration_full.py 2026-12-13-calibration-full
+Rscript analysis/calibration.R 2026-12-13-calibration-full
+
+# Variantes de alpha e beta
+.venv/bin/python experiments/run_heuristic.py 2026-12-12-variants variants --parallel 4 \
+    --configs 0.7:0.05:budget:1,0.9:0.05:budget:1:0.3:-,0.7:0.05:budget:1:-:0.3
+.venv/bin/python experiments/summarize_variants.py 2026-12-12-variants
+
+# leaves contra budget no experimento final
+experiments/run_leaves.sh
+.venv/bin/python analysis/compare_configs.py 2026-12-13-final-leaves 2026-12-12-final
+.venv/bin/python analysis/compare_configs.py 2026-12-13-final-t1200-leaves 2026-12-12-final-t1200-r2
+#+end_src
+
+** Experimento final (Seção 4.3)
+
+#+begin_src sh
+# IGA, 12 instâncias x 5 sementes, 1200 s ou 20000 iterações sem melhora
+.venv/bin/python experiments/run_heuristic.py 2026-12-12-final-t1200-r2 final --parallel 5 \
+    --configs 0.7:0.05:budget:1 --max-time 1200 --mni 20000
+.venv/bin/python experiments/check_heuristic.py 2026-12-12-final-t1200-r2
+
+# a mesma configuração com 60 s, e o IGA puro (alpha = 0)
+.venv/bin/python experiments/run_heuristic.py 2026-12-12-final final --parallel 6 \
+    --configs 0.7:0.05:budget:1
+.venv/bin/python experiments/run_heuristic.py 2026-12-13-final-alpha0 final --parallel 6 \
+    --configs 0:0.05:budget:1
+
+# tabela 3 e figuras
+Rscript analysis/results.R 2026-12-12-final-t1200-r2 2026-12-12-tl3600 2026-12-12-final
+#+end_src
+
+** Fortalecimento do modelo e solução inicial (Seção 4.4)
+
+#+begin_src sh
+# relaxação linear (tabela 4)
+.venv/bin/python experiments/root_bound.py --parallel 6
+.venv/bin/python analysis/root_bound_table.py 2026-12-12-final-t1200-r2
+
+# branch-and-bound por 600 s, modelo padrão e com os dois fortalecimentos
+I="jifc01 jifc05 jifc09 jifc02 jifc06 jifc10"
+experiments/run_solver.sh 2026-12-12-strength-base-tl600 600 6 compact "$I" ""
+experiments/run_solver.sh 2026-12-12-strength-tight-cuts-tl600 600 6 compact "$I" "--bigm tight --neighbor-cuts"
+
+# HiGHS por 3600 s partindo da melhor solução do IGA de 60 s
+.venv/bin/python experiments/best_iga_solutions.py 2026-12-12-final results/heuristic/2026-12-12-final-best
+experiments/run_solver.sh 2026-12-12-warm-iga-tl3600 3600 9 compact \
+    "jifc02 jifc03 jifc04 jifc06 jifc07 jifc08 jifc09 jifc11 jifc12" "" \
+    results/heuristic/2026-12-12-final-best
+#+end_src
+
+** Documentos
+
+#+begin_src sh
+# confere todos os números do relatório contra os dados
+.venv/bin/python experiments/verify_report.py
+
+(cd slides && python3 tabela_resultados.py 2026-12-12-final-t1200-r2)
+(cd report && latexmk -pdf relatorio.tex)
+(cd slides && latexmk -pdf apresentacao.tex)
+#+end_src

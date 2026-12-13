@@ -50,7 +50,7 @@ experiments/run_solver.sh 2026-12-12-tl3600 3600 6
 Rscript analysis/calibration.R 2026-12-13-calibration-full
 #    as duas melhores empatam: experimentos finais também com leaves
 #    (adapa, 8 em paralelo): 60 s, alpha 0, variantes e 1200 s
-experiments/rerun_leaves.sh
+experiments/run_leaves.sh
 .venv/bin/python analysis/compare_configs.py 2026-12-13-final-leaves 2026-12-12-final
 .venv/bin/python analysis/compare_configs.py 2026-12-13-final-t1200-leaves 2026-12-12-final-t1200-r2
 #    warm start com a melhor solução do leaves de 60 s (Mac M4)

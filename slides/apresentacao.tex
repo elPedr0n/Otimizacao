@@ -269,7 +269,7 @@
     \item HiGHS, 1 hora: prova o ótimo de 1 instância e supera o BKV em 3, todas com $n \le 1000$. Nas maiores, gaps de 11,87\% a mais de 100000\%
     \item IGA, 1200 s: 1,23\% do ótimo na jifc01, acima do BKV em 10 instâncias (média das sementes), melhor que o solver em 10
     \item modelo mais forte ($K - 1$ e corte de vizinhança) e solução inicial do IGA mudam pouco o HiGHS
-    \item o modo de destruição da proposta remove quase toda a solução. O \emph{refill} reduz o desvio em 68 de 72 configurações
+    \item o modo de destruição da proposta remove quase toda a solução. Ligar o \emph{refill} reduz o desvio em 68 das 72 combinações de modo, $\alpha$ e $\beta$
   \end{itemize}
 \end{frame}
 \begin{frame}{Referências}
@@ -496,14 +496,17 @@
       \textbf{Calibração}
       \begin{itemize}
         \item jifc01, jifc06, jifc11, sementes 125 e 625
-        \item grade completa: 3 modos, $\alpha$ de 0 a 0,9,
-              $\beta$ de 0,05 a 0,3, com e sem \emph{refill}
-        \item 144 configurações, 864 execuções
+        \item 3 modos: \emph{leaves}, \emph{budget}, \emph{subtree}
+        \item 6 valores de $\alpha$: 0, 0,1, 0,3, 0,5, 0,7, 0,9
+        \item 4 valores de $\beta$: 0,05, 0,1, 0,2, 0,3
+        \item com e sem \emph{refill} (2)
+        \item $3 \times 6 \times 4 \times 2 = 144$ configurações,
+              864 execuções
       \end{itemize}
       \vspace{2mm}
       \textbf{Experimento final (modelo e IGA)}
       \begin{itemize}
-        \item AMD Ryzen AI 7 350, 61 GB (também a calibração)
+        \item AMD Ryzen AI 7 350, 61 GB
         \item jifc01 a jifc12, $n$ de 500 a 2000
       \end{itemize}
     \end{column}

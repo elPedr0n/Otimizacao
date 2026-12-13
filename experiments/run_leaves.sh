@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Rerun of the config-dependent experiments with the full-grid best config
+# Final experiments of the leaves configuration with the full-grid best config
 # (leaves, alpha 0.5, beta 0.1, refill). Run on adapa, 8 parallel, 2026-12-13.
-# Usage (from the repo root): nohup experiments/rerun_leaves.sh > rerun-leaves.out 2>&1 &
+# Usage (from the repo root): nohup experiments/run_leaves.sh > run-leaves.out 2>&1 &
 set -e
 for r in 2026-12-13-final-leaves 2026-12-13-final-alpha0-leaves \
          2026-12-13-variants-leaves 2026-12-13-final-t1200-leaves; do

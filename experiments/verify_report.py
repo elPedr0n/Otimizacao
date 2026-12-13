@@ -716,8 +716,8 @@ m6 = open(R("results", "solver", "2026-12-12-strength-base-tl600",
             "machine.txt")).read()
 m7 = open(R("results", "solver", "2026-12-12-strength-tight-cuts-tl600",
             "machine.txt")).read()
-chk("4.4", "i5-12450H, doze execuções (6 + 6 iniciadas juntas); 15 GB só "
-    "em ANALISE_SOLVER.md", (m6.split()[0], m7.split()[0]),
+chk("4.4", "i5-12450H, doze execuções (6 + 6 iniciadas juntas); 15 GB informado "
+    "pelo Pedro (README.org)", (m6.split()[0], m7.split()[0]),
     "12450H" in m6 and m6.split()[0] == m7.split()[0] and
     "parallel 6" in m6 and "parallel 6" in m7)
 sp6 = {(json.load(open(p))["seed"], json.load(open(p))["time_limit"])
