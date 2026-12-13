@@ -164,3 +164,11 @@ experiments/run_solver.sh 2026-12-12-warm-iga-tl3600 3600 9 compact \
 (cd report && latexmk -pdf relatorio.tex)
 (cd slides && latexmk -pdf apresentacao.tex)
 #+end_src
+
+* Uso de IA
+
+Usamos modelos de IA agêntica de forma extensa, desde a criação dos scripts
+até como auxílio na redação do relatório. Eles implementaram o modelo e a
+heurística, executaram os experimentos e foram usados para testar ideias de
+forma mais rápida. Todo o conteúdo gerado foi revisado pelos autores, que são
+responsáveis por ele.
