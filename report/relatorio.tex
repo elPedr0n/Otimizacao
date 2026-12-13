@@ -57,17 +57,19 @@ Porto Alegre, RS
 
 \noindent
 Este trabalho trata do problema do Jardim Imperial das Flores
-Caprichosas (JIFC): escolher um conjunto conexo de setores que contenha
-o palácio e maximize o esplendor total, respeitando a capacidade do
-aqueduto no pior caso de dois setores em florescimento. Apresentamos um
-programa linear inteiro com fluxo para a conectividade e uma forma
-compacta da restrição de água, resolvido com o HiGHS, e um algoritmo
-guloso iterado com construção pela razão entre esplendor e água, busca
-local de inserção, troca e reposição e destruição sobre a árvore que
-mantém a solução conexa. Os dois métodos são avaliados nas 12 instâncias da
-disciplina. O solver prova o ótimo de uma instância e fica longe de boas
-soluções nas maiores; o IGA, em 60~s, supera o melhor valor conhecido em
-sete instâncias na média de cinco sementes.
+Caprichosas (JIFC), que consiste em escolher um conjunto conexo de
+setores, contendo o palácio, de esplendor total máximo, sem exceder a
+capacidade do aqueduto quando quaisquer dois setores cultivados florescem
+ao mesmo tempo. O problema é formulado como um programa linear inteiro,
+com fluxo para a conectividade e uma forma compacta da restrição de
+água, e resolvido com o HiGHS. Também propomos um algoritmo guloso
+iterado (IGA) que constrói soluções pela razão entre esplendor e consumo
+de água, aplica busca local com os movimentos \emph{add}, \emph{swap} e
+\emph{refill} e destrói
+partes da solução, mantendo-a conexa. Nas 12 instâncias da
+disciplina, o solver prova a otimalidade de uma instância e obtém
+soluções fracas nas maiores. O IGA, com 1200~s por execução, supera o
+melhor valor conhecido em dez instâncias na média de cinco sementes.
 
 \medskip
 \noindent\textbf{PALAVRAS CHAVE.} Programação inteira. Algoritmo guloso
@@ -77,18 +79,19 @@ iterado. Subgrafo conexo.
 \noindent\textbf{ABSTRACT}
 
 \noindent
-This work addresses the Imperial Garden of Capricious Flowers problem
-(JIFC): choose a connected set of sectors that contains the palace and
-maximizes total splendor, subject to the aqueduct capacity in the worst
-case of two blooming sectors. We present an integer linear program with
-flow-based connectivity and a compact form of the water constraint,
-solved with HiGHS, and an iterated greedy algorithm with construction
-by the ratio of splendor to water, insertion, swap and refill local search, and
-destruction over the tree that keeps the solution connected. Both
-methods are evaluated on the 12 course instances. The solver proves
-optimality for one instance and finds poor solutions for the largest
-ones; the IGA, in 60~s, improves on the best known value of seven
-instances on average over five seeds.
+This work studies the Imperial Garden of Capricious Flowers problem
+(JIFC), which consists of selecting a connected set of sectors that
+contains the palace and has maximum total splendor, without exceeding the
+aqueduct capacity when any two cultivated sectors bloom at the same time.
+We formulate it as an integer linear program with flow-based
+connectivity and a compact form of the water constraint, solved with
+HiGHS. We also propose an iterated greedy algorithm (IGA) that builds
+solutions by the ratio of splendor to water consumption, applies local
+search with the \emph{add}, \emph{swap} and \emph{refill} moves, and destroys parts of the
+solution while keeping it connected. On the 12 course instances, the
+solver proves optimality for one instance and finds weak solutions for
+the largest ones. The IGA, with 1200~s per run, exceeds the best known
+value of ten instances on average over five seeds.
 
 \medskip
 \noindent\textbf{KEYWORDS.} Integer programming. Iterated greedy
@@ -99,28 +102,26 @@ algorithm. Connected subgraph.
 
 O problema do Jardim Imperial das Flores Caprichosas (JIFC) foi proposto
 como trabalho da disciplina INF05010 \citep{ritt2026}. O jardim é
-dividido em setores ligados por portões, e um dos setores contém o
-palácio. Cada setor cultivado proporciona um esplendor e consome uma
-quantidade normal de água. Além disso, até dois setores cultivados
-podem entrar ao mesmo tempo em florescimento e consumir água adicional.
-Deve-se escolher um conjunto de setores que contenha o palácio, seja
-conexo pelos portões e cujo consumo no pior caso de florescimento não
-ultrapasse a capacidade $H$ do aqueduto, maximizando o esplendor total.
-Quando todos os setores são vizinhos entre si e não há consumo
-adicional, o problema é uma mochila binária.
+dividido em setores ligados por portões, e o palácio fica em um deles.
+Cada setor cultivado tem um esplendor e consome uma quantidade normal de
+água. Além disso, até dois setores cultivados podem florescer ao mesmo
+tempo e consumir água adicional. O objetivo é escolher um conjunto de
+setores conexo pelos portões, que contenha o palácio e cujo consumo no
+pior caso de florescimento não ultrapasse a capacidade $H$ do aqueduto,
+com esplendor total máximo. Se todos os setores forem vizinhos entre si
+e não houver consumo adicional, o problema se reduz à mochila binária.
 
 Formulamos o problema como um programa linear inteiro, resolvido com o
 HiGHS \citep{huangfu2018}, e implementamos um algoritmo guloso iterado
-(IGA), na linha de \citet{ruiz2007}. A Seção~\ref{sec:form} apresenta a
-formulação e a forma usada na implementação da restrição de água, a
-Seção~\ref{sec:iga} descreve o IGA, a Seção~\ref{sec:res} apresenta os
-experimentos nas 12 instâncias da disciplina e a Seção~\ref{sec:conc}
-conclui.
+(IGA) baseado em \citet{ruiz2007}. A Seção~\ref{sec:form} apresenta a
+formulação e a forma da restrição de água usada na implementação, a
+Seção~\ref{sec:iga} descreve o IGA, a Seção~\ref{sec:res} relata os
+experimentos e a Seção~\ref{sec:conc} apresenta as conclusões.
 
 %----------------------------------------------------------------------
 \section{Formulação}\label{sec:form}
 
-Setores $S = [n]$, com palácio $p \in S$; portões $E$ (arestas
+Setores $S = [n]$, com palácio $p \in S$, e portões $E$ (arestas
 $\{i,j\}$). Cada setor $i$ tem esplendor $e_i$, consumo normal de água
 $a_i$ e consumo extra no florescimento $f_i$ (todos $\ge 0$). $H$ é a
 capacidade do aqueduto. Como o fluxo tem sentido e os portões não, cada
@@ -157,7 +158,7 @@ normal dos setores cultivados e o consumo extra dos setores de $T$ que
 também são cultivados, já que $x_j = 0$ anula o termo $f_j$ dos não
 cultivados. Como $T$ percorre todos os pares de $S$, a restrição cobre
 todo $F \subseteq C$ com $|F| = 2$. Os casos $|F| \le 1$ são dominados,
-pois $f \ge 0$; para $n = 1$, o único conjunto é $T = \{p\}$.
+pois $f \ge 0$. Para $n = 1$, o único conjunto é $T = \{p\}$.
 
 \textbf{(\ref{eq:fluxo})} Exige que cada setor $i \ne p$ receba saldo
 líquido de fluxo igual a $x_i$: uma unidade se for cultivado, zero caso
@@ -185,13 +186,13 @@ $|C| - 1 \le n - 1$, e (\ref{eq:fluxo})--(\ref{eq:dom}) são satisfeitas.
 
 \subsection{Implementação da restrição de água}
 
-A restrição (\ref{eq:agua}) tem $n(n-1)/2$ linhas com até $n$
-coeficientes não nulos cada. Para $n = 2000$ são cerca de $2 \cdot
-10^6$ linhas e $4 \cdot 10^9$ coeficientes, o que torna o modelo
-inviável de construir. Na implementação usamos uma forma equivalente,
-com uma variável contínua $\lambda$, que faz o papel do segundo maior
-$f_i$ em $C$, e variáveis contínuas $\mu_i$, que medem o excesso de
-$f_i$ sobre $\lambda$:
+A restrição (\ref{eq:agua}) tem $n(n-1)/2$ linhas, cada uma com até $n$
+coeficientes não nulos. Para $n = 2000$ seriam cerca de $2 \cdot 10^6$
+linhas e $4 \cdot 10^9$ coeficientes, um modelo que não pode ser
+construído (os testes estão no fim desta seção). Por isso a
+implementação usa uma forma equivalente, com uma variável contínua
+$\lambda$, que faz o papel do segundo maior $f_i$ em $C$, e variáveis
+contínuas $\mu_i$, que medem quanto $f_i$ excede $\lambda$:
 %
 \begin{align}
   & \sum_{i \in S} a_i x_i + 2\lambda + \sum_{i \in S} \mu_i \le H \label{eq:aguac}\\
@@ -203,7 +204,7 @@ $f_i$ sobre $\lambda$:
 sejam $v_{(1)} \ge v_{(2)}$ os dois maiores valores entre os $v_i$. O
 maior lado esquerdo de (\ref{eq:agua}) sobre os pares $T$ é
 $\sum_i a_i x_i + v_{(1)} + v_{(2)}$. Por (\ref{eq:mu})--(\ref{eq:lamdom}),
-$\mu_i \ge \max(0, v_i - \lambda)$; usando essa desigualdade nos dois
+$\mu_i \ge \max(0, v_i - \lambda)$. Usando essa desigualdade nos dois
 índices de $v_{(1)}$ e $v_{(2)}$ e $\mu_i \ge 0$ nos demais,
 $2\lambda + \sum_i \mu_i \ge 2\lambda + (v_{(1)} - \lambda) + (v_{(2)} -
 \lambda) = v_{(1)} + v_{(2)}$. Logo toda solução de
@@ -215,30 +216,29 @@ $2\lambda + \sum_i \mu_i = v_{(1)} + v_{(2)}$, o que satisfaz
 (\ref{eq:aguac}). Para $n = 1$ vale o mesmo argumento com
 $v_{(2)} = 0$.
 
-O modelo implementado é (\ref{eq:obj})--(\ref{eq:palacio}),
-(\ref{eq:fluxo})--(\ref{eq:dom}) e
+O modelo implementado é composto por
+(\ref{eq:obj})--(\ref{eq:palacio}), (\ref{eq:fluxo})--(\ref{eq:dom}) e
 (\ref{eq:aguac})--(\ref{eq:lamdom}). Com $m = |E|$, ele tem $2n + 2m + 1$
 colunas ($n$ variáveis $x$, $2m$ variáveis $g$, $\lambda$ e $n$
 variáveis $\mu$) e $2n + 4m$ linhas ($n + 1$ de água, $n - 1$ de fluxo e
-$4m$ de capacidade). Na instância \texttt{jifc08} ($n = 2000$, $m = 15954$) são
-35909 colunas e 67816 linhas. Comparamos os ótimos do modelo compacto,
-do modelo com (\ref{eq:agua}) literal e de uma enumeração completa dos
-subconjuntos em 300 instâncias aleatórias com $n \le 11$ (script
-\texttt{experiments/validate\_ilp.py}, semente 125). Os três valores
-coincidiram em todas as instâncias.
+$4m$ de capacidade). Na instância \texttt{jifc08} ($n = 2000$,
+$m = 15954$) são 35909 colunas e 67816 linhas. Para validar a
+implementação, comparamos os ótimos do modelo compacto, do modelo com
+(\ref{eq:agua}) literal e da enumeração completa dos subconjuntos em 300
+instâncias aleatórias com $n \le 11$ (script
+\texttt{experiments/validate\_ilp.py}, semente 125), e os três valores
+coincidiram em todas.
 
 As duas formas também têm a mesma relaxação linear. Para $x$
-fracionário, o mínimo de $2\lambda + \sum_i \mu_i$ em
-(\ref{eq:mu})--(\ref{eq:lamdom}) é, por dualidade, o máximo de
-$\sum_i f_i x_i t_i$ com $\sum_i t_i \le 2$ e $0 \le t \le 1$. Esse
-poliedro tem vértices inteiros, ou seja, os pares $T$, então o máximo é
-o maior lado esquerdo de (\ref{eq:agua}). Assim, a diferença entre as
-formas é só o tamanho do modelo. Para medir o efeito, resolvemos as três
-instâncias com $n = 500$ também com (\ref{eq:agua}) literal, com os
-mesmos parâmetros da Seção~\ref{sec:res} (HiGHS, 1 thread, 3600~s,
-semente 125, mesma máquina). A carga da máquina não foi igual: o modelo
-compacto rodou com seis execuções em paralelo; o literal, com três,
-enquanto outras cinco execuções da heurística ocupavam a máquina. A Tabela~\ref{tab:literal} mostra o resultado.
+fracionário, o menor valor de $2\lambda + \sum_i \mu_i$ sujeito a
+(\ref{eq:mu})--(\ref{eq:lamdom}) é igual, por dualidade, ao maior valor
+de $\sum_i f_i x_i t_i$ com $\sum_i t_i \le 2$ e $0 \le t \le 1$. Como
+esse poliedro tem vértices inteiros, que correspondem aos pares $T$, o
+máximo coincide com o maior lado esquerdo de (\ref{eq:agua}). As formas
+diferem, portanto, apenas no tamanho. Para medir o efeito do tamanho,
+resolvemos também as três instâncias com $n = 500$ com (\ref{eq:agua})
+literal, com os parâmetros da Seção~\ref{sec:res} (HiGHS, 1 thread,
+3600~s, semente 125, mesma máquina). Os resultados estão na Tabela~\ref{tab:literal}.
 
 \begin{table}[ht]
 \centering
@@ -259,100 +259,123 @@ jifc09 & $62{,}4 \cdot 10^6$ & 44094 & 4,72 & 307 & 37924 & 45244 & 0,79 & 92412
 \end{tabular}
 \end{table}
 
-Com cerca de 1650 a 1700 vezes mais coeficientes, cada relaxação linear do
-modelo literal é muito mais cara, e o HiGHS explora de 68 a 367 vezes
-menos nós na mesma hora. Na \texttt{jifc05} ele termina só com o
-Palácio. Os valores das duas formas são compatíveis com a equivalência:
-nenhum valor encontrado por uma passa do limite superior da outra, e na
-\texttt{jifc01} os 87845 e o limite 90098 do modelo literal cercam o
-ótimo 88063 provado pelo compacto. A forma literal só é pior em
-desempenho, não em modelo.
-{\color{blue} Na Seção~\ref{sec:forte} testamos ainda dois
-fortalecimentos opcionais do modelo; os resultados principais usam o
-modelo descrito acima.}
+Os valores da Tabela~\ref{tab:literal} correspondem ao ponto em que o
+HiGHS parou após 3600~s, e não aos ótimos das duas formas, que são
+iguais. O modelo literal tem de 1646 a 1705 vezes mais coeficientes, de
+modo que cada relaxação linear demora mais e o solver explora de 68 a
+367 vezes menos nós no mesmo tempo. Com isso, ele termina com soluções e
+limites piores e, na \texttt{jifc05}, não passa da solução que contém
+apenas o palácio. Os números são coerentes com a equivalência, pois
+nenhum valor obtido com uma forma excede o limite superior da outra, e na
+\texttt{jifc01} a solução (87845) e o limite (90098) do modelo literal
+envolvem o ótimo 88063 provado com o modelo compacto. Nas 300 instâncias
+pequenas, resolvidas até a otimalidade, as duas formas sempre deram o
+mesmo valor.
+
+Nas instâncias maiores, a forma literal não pode ser usada. Rodamos as
+outras nove instâncias com (\ref{eq:agua}) literal, uma de cada vez, com
+os mesmos parâmetros e limite de 40~GB de memória virtual por processo,
+em uma máquina de 61~GB. Com $n = 1000$ (\texttt{jifc02},
+\texttt{jifc06} e \texttt{jifc10}), o modelo tem de 526 mil a 532 mil linhas
+e $5{,}0 \cdot 10^8$ coeficientes e leva de 45~s a 50~s para ser
+montado, mas o pré-processamento do HiGHS ocupa a hora inteira, e ao fim
+dos 3600~s não há solução, limite nem nó explorado. Com $n \ge 1500$, a
+montagem esgota a memória em cerca de 26~s (\texttt{MemoryError}) nas
+seis instâncias. Todos os resultados do solver neste trabalho usam,
+portanto, a forma compacta, sem os dois fortalecimentos opcionais
+testados na Seção~\ref{sec:forte}.
 
 %----------------------------------------------------------------------
 \section{Descrição da solução}\label{sec:iga}
 
 O IGA alterna destruição parcial e reconstrução gulosa de uma solução
-\citep{ruiz2007}. A seguir descrevemos cada componente como
-implementado. O Algoritmo~\ref{alg:iga} resume o método.
+\citep{ruiz2007}. Esta seção descreve cada componente da implementação,
+e o Algoritmo~\ref{alg:iga} resume o método.
 
 \subsection{Representação}
 
-Uma solução é o conjunto $C$ de setores cultivados. Para manter $C$
-conexo sem percorrer o grafo, cada setor de $C \setminus \{p\}$ guarda
-um pai, vizinho dele em $C$, o que forma uma árvore geradora de $C$
-enraizada em $p$. Ao inserir um setor, o pai é qualquer vizinho dele já
-em $C$. Mantemos também, para cada setor $j$, o número $c_j$ de vizinhos
-em $C$; a fronteira, formada pelos setores fora de $C$ com $c_j > 0$; a
-soma $\sum_{i \in C} a_i$; e os dois maiores valores $f^1 \ge f^2$ de
-$f_i$ em $C$. Como $f \ge 0$, o pior caso de florescimento é o dos dois
-maiores $f_i$, e o consumo $w(C) = \sum_{i \in C} a_i + f^1 + f^2$ é
-exato. A inserção de $j$ atualiza essas estruturas em tempo
-proporcional ao grau de $j$; a remoção recalcula $f^1$ e $f^2$ em
-$O(n)$.
+Uma solução é representada pelo conjunto $C$ de setores cultivados.
+Para manter $C$ conexo sem percorrer o grafo, cada setor de
+$C \setminus \{p\}$ guarda um pai, que é um vizinho seu em $C$, de modo
+que os pais formam uma árvore geradora de $C$ enraizada em $p$. Quando
+um setor é inserido, seu pai é o primeiro vizinho já em $C$ na lista de
+adjacência. Além da árvore, mantemos para cada setor $j$ o número $c_j$
+de vizinhos em $C$, a fronteira (setores fora de $C$ com $c_j > 0$), a
+soma $\sum_{i \in C} a_i$ e os dois maiores valores $f^1 \ge f^2$ de
+$f_i$ em $C$. Como $f \ge 0$, o pior caso de florescimento corresponde
+aos dois maiores $f_i$, e o consumo $w(C) = \sum_{i \in C} a_i + f^1 +
+f^2$ é calculado de forma exata. A inserção de $j$ atualiza essas
+estruturas em tempo proporcional ao grau de $j$, e a remoção recalcula
+$f^1$ e $f^2$ em $O(n)$.
 
 \subsection{Construção gulosa}
 
-A partir de uma solução parcial, cada passo considera os setores $j$ da
-fronteira que cabem, isto é, com $w(C) + \Delta_j \le H$, onde
-$\Delta_j = w(C \cup \{j\}) - w(C)$ é a água extra que $j$ custa. A
+A cada passo, a construção considera os setores $j$ da fronteira que
+cabem na capacidade, isto é, com $w(C) + \Delta_j \le H$, em que
+$\Delta_j = w(C \cup \{j\}) - w(C)$ é o consumo adicional de $j$. A
 razão de $j$ é $r_j = e_j / \Delta_j$, com $r_j = \infty$ quando
-$\Delta_j = 0$. Com $\alpha = 0$ entra o setor de maior razão. Com
-$\alpha > 0$ entra um setor sorteado da lista restrita
-$\{j : r_j \ge r_{\max} - \alpha (r_{\max} - r_{\min})\}$; se
-$r_{\max} = \infty$, a lista contém só os setores de razão infinita. A
-construção termina quando nenhum setor da fronteira cabe. Cada passo
-percorre a fronteira em $O(n)$. A solução inicial é a construção a
-partir de $\{p\}$ com $\alpha = 0$; seu valor é o SI das tabelas.
+$\Delta_j = 0$. Com $\alpha = 0$, entra o setor de maior razão. Com
+$\alpha > 0$, entra um setor sorteado da lista restrita
+$\{j : r_j \ge r_{\max} - \alpha (r_{\max} - r_{\min})\}$. Se
+$r_{\max} = \infty$, a lista contém apenas os setores de razão infinita.
+A construção termina quando nenhum setor da fronteira cabe, e cada passo
+percorre a fronteira em $O(n)$. A solução inicial é obtida pela
+construção a partir de $\{p\}$ com $\alpha = 0$, e seu valor é a solução inicial (SI) das
+tabelas.
 
 \subsection{Busca local}
 
-A busca local usa três movimentos. A inserção é a construção com
-$\alpha = 0$, que preenche a água restante. A troca remove uma folha
+A busca local usa três movimentos. O \emph{add} é a construção com
+$\alpha = 0$ e preenche a água restante. O \emph{swap} remove uma folha
 $i \ne p$ da árvore e insere o setor $j$ da fronteira de maior
-esplendor tal que $e_j > e_i$, $j$ tem vizinho em $C \setminus \{i\}$ e
-$w(C \setminus \{i\} \cup \{j\}) \le H$. As folhas são examinadas em
-ordem aleatória e a primeira folha com troca válida é usada. Remover uma
-folha não desconecta $C$. Após cada troca aplica-se a inserção. Quando
-não há troca, a reposição remove uma folha $i \ne p$, aplica a inserção
-e mantém o resultado se o esplendor aumentou; caso contrário, desfaz as
-inserções e devolve $i$. Também aqui as folhas são examinadas em ordem
-aleatória e vale a primeira que melhora. A reposição permite trocar um
-setor de $f_i$ alto, que eleva $f^1 + f^2$, por vários setores que
-juntos valem mais, o que a troca não faz. A busca termina quando nenhum
-dos movimentos melhora a solução; como cada movimento aceito aumenta o
-esplendor, o processo é finito.
+esplendor que satisfaz $e_j > e_i$, tem vizinho em $C \setminus \{i\}$ e
+cabe na capacidade, isto é, $w(C \setminus \{i\} \cup \{j\}) \le H$.
+Como remover uma folha não desconecta $C$, o \emph{swap} preserva a
+conexidade. As folhas são examinadas em ordem aleatória, a primeira com
+\emph{swap} válido é usada e, depois de cada \emph{swap}, aplica-se
+novamente o \emph{add}. Quando não há \emph{swap} possível, o \emph{refill} remove uma
+folha $i \ne p$, aplica o \emph{add} e mantém o resultado se o esplendor
+aumentou. Caso contrário, desfaz as inserções e devolve $i$. Também
+nesse caso as folhas são examinadas em ordem aleatória, e vale a
+primeira que melhora. O \emph{refill} pode substituir um setor de $f_i$
+alto, que eleva $f^1 + f^2$, por vários setores de valor total maior, o
+que o \emph{swap}, por inserir um único setor, não faz. A busca termina quando
+nenhum movimento melhora a solução, o que acontece em um número finito
+de passos, já que cada movimento aceito aumenta o esplendor.
 
 \subsection{Destruição}
 
-Seja $k = \lceil \beta (|C| - 1) \rceil$. Implementamos três modos. No
-modo \emph{folhas}, removemos exatamente $k$ setores, um de cada vez,
-sorteando uma folha da árvore; o pai de uma folha removida pode virar
-folha. No modo \emph{$k$ subárvores}, que é o descrito na proposta,
-sorteamos $k$ setores e removemos cada um com toda a sua subárvore, o
-que pode remover muito mais que $k$ setores. No modo \emph{subárvores até $k$},
-removemos setores sorteados com suas subárvores até que pelo menos $k$
-setores tenham saído. Nos três modos o palácio fica e o que resta da
-árvore continua enraizado em $p$, logo $C$ continua conexo.
+Seja $k = \lceil \beta (|C| - 1) \rceil$. Implementamos três modos de
+destruição. No modo \emph{leaves}, removemos exatamente $k$ setores, um
+de cada vez, sorteando a cada vez uma folha da árvore. Quando uma folha
+sai, seu pai pode se tornar folha. No modo \emph{subtree},
+descrito na proposta, sorteamos $k$ setores e removemos cada um com toda
+a sua subárvore, o que pode retirar muito mais que $k$ setores. No modo
+\emph{budget}, removemos setores sorteados com suas
+subárvores até que pelo menos $k$ setores tenham saído. Em todos os
+modos o palácio permanece e o restante da árvore continua enraizado em
+$p$, de modo que $C$ continua conexo.
 
 \subsection{Reconstrução, aceitação e parada}
 
-Após a destruição, a solução é reconstruída com a construção gulosa
-com parâmetro $\alpha$ e melhorada pela busca local. A nova solução
+Depois da destruição, a solução é reconstruída pela construção com
+parâmetro $\alpha$ e melhorada pela busca local. A nova solução
 substitui a atual se não for pior, e a melhor solução encontrada é
-guardada à parte. O método para após 60~s ou após 1000 iterações
-seguidas sem melhorar a melhor solução. Os parâmetros $\alpha$,
-$\beta$, o modo de destruição, os dois critérios de parada e a semente
-são definidos pela linha de comando.
+guardada à parte. O método para quando atinge um tempo limite ou um
+número de iterações seguidas sem melhora da melhor solução. Os valores
+padrão do programa, usados na calibração, são 60~s e 1000 iterações, e o
+experimento final usou 1200~s e 20000 iterações. Os parâmetros $\alpha$
+e $\beta$, o modo de destruição, os critérios de parada e a semente são
+definidos na linha de comando.
 
 \begin{algorithm}[ht]
-\caption{IGA para o JIFC.}\label{alg:iga}
+\caption{IGA para o JIFC. $T_{\max}$ e $N_{\max}$ são os limites de tempo e de iterações sem melhora.}\label{alg:iga}
 \begin{algorithmic}[1]
-\State $C \gets \textsc{Construir}(\{p\}, 0)$; \ $SI \gets e(C)$
-\State $C \gets \textsc{BuscaLocal}(C)$; \ $C^* \gets C$
-\While{tempo $< 60$~s \textbf{e} iterações sem melhora $< 1000$}
+\State $C \gets \textsc{Construir}(\{p\}, 0)$
+\State $SI \gets e(C)$
+\State $C \gets \textsc{BuscaLocal}(C)$
+\State $C^* \gets C$
+\While{tempo $< T_{\max}$ \textbf{e} iterações sem melhora $< N_{\max}$}
   \State $C' \gets \textsc{Destruir}(C, \beta)$
   \State $C' \gets \textsc{BuscaLocal}(\textsc{Construir}(C', \alpha))$
   \If{$e(C') > e(C^*)$} $C^* \gets C'$ \EndIf
@@ -365,59 +388,81 @@ são definidos pela linha de comando.
 \subsection{Escolha dos parâmetros}
 
 A configuração usada nos experimentos finais é a de menor desvio médio
-na calibração da Seção~\ref{sec:calib}: destruição por subárvores até
-$k$, $\beta = 0{,}05$, $\alpha = 0{,}7$ e busca local com reposição. Esses
-são os valores padrão do programa, e $\alpha$ e $\beta$ ficam fixos
-durante toda a execução (variá-los não melhorou o resultado,
-Seção~\ref{sec:calib}).
+na calibração (Seção~\ref{sec:calib}): destruição \emph{budget},
+$\beta = 0{,}05$, $\alpha = 0{,}7$ e busca local com \emph{refill}.
+Esses são os valores padrão do programa. Os parâmetros $\alpha$ e
+$\beta$ ficam fixos durante toda a execução, já que variá-los não
+melhorou os resultados (Seção~\ref{sec:calib}).
 
 %----------------------------------------------------------------------
 \section{Resultados e análise}\label{sec:res}
 
-\subsection{Instâncias e ambiente}
+\subsection{Instâncias e ambiente}\label{sec:amb}
 
 Usamos as 12 instâncias da disciplina (\texttt{jifc01} a
 \texttt{jifc12}), com $n$ entre 500 e 2000 setores e $m$ entre 2802 e
-15954 portões; em todas o palácio é o setor 1. O modelo foi resolvido
-com o HiGHS 1.16.1 pela interface em Python, com 1 thread, limite de
+15954 portões. Em todas, o palácio é o setor 1. O modelo foi resolvido
+com o HiGHS 1.16.1, pela interface em Python, com 1 thread, limite de
 3600~s, gap relativo alvo zero e semente 125, em uma máquina com
-processador AMD Ryzen AI 7 350 (8 núcleos físicos) e 61~GB de memória,
-com seis execuções simultâneas. O IGA foi implementado em Python 3.13. O
-experimento final rodou na mesma máquina, também com seis execuções
-simultâneas, e a calibração rodou em um Apple M4 com quatro execuções
-simultâneas. As sementes são 125, 625, 3125, 15625 e 78125 (125 seguida
-de potências de 5). Com a mesma semente, uma execução que termina pelo
-critério de iterações é idêntica nas duas máquinas; as que terminam
-pelos 60~s dependem da velocidade da máquina. Toda solução foi verificada pelo
-programa \texttt{src/check.py}, que testa a conectividade por busca em
-largura e a restrição de água por enumeração de todos os $F \subseteq
-C$ com $|F| \le 2$. Como o problema é de maximização, a melhoria é
-$100(SF - SI)/SI$, o desvio é $100(BKV - SF)/BKV$ e o gap do solver é
-$100(LS - z)/z$, com $LS$ o melhor limite e $z$ o valor da melhor
-solução.
+processador AMD Ryzen AI 7 350 (8 núcleos físicos) e 61~GB de memória.
+O IGA foi implementado em Python 3.13. O
+experimento final rodou na mesma máquina, com limite de 1200~s e 20000 iterações sem melhora, mantendo a
+proporção dos 60~s e 1000 iterações da calibração. Para comparação, usamos
+também uma rodada anterior com 60~s e 1000 iterações. A calibração rodou em
+um Apple M4. As sementes são 125, 625, 3125, 15625 e 78125, isto é, 125
+seguida de potências de 5. Com a mesma semente, uma execução que termina
+pelo critério de iterações é idêntica nas duas máquinas, enquanto as que
+terminam pelo tempo dependem da velocidade da máquina.
+
+Todas as soluções foram verificadas pelo programa \texttt{src/check.py},
+que testa a conectividade por busca em largura e a restrição de água
+pela enumeração de todos os $F \subseteq C$ com $|F| \le 2$.
+
+Nas tabelas, SI (solução inicial) é o esplendor da construção gulosa
+inicial do IGA, SF (solução final) é o esplendor da melhor solução
+encontrada pelo IGA e BKV (\emph{best known value}) é o melhor valor
+conhecido de cada instância, publicado na página da disciplina
+\citep{ritt2026}. Como o problema é de maximização, definimos a melhoria como
+$100(SF - SI)/SI$, o desvio como $100(BKV - SF)/BKV$ e o gap do solver
+como $100(LS - z)/z$, em que $LS$ é o melhor limite e $z$ o valor da
+melhor solução.
 
 \subsection{Calibração}\label{sec:calib}
 
-Quanto cada modo de destruição remove de fato? Medimos 300 destruições
-de uma mesma solução da \texttt{jifc01} (construção e busca local,
-semente 125) para cada modo e $\beta$. Com $\beta = 0{,}3$, o modo da
-proposta (subárvores) remove em média 92\% de $C$, e com
-$\beta = 0{,}05$ ainda remove 52\%, porque a árvore de pais é profunda.
-O modo de subárvores até $k$ remove de 24\% a 50\%, e o modo de folhas
-remove exatamente $k$ setores. Com o modo da proposta, cada iteração é
-quase uma nova construção, o que motivou os outros dois modos.
+Antes da calibração, medimos quanto cada modo de destruição remove de
+fato, com 300 destruições de uma mesma solução da \texttt{jifc01}
+(construção e busca local, semente 125) para cada modo e cada $\beta$.
+Com $\beta = 0{,}3$, o modo da proposta (\emph{subtree}) remove em média
+92\% de $C$, e com $\beta = 0{,}05$ ainda remove 52\%, porque a árvore
+de pais é profunda. O modo \emph{budget} remove de 24\% a 50\%, e o
+modo \emph{leaves} remove exatamente $k$ setores. Com o modo da proposta, cada
+iteração equivale quase a uma nova construção, o que motivou os outros
+dois modos.
 
-A calibração foi feita em três rodadas nas instâncias \texttt{jifc01},
-\texttt{jifc06} e \texttt{jifc11} ($n$ = 500, 1000 e 1500), com as sementes
-125 e 625 e os critérios de parada da Seção~\ref{sec:iga}, ou seja,
-seis execuções por configuração. A primeira rodada testou
-$\alpha \in \{0; 0{,}1; 0{,}3\}$, $\beta \in \{0{,}05; 0{,}1; 0{,}2;
-0{,}3\}$ e os três modos, sem reposição. O melhor $\alpha$ foi o maior
-da grade, então a segunda rodada estendeu $\alpha$ para 0,5 e 0,7 e
-testou a reposição nos modos de folhas e de subárvores até $k$, com
-$\beta \le 0{,}2$. A terceira testou $\alpha = 0{,}9$ nas melhores
-combinações. A Figura~\ref{fig:calib} mostra o desvio médio do BKV de
-cada configuração e a Tabela~\ref{tab:calib}, as oito melhores.
+A calibração escolhe o modo de destruição, os valores de $\alpha$ e
+$\beta$ e o uso do \emph{refill}. Todas as configurações são avaliadas
+com o mesmo desenho: as instâncias \texttt{jifc01}, \texttt{jifc06} e
+\texttt{jifc11}, uma de cada tamanho até $n = 1500$, as sementes 125 e
+625 e os critérios de parada padrão (60~s ou 1000 iterações sem
+melhora), o que dá seis execuções por configuração. A medida de
+qualidade é o desvio médio do BKV nessas seis execuções, e escolhemos a
+configuração de menor desvio. Uma grade completa com todos os valores
+testados (3 modos, 6 valores de $\alpha$, 4 de $\beta$, com e sem
+\emph{refill}) teria 144 configurações, cerca de 14 horas de execução.
+Por isso a busca foi feita em rodadas. A primeira usa uma grade grossa,
+e cada rodada seguinte estende a grade na direção em que a melhor
+configuração ficou na borda, sem repetir o que já foi testado.
+
+A primeira rodada testou $\alpha$ igual a 0, 0,1 ou 0,3, $\beta$ igual a
+0,05, 0,1, 0,2 ou 0,3 e os três modos, sem \emph{refill}. Como o melhor
+$\alpha$ foi o maior da grade, a segunda rodada estendeu $\alpha$ para
+0,5 e 0,7 e testou o \emph{refill} nos três modos, com
+$\beta \le 0{,}2$. A melhor configuração da segunda rodada voltou a ter
+o maior $\alpha$ da grade (0,7), então a terceira testou
+$\alpha = 0{,}9$ nas melhores combinações de modo e $\beta$
+(\emph{leaves} e \emph{budget} com \emph{refill} e $\beta$ igual a 0,05
+ou 0,1). A Figura~\ref{fig:calib} mostra o desvio médio do BKV de cada
+configuração, e a Tabela~\ref{tab:calib} lista as oito melhores.
 
 \begin{figure}[ht]
 \centering
@@ -425,7 +470,8 @@ cada configuração e a Tabela~\ref{tab:calib}, as oito melhores.
 \includegraphics[width=\textwidth]{figures/calibracao.pdf}}{%
 \todo{figures/calibracao.pdf}}
 \caption{Desvio médio do BKV na calibração (\texttt{jifc01},
-\texttt{jifc06} e \texttt{jifc11}, sementes 125 e 625).}
+\texttt{jifc06} e \texttt{jifc11}, sementes 125 e 625). Menor é
+melhor. O círculo preto marca a melhor configuração.}
 \label{fig:calib}
 \end{figure}
 
@@ -437,115 +483,155 @@ execuções).}\label{tab:calib}
 \todo{tables/calibration.tex}}
 \end{table}
 
-Sem reposição, $\alpha = 0$ é a pior escolha em 10 das 12 combinações
-de modo e $\beta$, e $\alpha = 0{,}3$ é a melhor em 9 delas; o melhor
-resultado, 0,50\%, vem do modo de folhas com $\alpha = 0{,}3$ e
-$\beta = 0{,}1$. A reposição reduz o desvio em 17 dos 18 pares de
-configurações testados com e sem ela, e as 12 melhores configurações a
-usam. A melhor foi subárvores até $k$ com $\alpha = 0{,}7$,
-$\beta = 0{,}05$ e reposição, com 0,04\%. A diferença para as seguintes
-(0,09\% e 0,17\%) é menor que a variação entre as duas sementes de uma
-mesma instância nas oito melhores configurações (0,37 ponto percentual
-em média, até 1,39). A calibração separa os grupos (com ou sem
-reposição, $\alpha$ pequeno ou grande), mas não as melhores
+Na primeira rodada, $\alpha = 0$ foi a pior escolha em 11 das 12
+combinações de modo e $\beta$, e $\alpha = 0{,}3$ foi a melhor em 9
+delas. O melhor
+resultado sem \emph{refill}, 0,50\%, veio do modo \emph{leaves} com
+$\alpha = 0{,}3$ e $\beta = 0{,}1$. O \emph{refill} reduziu o desvio em 26
+dos 27 pares de configurações testados com e sem ele, e as 13 melhores
+configurações o usam. No \emph{subtree}, a melhor configuração com
+\emph{refill} ($\alpha = 0{,}3$, $\beta = 0{,}05$) teve desvio de
+0,69\% e ficou na 25ª posição entre as 85 testadas. A melhor configuração foi \emph{budget} com
+$\alpha = 0{,}7$, $\beta = 0{,}05$ e \emph{refill}, com desvio de 0,04\%. A
+diferença para as duas seguintes (0,09\% e 0,17\%) é menor que a
+variação entre as duas sementes de uma mesma instância nas oito melhores
+configurações, que foi de 0,37 ponto percentual em média e chegou a
+1,39. A calibração distingue os grupos de configurações (com ou sem
+\emph{refill}, $\alpha$ pequeno ou grande), mas não separa as melhores
 configurações entre si.
 
-\textbf{Parâmetros variáveis.} Também testamos se valia a pena variar
-$\alpha$ ou $\beta$ durante a execução, em vez de mantê-los fixos.
-Na variante (a), $\alpha$ cai linearmente de 0,9 para 0,3 ao longo
-do tempo limite, para diversificar no início e intensificar no fim. Na
+Também testamos variar $\alpha$ ou $\beta$ durante a execução. Na
+variante (a), $\alpha$ cai linearmente de 0,9 para 0,3 ao longo do
+tempo limite, para diversificar no início e intensificar no fim. Na
 variante (b), $\beta$ dobra a cada 200 iterações seguidas sem melhora,
-até 0,3, e volta a 0,05 quando a melhor solução melhora, para
-destruir mais quando a busca estagna. As duas foram comparadas com a
-configuração escolhida nas mesmas instâncias e sementes (seis execuções
-cada, script \texttt{experiments/summarize\_variants.py}). Os desvios
-médios do BKV foram 0,00\% com parâmetros fixos, 0,03\% na variante
-(b) e 0,14\% na variante (a). A variante (a) foi pior em 5 das 6
-execuções; a (b) empatou em 3 e foi pior nas outras 3, e na
-\texttt{jifc11}, com cerca de 470 iterações em 60~s, quase não chega a
-aumentar $\beta$. As diferenças são menores que a variação entre
-sementes, então o teste não mostra que as variantes são piores, apenas
-que não melhoram. Mantivemos $\alpha$ e $\beta$ fixos.
+até 0,3, e volta a 0,05 quando a melhor solução melhora, de modo a
+destruir mais quando a busca estagna. As duas variantes foram comparadas
+com a configuração escolhida nas mesmas instâncias e sementes, com seis
+execuções cada (script \texttt{experiments/summarize\_variants.py}). O
+desvio médio do BKV foi de 0,00\% com parâmetros fixos, 0,03\% na
+variante (b) e 0,14\% na variante (a). A variante (a) foi pior em 5 das
+6 execuções, e a (b) empatou em 3 e foi pior nas outras 3. Na
+\texttt{jifc11}, que faz cerca de 470 iterações em 60~s, a variante (b)
+quase não chega a aumentar $\beta$. Como as diferenças são menores que a
+variação entre sementes, o teste não indica que as variantes sejam
+piores, apenas que não trazem ganho, e por isso mantivemos $\alpha$ e
+$\beta$ fixos.
 
 
 \subsection{Resultados finais}
 
-A Tabela~\ref{tab:res} traz, para cada instância, os valores do IGA
-nas cinco sementes e os do HiGHS. SI, SF médio, melhoria, desvio e
-tempo do IGA são médias das cinco execuções; os valores em negrito são
-os melhores entre o IGA e o solver.
+A Tabela~\ref{tab:res} apresenta, para cada instância, os resultados do
+IGA nas cinco sementes e os do HiGHS. SI, SF médio, melhoria (Melh.),
+desvio (Desv.) e tempo do IGA são médias das cinco execuções, e os
+valores em negrito são os melhores entre o IGA e o solver. A melhoria
+compara a solução final com a inicial do IGA, e o desvio compara a
+solução final com o BKV, ambos como definidos na
+Seção~\ref{sec:amb}. Um desvio negativo indica que o IGA superou o BKV.
+Nas colunas do HiGHS, Valor é a melhor solução encontrada, Limite é o
+limite superior do solver, que não corresponde a uma solução, e Gap é a
+distância relativa entre os dois.
 
 \begin{table}[ht]
 \centering
-\caption{Resultados do IGA (5 sementes, 60~s) e do HiGHS (3600~s). Desvio
-negativo indica valor acima do BKV.}\label{tab:res}
+\caption{Resultados do IGA (5 sementes, 1200~s) e do HiGHS (3600~s).}\label{tab:res}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \IfFileExists{tables/results.tex}{\input{tables/results.tex}}{%
 \todo{tables/results.tex}}
 \end{table}
 
-Até onde o solver chega em uma hora? Ele prova o ótimo apenas da
-\texttt{jifc01}, em 833~s, e o valor ótimo é igual ao BKV, o que indica
-que o nosso modelo da regra da água é o mesmo usado para os BKVs. Nas
-instâncias com $n \le 1000$ restantes o gap fica entre 0,79\% e 15,86\%,
-e em três delas (\texttt{jifc02}, \texttt{jifc05} e \texttt{jifc10}) o
-solver encontra soluções melhores que o BKV. Com $n \ge 1500$ o
-desempenho cai: na \texttt{jifc03} o gap é de 11,87\% e a solução fica
-2,86\% abaixo do BKV, na \texttt{jifc04} o gap é de 161\%, e nas instâncias
+Em uma hora, o solver prova a otimalidade apenas da \texttt{jifc01}, em
+833~s, com valor igual ao BKV, o que indica que nosso modelo da regra da
+água coincide com o usado no cálculo dos BKVs. Nas demais instâncias com
+$n \le 1000$, o gap fica entre 0,79\% e 15,86\%, e em três delas
+(\texttt{jifc02}, \texttt{jifc05} e \texttt{jifc10}) o solver encontra
+soluções melhores que o BKV. Com $n \ge 1500$ o desempenho piora. Na
+\texttt{jifc03} o gap é de 11,87\% e a solução fica 2,86\% abaixo do
+BKV, na \texttt{jifc04} o gap é de 161\%, e nas instâncias
 \texttt{jifc07}, \texttt{jifc08}, \texttt{jifc11} e \texttt{jifc12} o
 HiGHS explora entre 184 e 2062 nós e encontra apenas soluções com
-esplendor de até 377.
+esplendor de no máximo 377.
 
-Quanto o IGA melhora a solução inicial e quão perto chega do BKV? A
-melhoria média de SF sobre SI é de 7,55\%, de 2,08\% na \texttt{jifc09}
-a 12,11\% na \texttt{jifc04}. A média das cinco sementes supera o BKV
-em sete instâncias e a melhor semente, em nove; o desvio médio é de
-$-1{,}50$\%. Na \texttt{jifc01}, cujo ótimo é conhecido, o IGA fica
-1,33\% abaixo dele na média e 1,04\% na melhor semente. Todas as 60
+A melhoria média de SF sobre SI é de 8,82\%, variando de 2,35\% na
+\texttt{jifc09} a 14,27\% na \texttt{jifc08}. Chamamos de melhor
+semente a execução de maior SF entre as cinco de cada instância. Ela
+varia de instância para instância, e nenhuma semente se destaca: 125,
+625 e 15625 dão o melhor resultado em três instâncias cada, 78125 em
+duas e 3125 em uma. O desvio médio é de $-2{,}69$\%. A média das cinco
+sementes supera o BKV em dez instâncias, todas menos a \texttt{jifc01}
+e a \texttt{jifc10}, e a melhor semente supera em onze, todas menos a
+\texttt{jifc01}. Nessa instância o BKV é o ótimo, provado pelo solver,
+e portanto não pode ser superado. O IGA fica 1,23\% abaixo dele na
+média e 1,03\% na melhor semente. As 60
 soluções foram confirmadas pelo verificador, e todos os valores do IGA
-ficam abaixo do limite superior do solver; a distância da melhor
-semente ao limite, que limita a distância ao ótimo, vai de 0,48\%
-(\texttt{jifc09}) a 8,10\% (\texttt{jifc08}).
+ficam abaixo do limite superior do solver. A distância da melhor semente
+a esse limite, que limita a distância ao ótimo, vai de 0,33\%
+(\texttt{jifc09}) a 7,05\% (\texttt{jifc04}).
 
-Como os dois métodos se comparam? A melhor semente do IGA é melhor que
-a solução do solver em nove instâncias, usando 60~s contra 3600~s. O
-solver vence nas instâncias \texttt{jifc01}, \texttt{jifc05} e
-\texttt{jifc10}, todas com $n \le 1000$. A Figura~\ref{fig:desvio}
-mostra o desvio do BKV de cada execução.
+A melhor semente do IGA supera a solução do solver em dez instâncias,
+com 1200~s contra 3600~s. O solver vence apenas na \texttt{jifc01} e na
+\texttt{jifc05}, ambas com $n = 500$. A Figura~\ref{fig:desvio} mostra o
+desvio do BKV de cada execução, inclusive da rodada de 60~s.
 
 \begin{figure}[ht]
 \centering
 \IfFileExists{figures/desvio.pdf}{%
 \includegraphics[width=\textwidth]{figures/desvio.pdf}}{%
 \todo{figures/desvio.pdf}}
-\caption{Desvio do BKV por instância. Valores do HiGHS acima de 12\%
-aparecem no topo, com o valor escrito.}
+\caption{Desvio do BKV por instância. As setas indicam desvios do HiGHS
+fora da escala, com o valor real acima. Em 100\%, o HiGHS só encontrou
+o palácio.}
 \label{fig:desvio}
 \end{figure}
 
-O tempo é um limite para o IGA? Em 52 das 60 execuções a parada foi
-pelos 60~s; o critério de 1000 iterações sem melhora só foi atingido
-nas instâncias com $n = 500$ (oito execuções). A Figura~\ref{fig:conv} mostra a
-evolução da melhor solução em seis instâncias: com $n = 500$ a melhor
-solução é encontrada, em média, entre 18~s e 38~s, enquanto com
-$n = 2000$ ainda há melhorias
-perto de 60~s (na \texttt{jifc08} a melhor solução foi encontrada, em
-média, aos 56,9~s), o que sugere ganho com mais tempo ou com uma
-implementação mais rápida.
+Com 60~s, a média das sementes superava o BKV em sete instâncias, a
+melhor semente vencia o solver em nove e o desvio médio era de
+$-1{,}50$\%. Com 1200~s, o desvio médio cai 1,19 ponto percentual. O
+ganho é maior nas instâncias com $n \ge 1500$, de 0,69 a 2,75 pontos, e
+menor nas instâncias com $n = 500$, de 0,09 a 1,17 pontos. Nas três
+instâncias com $n = 500$ (\texttt{jifc01}, \texttt{jifc05} e
+\texttt{jifc09}, 15 execuções), 14 execuções pararam pelas 20000 iterações sem melhora, antes do
+tempo limite. Na \texttt{jifc01}, a melhor solução é encontrada, em
+média, aos 163~s, e o desvio do ótimo cai apenas de 1,33\% para 1,23\%,
+porque o IGA fica preso em um ótimo local. Comparada à solução ótima, a
+melhor solução da rodada de 60~s gasta mais água com os dois maiores $f$
+e tem 4 setores a menos. Para chegar ao ótimo, seria preciso incluir 19
+setores e remover 15 de uma vez (script
+\texttt{experiments/compare\_opt.py}, semente 78125). Nas instâncias com $n \ge 1500$, todas
+as execuções pararam pelo tempo, e a melhor solução foi encontrada, em
+média, entre 849~s e 1091~s (Figura~\ref{fig:conv}), o que indica que
+mais tempo ou uma implementação mais rápida ainda trariam ganhos.
 
-Alguns cuidados na leitura desses resultados. Nas instâncias
-\texttt{jifc07}, \texttt{jifc08}, \texttt{jifc11} e
-\texttt{jifc12} a solução do HiGHS contém só o palácio, então quatro
-das nove vitórias do IGA são contra uma solução trivial. Os limites de
-60~s e 1000 iterações do IGA e os 3600~s do solver foram escolhidos por
-nós, já que o enunciado não fixa limites; com outros
-limites a comparação pode mudar. As três instâncias da calibração também
-fazem parte da avaliação final, e nenhuma instância com $n = 2000$ foi
-usada na calibração. Por fim, superar o BKV em até 7,84\% (média da
-\texttt{jifc04}) com uma heurística em Python de 60~s indica que alguns
-BKVs são fracos; o desvio do BKV mede a qualidade relativa a esses
-valores, e não a distância ao ótimo, que é limitada pelo limite superior
-do solver.
+Com $\alpha = 0$, a reconstrução é gulosa pura, como no IG de
+\citet{ruiz2007}, e a aleatoriedade vem apenas da destruição e da ordem
+das folhas na busca local. Com $\alpha > 0$, a reconstrução é a
+construção gulosa randomizada do GRASP, mas sempre parte da solução
+anterior. Para avaliar o efeito do sorteio, rodamos o IGA com
+$\alpha = 0$ nas 12 instâncias, com as mesmas cinco sementes,
+$\beta = 0{,}05$, destruição \emph{budget}, \emph{refill}, 60~s e
+1000 iterações, na mesma máquina, e comparamos com a rodada de 60~s com $\alpha = 0{,}7$. O desvio médio do
+BKV foi de 1,04\% com $\alpha = 0$ e de $-1{,}50$\% com
+$\alpha = 0{,}7$, e a média das sementes com $\alpha = 0{,}7$ foi melhor
+em 10 das 12 instâncias, com exceção da \texttt{jifc10} e da
+\texttt{jifc12}. A média supera o BKV em quatro instâncias com
+$\alpha = 0$ e em sete com $\alpha = 0{,}7$, e na \texttt{jifc01} o IGA
+com $\alpha = 0$ fica 4,85\% abaixo do ótimo, contra 1,33\%. Com
+$\alpha = 0$, 28 das 60 execuções pararam pelas 1000 iterações sem
+melhora, contra 8 com $\alpha = 0{,}7$, o que indica que a reconstrução
+determinística estagna mais cedo.
+
+Esses resultados têm algumas limitações. Nas instâncias
+\texttt{jifc07}, \texttt{jifc08}, \texttt{jifc11} e \texttt{jifc12}, a
+solução do HiGHS contém só o palácio, de modo que quatro das dez
+vitórias do IGA são contra uma solução trivial. Os limites de 1200~s e
+20000 iterações do IGA e de 3600~s do solver foram escolhidos por nós,
+já que o enunciado não fixa limites, e a comparação pode mudar com
+outros valores. As três instâncias usadas na calibração, feita com
+60~s, também fazem parte da avaliação final, e nenhuma instância com
+$n = 2000$ foi usada na calibração. Além disso, superar o BKV em até
+9,10\% (média da \texttt{jifc04}) com uma heurística em Python sugere
+que alguns BKVs são fracos. O desvio do BKV mede a qualidade em relação
+a esses valores, e não a distância ao ótimo, que é limitada pelo limite
+superior do solver.
 
 \begin{figure}[ht]
 \centering
@@ -553,47 +639,48 @@ do solver.
 \includegraphics[width=\textwidth]{figures/convergencia.pdf}}{%
 \todo{figures/convergencia.pdf}}
 \caption{Desvio do BKV da melhor solução ao longo do tempo, uma curva
-por semente; acima, instâncias com $n = 500$, abaixo, com $n = 2000$.}
+por semente. Acima, instâncias com $n = 500$, abaixo, com $n = 2000$.}
 \label{fig:conv}
 \end{figure}
 
-{\color{blue}
 \subsection{Fortalecimento do modelo e solução inicial}\label{sec:forte}
 
 Em uma hora, o solver prova o ótimo apenas da \texttt{jifc01} e, nas
-instâncias com $n \ge 1500$, nem encontra boas soluções. Testamos se um
-modelo mais forte ou uma boa solução inicial mudam esse quadro. O primeiro
-fortalecimento troca o coeficiente $n - 1$ de
+instâncias com $n \ge 1500$, não encontra boas soluções. Testamos se um
+modelo mais forte ou uma boa solução inicial alteram esse resultado. O
+primeiro fortalecimento substitui o coeficiente $n - 1$ de
 (\ref{eq:capi})--(\ref{eq:capj}) por $K - 1$, em que $K$ é o maior
-número de setores cujo consumo normal cabe no aqueduto: o maior $k$ tal
-que $a_p$ somado aos $k - 1$ menores $a_i$, $i \ne p$, não passa de $H$.
-Como o fluxo em um arco é no máximo $|C| - 1$ e $|C| \le K$ em toda
-solução viável, nenhuma solução inteira é cortada. Na \texttt{jifc08}, o
-coeficiente cai de 1999 para 412. O segundo é a desigualdade válida
+número de setores cujo consumo normal cabe no aqueduto, isto é, o maior
+$k$ tal que $a_p$ somado aos $k - 1$ menores $a_i$, $i \ne p$, não
+ultrapassa $H$. Como o fluxo em um arco é no máximo $|C| - 1$ e
+$|C| \le K$ em toda solução viável, nenhuma solução inteira é
+eliminada. Na \texttt{jifc08}, o coeficiente cai de 1999 para 412. O
+segundo fortalecimento é a desigualdade válida
 %
 \begin{equation}
   x_i \le \sum_{j \in N(i)} x_j \qquad \forall i \in S \setminus \{p\},
   \label{eq:viz}
 \end{equation}
 %
-em que $N(i)$ é o conjunto de vizinhos de $i$: todo setor cultivado
-diferente do palácio tem um vizinho cultivado. Para $x$ inteiro ela é
-implicada por (\ref{eq:fluxo})--(\ref{eq:capj}), mas não na relaxação
-linear, em que um fluxo fracionário pode alcançar setores sem vizinhos
-cultivados. Os dois fortalecimentos foram incluídos na validação contra
-a enumeração completa (as mesmas 300 instâncias), sem divergências.
+em que $N(i)$ é o conjunto de vizinhos de $i$. Ela exige que todo setor
+cultivado diferente do palácio tenha um vizinho cultivado. Para $x$
+inteiro, (\ref{eq:viz}) é implicada por (\ref{eq:fluxo})--(\ref{eq:capj}),
+mas o mesmo não vale na relaxação linear, em que um fluxo fracionário
+pode alcançar setores sem vizinhos cultivados. Os dois fortalecimentos
+foram incluídos na validação contra a enumeração completa, nas mesmas
+300 instâncias, sem divergências.
 
 A Tabela~\ref{tab:forte} compara o valor da relaxação linear com o
-melhor valor conhecido de cada instância (o maior entre o BKV, a melhor
-semente do IGA e o solver) e mostra que fração da diferença entre os
-dois cada fortalecimento elimina. A desigualdade (\ref{eq:viz}) elimina
-em média 13,2\% dessa diferença, chegando a 27,0\% na \texttt{jifc01},
-enquanto o novo coeficiente elimina só 1,3\%. Mesmo com os dois, a
-relaxação fica de 10,1\% a 11,0\% acima do melhor valor conhecido em
-\texttt{jifc04}, \texttt{jifc07} e \texttt{jifc08}.
+melhor valor conhecido de cada instância, definido como o maior entre o
+BKV, a melhor semente do IGA com 1200~s e a solução do solver, e mostra
+a fração da diferença entre os dois que cada fortalecimento elimina. A
+desigualdade (\ref{eq:viz}) elimina em média 14,4\% dessa diferença, e
+até 27,0\% na \texttt{jifc01}, enquanto o novo coeficiente elimina
+apenas 1,5\%. Mesmo com os dois, a relaxação fica de 9,05\% a 9,37\%
+acima do melhor valor conhecido nas instâncias \texttt{jifc04},
+\texttt{jifc07} e \texttt{jifc08}.
 
 \begin{table}[ht]
-\color{blue}
 \centering
 \caption{Relaxação linear do modelo padrão e com os fortalecimentos
 ($K - 1$ e (\ref{eq:viz})). Dif.: distância da relaxação ao melhor
@@ -608,87 +695,69 @@ cada fortalecimento.}\label{tab:forte}
 Inst. & Melhor & Padrão & Forte & Padrão & Forte & $K - 1$ &
 (\ref{eq:viz}) & Ambos\\
 \midrule
-01 & 88.063 & 92.780 & 91.476 & 5,36 & 3,88 & 1,1 & 27,0 & 27,6\\
-02 & 141.500 & 150.497 & 149.178 & 6,36 & 5,43 & 1,2 & 13,3 & 14,7\\
-03 & 188.385 & 208.043 & 206.060 & 10,44 & 9,38 & 0,9 & 9,2 & 10,1\\
-04 & 226.846 & 252.886 & 249.859 & 11,48 & 10,14 & 1,4 & 10,5 & 11,6\\
-05 & 64.342 & 70.556 & 69.147 & 9,66 & 7,47 & 2,8 & 20,4 & 22,7\\
-06 & 103.748 & 112.733 & 111.511 & 8,66 & 7,48 & 1,6 & 12,3 & 13,6\\
-07 & 123.522 & 138.744 & 136.759 & 12,32 & 10,72 & 1,2 & 11,9 & 13,0\\
-08 & 149.418 & 167.641 & 165.868 & 12,20 & 11,01 & 1,4 & 8,5 & 9,7\\
-09 & 45.384 & 46.782 & 46.655 & 3,08 & 2,80 & 1,1 & 8,4 & 9,1\\
-10 & 59.401 & 61.145 & 60.848 & 2,94 & 2,44 & 0,9 & 16,4 & 17,0\\
-11 & 77.850 & 82.417 & 81.856 & 5,87 & 5,15 & 1,1 & 11,7 & 12,3\\
-12 & 89.732 & 95.241 & 94.718 & 6,14 & 5,56 & 1,2 & 8,6 & 9,5\\
-\midrule
-Média & & & & & & 1,3 & 13,2 & 14,2\\
-\bottomrule
+\input{tables/forte.tex}
 \end{tabular}
 \end{table}
 
-Para medir o efeito no branch-and-bound, resolvemos as seis instâncias
-com $n \le 1000$ por 600~s com o modelo padrão e com os dois
-fortalecimentos, com a semente 125, em uma máquina com processador
-Intel Core i5-12450H e 15~GB de memória, com as doze execuções ao mesmo
-tempo. Com os fortalecimentos, o limite final foi menor em quatro das
-seis instâncias e o valor encontrado foi maior em três e menor em uma;
-as diferenças nos limites ficaram abaixo de 0,6\%. A exceção é a
-\texttt{jifc10}, em que o modelo padrão encontrou só uma solução de
-esplendor 461 e o fortalecido chegou a 58.669. Os cortes que o próprio
-HiGHS gera recuperam a maior parte do ganho da relaxação, e com uma
-única semente essas diferenças estão dentro da variação esperada entre
-execuções. Por isso a Tabela~\ref{tab:res} usa o modelo padrão.
+Para medir o efeito dos fortalecimentos no branch-and-bound, resolvemos
+as seis instâncias com $n \le 1000$ por 600~s com o modelo padrão e com
+os dois fortalecimentos, com semente 125, em uma máquina com processador
+Intel Core i5-12450H e 15~GB de memória. Com os fortalecimentos, o limite final foi menor em quatro
+das seis instâncias, e o valor encontrado foi maior em três e menor em
+uma. As diferenças nos limites ficaram abaixo de 0,6\%, e as de valor
+foram pequenas, exceto na \texttt{jifc10}, em que o modelo padrão
+encontrou apenas uma solução de esplendor 461 e o fortalecido chegou a
+58.669. Os cortes gerados pelo próprio HiGHS recuperam a maior parte do
+ganho da relaxação, e, com uma única semente, essas diferenças estão
+dentro da variação esperada entre execuções. Por isso, a
+Tabela~\ref{tab:res} usa o modelo padrão.
 
-Também fornecemos ao HiGHS, como solução inicial, a melhor solução do
-IGA (Tabela~\ref{tab:res}) nas nove instâncias em que ela supera a do
-solver, com o mesmo limite de 3600~s, na máquina descrita acima e com as
-nove execuções ao mesmo tempo. O solver melhorou a solução recebida
-apenas na \texttt{jifc09}, de 45.384 para 45.413 (0,06\%); nas outras
+Também fornecemos ao HiGHS, como solução inicial, a melhor solução da
+rodada de 60~s do IGA nas nove instâncias em que ela superava a do
+solver, com o mesmo limite de 3600~s, na máquina descrita acima. O solver melhorou a solução recebida
+apenas na \texttt{jifc09}, de 45.384 para 45.413 (0,06\%), e nas outras
 oito terminou com a própria solução do IGA. Os limites ficaram a menos
 de 0,6\% dos obtidos sem solução inicial, para mais ou para menos, e o
-gap final vai de 0,51\% (\texttt{jifc09}) a 8,75\% (\texttt{jifc08}).
-Assim, a solução inicial não destrava o branch-and-bound: em uma hora o
-solver praticamente não melhora o que o IGA encontra em 60~s, nem fecha
-a distância até o limite.
-}
+gap final variou de 0,51\% (\texttt{jifc09}) a 8,75\%
+(\texttt{jifc08}). A solução inicial, portanto, pouco ajuda o
+branch-and-bound. Em uma hora, o solver quase não melhora a solução que
+o IGA encontra em 60~s, nem reduz a distância até o limite.
 
 %----------------------------------------------------------------------
 \section{Conclusão}\label{sec:conc}
 
-Implementamos a formulação com fluxo do JIFC, com uma forma compacta
-e equivalente da restrição de água, e um IGA com três movimentos de
-busca local e três modos de destruição. Em uma hora, o HiGHS prova o
-ótimo de uma instância, melhora o BKV de outras três, todas com até 1000
-setores, e nas maiores fica com gaps de 11,87\% a mais de 100000\%. O IGA, com 60~s, chega a 1,33\% do ótimo na
-instância em que ele é conhecido, supera o BKV em sete instâncias na
-média das sementes e é melhor que o solver em nove. A calibração mostrou
-que o modo de destruição da proposta remove quase toda a solução e que
-a reposição reduz o desvio em 17 de 18 configurações (0,80 ponto
-percentual em média).
+Implementamos a formulação do JIFC com fluxo para a conectividade e uma
+forma compacta e equivalente da restrição de água, além de um IGA com
+três movimentos de busca local e três modos de destruição. Em uma hora,
+o HiGHS prova o ótimo de uma instância e supera o BKV em outras três,
+todas com até 1000 setores, mas nas maiores termina com gaps de 11,87\%
+a mais de 100000\%. A forma literal da restrição de água não sai do
+pré-processamento em uma hora com $n = 1000$ e esgota a memória com
+$n \ge 1500$. O IGA, com 1200~s, fica a 1,23\% do ótimo na única
+instância em que ele é conhecido, supera o BKV em dez instâncias na
+média das sementes e obtém soluções melhores que as do solver em dez. A
+calibração mostrou que o modo de destruição da proposta remove quase
+toda a solução e que o \emph{refill} reduz o desvio em 26 de 27
+configurações, em média 0,83 ponto percentual.
 
-\todo{removido: Como trabalhos futuros ficam um limite mais justo que $n - 1$ nas
-restrições de capacidade do fluxo, o uso da solução do IGA como solução
-inicial do solver e uma implementação em C do IGA, já que nas maiores
-instâncias a busca ainda melhora perto do limite de tempo.}
-{\color{blue}Um coeficiente mais justo que $n - 1$ no fluxo e a
-desigualdade (\ref{eq:viz}) reduzem a relaxação linear em até 27,6\% da
-distância ao melhor valor conhecido, mas mudam pouco o resultado do
-HiGHS, e, partindo da melhor solução do IGA, o solver a melhorou em
-apenas uma instância, em 0,06\%. O gargalo é a relaxação do modelo de
-fluxo. Como trabalhos futuros ficam
-uma formulação de conectividade mais forte, por exemplo com cortes de
-separação de vértices gerados sob demanda, e uma implementação em C do
-IGA, já que nas maiores instâncias a busca ainda melhora perto do limite
-de tempo.}
+O coeficiente $K - 1$ no fluxo e a desigualdade (\ref{eq:viz}) reduzem
+em até 27,6\% a distância entre a relaxação linear e o melhor valor
+conhecido, mas mudam pouco o resultado do HiGHS, e, partindo da melhor
+solução do IGA com 60~s, o solver a melhorou em apenas uma instância, em
+0,06\%. A limitação principal está na relaxação do modelo de fluxo. Como
+trabalhos futuros, sugerimos uma formulação de conectividade mais forte,
+por exemplo com cortes de separação de vértices gerados sob demanda, e
+uma implementação do IGA em C, já que nas instâncias maiores a busca
+ainda melhora perto do limite de tempo.
 
 \section*{Declaração de uso de IA}
 
-Agentes de IA (Claude) foram usados de forma extensa: implementaram o
+Usamos agentes de IA (Claude) de forma extensa. Eles implementaram o
 modelo e a heurística a partir da formulação e da proposta dos autores,
-propuseram os modos de destruição e o movimento de reposição, executaram
-os experimentos e redigiram versões do relatório e dos slides. Os autores
-definiram o problema, a formulação e a proposta da heurística,
-revisaram o código, os resultados e o texto, e são responsáveis pelo
+propuseram os modos de destruição e o movimento \emph{refill}, executaram
+os experimentos e redigiram versões do relatório e dos slides. Os
+autores definiram o problema, a formulação e a proposta da heurística,
+revisaram o código, os resultados e o texto e são responsáveis pelo
 conteúdo.
 
 \bibliographystyle{sbpo-pt}
