@@ -89,7 +89,7 @@ g_s <- g %+% mutate(plot_df, panel = factor(short[as.character(panel)],
 ggsave("slides/figures/calibracao.pdf", g_s, width = 12, height = 6.2)
 
 # table: best configurations (LaTeX, numbers right aligned)
-best <- head(summ, 8)
+best <- head(summ, 3)
 fmt <- function(x, d) formatC(x, format = "f", digits = d, decimal.mark = ",")
 mode_tab <- c(leaves = "\\emph{leaves}", budget = "\\emph{budget}",
               subtree = "\\emph{subtree}")

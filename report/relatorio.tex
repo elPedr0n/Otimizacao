@@ -75,28 +75,6 @@ melhor valor conhecido em dez instâncias na média de cinco sementes.
 \noindent\textbf{PALAVRAS CHAVE.} Programação inteira. Algoritmo guloso
 iterado. Subgrafo conexo.
 
-\vspace{1em}
-\noindent\textbf{ABSTRACT}
-
-\noindent
-This work studies the Imperial Garden of Capricious Flowers problem
-(JIFC), which consists of selecting a connected set of sectors that
-contains the palace and has maximum total splendor, without exceeding the
-aqueduct capacity when any two cultivated sectors bloom at the same time.
-We formulate it as an integer linear program with flow-based
-connectivity and a compact form of the water constraint, solved with
-HiGHS. We also propose an iterated greedy algorithm (IGA) that builds
-solutions by the ratio of splendor to water consumption, applies local
-search with the \emph{add}, \emph{swap} and \emph{refill} moves, and destroys parts of the
-solution while keeping it connected. On the 12 course instances, the
-solver proves optimality for one instance and finds weak solutions for
-the largest ones. The IGA, with 1200~s per run, exceeds the best known
-value of ten instances on average over five seeds.
-
-\medskip
-\noindent\textbf{KEYWORDS.} Integer programming. Iterated greedy
-algorithm. Connected subgraph.
-
 %----------------------------------------------------------------------
 \section{Introdução}
 
@@ -265,25 +243,12 @@ iguais. O modelo literal tem de 1646 a 1705 vezes mais coeficientes, de
 modo que cada relaxação linear demora mais e o solver explora de 68 a
 367 vezes menos nós no mesmo tempo. Com isso, ele termina com soluções e
 limites piores e, na \texttt{jifc05}, não passa da solução que contém
-apenas o palácio. Os números são coerentes com a equivalência, pois
-nenhum valor obtido com uma forma excede o limite superior da outra, e na
-\texttt{jifc01} a solução (87845) e o limite (90098) do modelo literal
-envolvem o ótimo 88063 provado com o modelo compacto. Nas 300 instâncias
-pequenas, resolvidas até a otimalidade, as duas formas sempre deram o
-mesmo valor.
-
-Nas instâncias maiores, a forma literal não pode ser usada. Rodamos as
-outras nove instâncias com (\ref{eq:agua}) literal, uma de cada vez, com
-os mesmos parâmetros e limite de 40~GB de memória virtual por processo,
-em uma máquina de 61~GB. Com $n = 1000$ (\texttt{jifc02},
-\texttt{jifc06} e \texttt{jifc10}), o modelo tem de 526 mil a 532 mil linhas
-e $5{,}0 \cdot 10^8$ coeficientes e leva de 45~s a 50~s para ser
-montado, mas o pré-processamento do HiGHS ocupa a hora inteira, e ao fim
-dos 3600~s não há solução, limite nem nó explorado. Com $n \ge 1500$, a
-montagem esgota a memória em cerca de 26~s (\texttt{MemoryError}) nas
-seis instâncias. Todos os resultados do solver neste trabalho usam,
-portanto, a forma compacta, sem os dois fortalecimentos opcionais
-testados na Seção~\ref{sec:forte}.
+apenas o palácio. Nas outras nove instâncias, a forma literal não pode
+ser usada. Com $n = 1000$, o modelo tem cerca de $5{,}0 \cdot 10^8$
+coeficientes, e o pré-processamento do HiGHS ocupa a hora inteira sem
+gerar solução nem limite. Com $n \ge 1500$, a montagem do modelo esgota
+a memória. Todos os resultados do solver usam, portanto, a forma
+compacta, sem os fortalecimentos da Seção~\ref{sec:forte}.
 
 %----------------------------------------------------------------------
 \section{Descrição da solução}\label{sec:iga}
@@ -366,7 +331,10 @@ número de iterações seguidas sem melhora da melhor solução. Os valores
 padrão do programa, usados na calibração, são 60~s e 1000 iterações, e o
 experimento final usou 1200~s e 20000 iterações. Os parâmetros $\alpha$
 e $\beta$, o modo de destruição, os critérios de parada e a semente são
-definidos na linha de comando.
+definidos na linha de comando. Os valores padrão são os escolhidos na
+calibração (Seção~\ref{sec:calib}): destruição \emph{budget},
+$\beta = 0{,}05$, $\alpha = 0{,}7$ e busca local com \emph{refill}, com
+$\alpha$ e $\beta$ fixos durante toda a execução.
 
 \begin{algorithm}[ht]
 \caption{IGA para o JIFC. $T_{\max}$ e $N_{\max}$ são os limites de tempo e de iterações sem melhora.}\label{alg:iga}
@@ -384,15 +352,6 @@ definidos na linha de comando.
 \State \Return $C^*$
 \end{algorithmic}
 \end{algorithm}
-
-\subsection{Escolha dos parâmetros}
-
-A configuração usada nos experimentos finais é a de menor desvio médio
-na calibração (Seção~\ref{sec:calib}): destruição \emph{budget},
-$\beta = 0{,}05$, $\alpha = 0{,}7$ e busca local com \emph{refill}.
-Esses são os valores padrão do programa. Os parâmetros $\alpha$ e
-$\beta$ ficam fixos durante toda a execução, já que variá-los não
-melhorou os resultados (Seção~\ref{sec:calib}).
 
 %----------------------------------------------------------------------
 \section{Resultados e análise}\label{sec:res}
@@ -429,40 +388,25 @@ melhor solução.
 
 \subsection{Calibração}\label{sec:calib}
 
-Antes da calibração, medimos quanto cada modo de destruição remove de
-fato, com 300 destruições de uma mesma solução da \texttt{jifc01}
-(construção e busca local, semente 125) para cada modo e cada $\beta$.
-Com $\beta = 0{,}3$, o modo da proposta (\emph{subtree}) remove em média
-92\% de $C$, e com $\beta = 0{,}05$ ainda remove 52\%, porque a árvore
-de pais é profunda. O modo \emph{budget} remove de 24\% a 50\%, e o
-modo \emph{leaves} remove exatamente $k$ setores. Com o modo da proposta, cada
-iteração equivale quase a uma nova construção, o que motivou os outros
-dois modos.
+Em 300 destruições de uma mesma solução da \texttt{jifc01}, o modo
+\emph{subtree} remove em média 92\% de $C$ com $\beta = 0{,}3$ e ainda
+52\% com $\beta = 0{,}05$, porque a árvore de pais é profunda, enquanto o
+\emph{budget} remove de 24\% a 50\% e o \emph{leaves} exatamente $k$
+setores. Com o \emph{subtree}, cada iteração equivale quase a uma nova
+construção, o que motivou os outros dois modos.
 
 A calibração escolhe o modo de destruição, os valores de $\alpha$ e
-$\beta$ e o uso do \emph{refill}. Todas as configurações são avaliadas
-com o mesmo desenho: as instâncias \texttt{jifc01}, \texttt{jifc06} e
-\texttt{jifc11}, uma de cada tamanho até $n = 1500$, as sementes 125 e
-625 e os critérios de parada padrão (60~s ou 1000 iterações sem
-melhora), o que dá seis execuções por configuração. A medida de
-qualidade é o desvio médio do BKV nessas seis execuções, e escolhemos a
-configuração de menor desvio. Uma grade completa com todos os valores
-testados (3 modos, 6 valores de $\alpha$, 4 de $\beta$, com e sem
-\emph{refill}) teria 144 configurações, cerca de 14 horas de execução.
-Por isso a busca foi feita em rodadas. A primeira usa uma grade grossa,
-e cada rodada seguinte estende a grade na direção em que a melhor
-configuração ficou na borda, sem repetir o que já foi testado.
-
-A primeira rodada testou $\alpha$ igual a 0, 0,1 ou 0,3, $\beta$ igual a
-0,05, 0,1, 0,2 ou 0,3 e os três modos, sem \emph{refill}. Como o melhor
-$\alpha$ foi o maior da grade, a segunda rodada estendeu $\alpha$ para
-0,5 e 0,7 e testou o \emph{refill} nos três modos, com
-$\beta \le 0{,}2$. A melhor configuração da segunda rodada voltou a ter
-o maior $\alpha$ da grade (0,7), então a terceira testou
-$\alpha = 0{,}9$ nas melhores combinações de modo e $\beta$
-(\emph{leaves} e \emph{budget} com \emph{refill} e $\beta$ igual a 0,05
-ou 0,1). A Figura~\ref{fig:calib} mostra o desvio médio do BKV de cada
-configuração, e a Tabela~\ref{tab:calib} lista as oito melhores.
+$\beta$ e o uso do \emph{refill} pelo desvio médio do BKV em seis
+execuções: as instâncias \texttt{jifc01}, \texttt{jifc06} e
+\texttt{jifc11}, uma de cada tamanho até $n = 1500$, com as sementes 125
+e 625 e os critérios de parada padrão (60~s ou 1000 iterações sem
+melhora). Em vez da grade completa de 144 configurações, partimos de
+$\alpha$ igual a 0, 0,1 ou 0,3, $\beta$ igual a 0,05, 0,1, 0,2 ou 0,3 e
+dos três modos, sem \emph{refill}, e estendemos a grade na direção em
+que a melhor configuração ficava na borda, até $\alpha = 0{,}9$, com e
+sem \emph{refill}. A Figura~\ref{fig:calib} mostra o desvio médio do BKV
+das 85 configurações testadas, e a Tabela~\ref{tab:calib} lista as três
+melhores.
 
 \begin{figure}[ht]
 \centering
@@ -477,13 +421,13 @@ melhor. O círculo preto marca a melhor configuração.}
 
 \begin{table}[ht]
 \centering
-\caption{As oito melhores configurações da calibração (média de seis
+\caption{As três melhores configurações da calibração (média de seis
 execuções).}\label{tab:calib}
 \IfFileExists{tables/calibration.tex}{\input{tables/calibration.tex}}{%
 \todo{tables/calibration.tex}}
 \end{table}
 
-Na primeira rodada, $\alpha = 0$ foi a pior escolha em 11 das 12
+Na grade inicial, sem \emph{refill}, $\alpha = 0$ foi a pior escolha em 11 das 12
 combinações de modo e $\beta$, e $\alpha = 0{,}3$ foi a melhor em 9
 delas. O melhor
 resultado sem \emph{refill}, 0,50\%, veio do modo \emph{leaves} com
@@ -670,47 +614,50 @@ pode alcançar setores sem vizinhos cultivados. Os dois fortalecimentos
 foram incluídos na validação contra a enumeração completa, nas mesmas
 300 instâncias, sem divergências.
 
-A Tabela~\ref{tab:forte} compara o valor da relaxação linear com o
-melhor valor conhecido de cada instância, definido como o maior entre o
-BKV, a melhor semente do IGA com 1200~s e a solução do solver, e mostra
-a fração da diferença entre os dois que cada fortalecimento elimina. A
-desigualdade (\ref{eq:viz}) elimina em média 14,4\% dessa diferença, e
-até 27,0\% na \texttt{jifc01}, enquanto o novo coeficiente elimina
-apenas 1,5\%. Mesmo com os dois, a relaxação fica de 9,05\% a 9,37\%
-acima do melhor valor conhecido nas instâncias \texttt{jifc04},
-\texttt{jifc07} e \texttt{jifc08}.
+A Tabela~\ref{tab:forte} compara a relaxação linear, o primeiro limite
+superior que o HiGHS calcula, na raiz, antes de cortes e ramificação, do
+modelo padrão e do modelo com os dois fortalecimentos (Forte). Como o
+ótimo só é conhecido na \texttt{jifc01}, a comparação é com a melhor
+solução conhecida (Melhor sol.), o maior valor entre o BKV, a melhor
+semente do IGA com 1200~s e a solução do HiGHS. Dist. é
+$100(\text{relaxação} - \text{Melhor sol.})/\text{Melhor sol.}$, e as
+colunas de redução indicam qual fração da distância do modelo
+padrão cada fortalecimento remove, sozinho ou junto com o outro.
 
 \begin{table}[ht]
 \centering
-\caption{Relaxação linear do modelo padrão e com os fortalecimentos
-($K - 1$ e (\ref{eq:viz})). Dif.: distância da relaxação ao melhor
-valor conhecido. Eliminado: fração da diferença padrão removida por
-cada fortalecimento.}\label{tab:forte}
+\caption{Relaxação linear do modelo padrão e do modelo com os dois
+fortalecimentos.}\label{tab:forte}
 \small
 \begin{tabular}{lrrrrrrrr}
 \toprule
- & & \multicolumn{2}{c}{Relaxação} & \multicolumn{2}{c}{Dif. (\%)} &
- \multicolumn{3}{c}{Eliminado (\%)}\\
+ & & \multicolumn{2}{c}{Relaxação} & \multicolumn{2}{c}{Dist. (\%)} &
+ \multicolumn{3}{c}{Redução da dist. (\%)}\\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}
-Inst. & Melhor & Padrão & Forte & Padrão & Forte & $K - 1$ &
+Inst. & Melhor sol. & Padrão & Forte & Padrão & Forte & $K - 1$ &
 (\ref{eq:viz}) & Ambos\\
 \midrule
 \input{tables/forte.tex}
 \end{tabular}
 \end{table}
 
+A desigualdade (\ref{eq:viz}) reduz a distância em 14,4\% em média, e
+em até 27,0\% na \texttt{jifc01}, enquanto o novo coeficiente reduz
+apenas 1,5\%. Mesmo com os dois, a relaxação fica de 9,05\% a 9,37\%
+acima da melhor solução conhecida nas instâncias \texttt{jifc04},
+\texttt{jifc07} e \texttt{jifc08}.
+
 Para medir o efeito dos fortalecimentos no branch-and-bound, resolvemos
 as seis instâncias com $n \le 1000$ por 600~s com o modelo padrão e com
 os dois fortalecimentos, com semente 125, em uma máquina com processador
-Intel Core i5-12450H e 15~GB de memória. Com os fortalecimentos, o limite final foi menor em quatro
-das seis instâncias, e o valor encontrado foi maior em três e menor em
-uma. As diferenças nos limites ficaram abaixo de 0,6\%, e as de valor
-foram pequenas, exceto na \texttt{jifc10}, em que o modelo padrão
-encontrou apenas uma solução de esplendor 461 e o fortalecido chegou a
-58.669. Os cortes gerados pelo próprio HiGHS recuperam a maior parte do
-ganho da relaxação, e, com uma única semente, essas diferenças estão
-dentro da variação esperada entre execuções. Por isso, a
-Tabela~\ref{tab:res} usa o modelo padrão.
+Intel Core i5-12450H e 15~GB de memória. Os limites finais dos dois
+modelos diferem menos de 0,6\%, e o valor encontrado só muda muito na
+\texttt{jifc10}, de 461 (só o palácio) com o modelo padrão para 58.669
+com o forte. Na \texttt{jifc02} e na \texttt{jifc06}, nenhum dos dois
+passa do palácio em 600~s. Os cortes gerados pelo próprio HiGHS
+recuperam a maior parte do ganho da relaxação, e, com uma única
+semente, essas diferenças estão dentro da variação esperada entre
+execuções. Por isso, a Tabela~\ref{tab:res} usa o modelo padrão.
 
 Também fornecemos ao HiGHS, como solução inicial, a melhor solução da
 rodada de 60~s do IGA nas nove instâncias em que ela superava a do
@@ -741,24 +688,18 @@ toda a solução e que o \emph{refill} reduz o desvio em 26 de 27
 configurações, em média 0,83 ponto percentual.
 
 O coeficiente $K - 1$ no fluxo e a desigualdade (\ref{eq:viz}) reduzem
-em até 27,6\% a distância entre a relaxação linear e o melhor valor
-conhecido, mas mudam pouco o resultado do HiGHS, e, partindo da melhor
+em até 27,6\% a distância entre a relaxação linear e a melhor solução
+conhecida, mas mudam pouco o resultado do HiGHS, e, partindo da melhor
 solução do IGA com 60~s, o solver a melhorou em apenas uma instância, em
-0,06\%. A limitação principal está na relaxação do modelo de fluxo. Como
-trabalhos futuros, sugerimos uma formulação de conectividade mais forte,
-por exemplo com cortes de separação de vértices gerados sob demanda, e
-uma implementação do IGA em C, já que nas instâncias maiores a busca
-ainda melhora perto do limite de tempo.
+0,06\%.
 
 \section*{Declaração de uso de IA}
 
-Usamos agentes de IA (Claude) de forma extensa. Eles implementaram o
-modelo e a heurística a partir da formulação e da proposta dos autores,
-propuseram os modos de destruição e o movimento \emph{refill}, executaram
-os experimentos e redigiram versões do relatório e dos slides. Os
-autores definiram o problema, a formulação e a proposta da heurística,
-revisaram o código, os resultados e o texto e são responsáveis pelo
-conteúdo.
+Usamos modelos de IA agêntica de forma extensa, desde a criação dos
+scripts até como auxílio na redação do relatório. Eles implementaram o
+modelo e a heurística, executaram os experimentos e foram usados para
+testar ideias de forma mais rápida. Todo o conteúdo gerado foi revisado
+pelos autores, que são responsáveis por ele.
 
 \bibliographystyle{sbpo-pt}
 \bibliography{refs}

@@ -132,7 +132,7 @@ Execuções que param pelo tempo limite dependem da velocidade da máquina.
    refill desligado).
 8. **SBPO**: o pacote LaTeX oficial não pôde ser baixado (Overleaf pede
    login). O preâmbulo segue as regras do modelo Word 2026 (A4, margens
-   3,3/2,5/2,9 cm, Times 11, sem número de página, resumo e abstract).
+   3,3/2,5/2,9 cm, Times 11, sem número de página, resumo; o abstract em inglês foi retirado a pedido).
 9. **Nome do autor**: usei "Rayan Raddatz"; a lista de grupos do site diz
    "Rayan Raddatz de Matos".
 10. **Apresentação**: duração não definida no site; slides com ~16-20

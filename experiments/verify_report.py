@@ -714,6 +714,12 @@ chk("4.4", "diferenças nos limites abaixo de 0,6%", round(bd, 3), bd < 0.6)
 chk("4.4", "jifc10: 461 -> 58669",
     (sb["jifc10"]["obj"], stc["jifc10"]["obj"]),
     (sb["jifc10"]["obj"], stc["jifc10"]["obj"]) == ("461", "58669"))
+pal = [i for i in sb if int(sb[i]["obj"]) == inst[i]["e"][1]]
+chk("4.4", "padrão só com o palácio em 02, 06, 10; forte em 02, 06",
+    (pal, [i for i in stc if int(stc[i]["obj"]) == inst[i]["e"][1]]),
+    pal == ["jifc02", "jifc06", "jifc10"] and
+    [i for i in stc if int(stc[i]["obj"]) == inst[i]["e"][1]] ==
+    ["jifc02", "jifc06"])
 vals = {i: (sb[i]["obj"], stc[i]["obj"]) for i in sb}
 chk("4.4", "(valores base/forte, frase 'pequenas exceto jifc10')", vals,
     True)
