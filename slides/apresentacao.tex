@@ -297,6 +297,93 @@
 % Slides de reserva (perguntas)
 \appendix
 
+% --- reserva: modelo (Pedro) ---
+\begin{frame}{Por que a forma compacta é equivalente a (3)?}
+  \centerline{Fixe $x$ binário, \ $v_i = f_i x_i \ge 0$, \ $v_{(1)} \ge v_{(2)}$ os dois maiores $v_i$}
+
+  \vspace{2mm}
+  \centerline{\small o pior par de (3) é o dos dois maiores: \ (3) $\iff \sum_i a_i x_i + v_{(1)} + v_{(2)} \le H$}
+
+  \vspace{1mm}
+  \textbf{Compacta $\Rightarrow$ (3):} \ $\mu_i \ge \max(0,\, v_i - \lambda)$; nos índices de $v_{(1)}, v_{(2)}$ e $\mu_i \ge 0$ nos demais:
+  \vspace{-2mm}
+  \[ v_{(1)} + v_{(2)} = 2\lambda + (v_{(1)} - \lambda) + (v_{(2)} - \lambda) \;\le\; 2\lambda + \textstyle\sum_i \mu_i \;\le\; H - \sum_i a_i x_i \]
+  \textbf{(3) $\Rightarrow$ compacta:} \ $\lambda = v_{(2)} \ge 0$, \ $\mu_i = \max(0,\, v_i - v_{(2)})$ (só $v_{(1)}$ passa de $v_{(2)}$):
+  \vspace{-2mm}
+  \[ 2\lambda + \textstyle\sum_i \mu_i = 2v_{(2)} + (v_{(1)} - v_{(2)}) = v_{(1)} + v_{(2)} \;\le\; H - \sum_i a_i x_i \]
+
+  \textbf{Mesma relaxação linear} (vale também para $x$ fracionário), por dualidade:
+  \[
+    \min\Bigl\{ 2\lambda + \sum_i \mu_i : \mu_i \ge v_i - \lambda,\ \lambda, \mu \ge 0 \Bigr\}
+    = \max\Bigl\{ \sum_i v_i t_i : \sum_i t_i \le 2,\ 0 \le t \le 1 \Bigr\}
+  \]
+  \centerline{\small vértices da direita: $t \in \{0,1\}^n$ com no máximo dois 1s; \ como $v \ge 0$, o máximo é o pior par $T$ de (3)}
+
+  \vspace{1mm}
+  \centerline{\footnotesize\color{cinza}validado: compacta = literal = força bruta em 300 instâncias aleatórias com $n \le 11$}
+\end{frame}
+\begin{frame}{Quanto custa usar (3) literal?}
+  \centering
+  {\small
+  \begin{tabular}{lrrrrrrrr}
+    \toprule
+     & \multicolumn{4}{c}{Literal (3)} & \multicolumn{4}{c}{Compacta} \\
+    \cmidrule(lr){2-5}\cmidrule(lr){6-9}
+    Inst. & Não nulos & Valor & Gap (\%) & Nós & Não nulos & Valor & Gap (\%) & Nós \\
+    \midrule
+    jifc01 & $62{,}4 \cdot 10^6$ & 87.845 & 2,56    & 457 & 36.600 & \textbf{88.063} & 0,00 & 31.137 \\
+    jifc05 & $62{,}4 \cdot 10^6$ & 949    & 6973,55 & 163 & 37.024 & \textbf{64.342} & 3,36 & 59.770 \\
+    jifc09 & $62{,}4 \cdot 10^6$ & 44.094 & 4,72    & 307 & 37.924 & \textbf{45.244} & 0,79 & 92.412 \\
+    \bottomrule
+  \end{tabular}}
+
+  \vspace{4mm}
+  \raggedright
+  \begin{itemize}
+    \item mesmo ótimo e mesma relaxação: a diferença é só o tamanho
+    \item 1646 a 1705 vezes mais coeficientes $\Rightarrow$ cada LP é mais lento:
+          de 68 a 367 vezes menos nós em 3600 s
+    \item $n = 1000$: $\approx 5 \cdot 10^8$ coeficientes, o pré-processamento ocupa a hora inteira
+    \item $n \ge 1500$: a montagem do modelo esgota a memória
+  \end{itemize}
+
+  \vspace{1mm}
+  \centerline{\footnotesize\color{cinza}HiGHS 1.16.1, 1 thread, 3600 s, semente 125. Valores: onde o solver parou, não os ótimos}
+\end{frame}
+\begin{frame}{Um modelo mais forte ajuda o HiGHS?}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \textbf{1. Big-M menor em (5)--(6)}\\[1mm]
+      $n - 1 \;\to\; K - 1$, \ $K$: maior $|C|$ que cabe só com a água normal
+      ($a_p$ + os $K - 1$ menores $a_i \le H$)\\
+      {\small\color{cinza}jifc08: de 1999 para 412}
+
+      \vspace{4mm}
+      \textbf{2. Corte de vizinhança}
+      \[ x_i \le \sum_{j \in N(i)} x_j \qquad \forall i \ne p \]
+      {\small implicado pelo fluxo para $x$ inteiro, mas não na relaxação}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \small
+      \textbf{Relaxação na raiz}: a distância à melhor solução cai, em média,
+      1,5\% ($K - 1$), 14,4\% (corte) e 15,5\% (ambos); até 27,6\% na jifc01,
+      mas ainda fica 9\% acima nas 04, 07 e 08
+
+      \vspace{2mm}
+      \textbf{Branch-and-bound} (600 s, $n \le 1000$): limites finais diferem
+      menos de 0,6\%, os cortes do HiGHS recuperam a maior parte do ganho
+
+      \vspace{2mm}
+      \textbf{Partindo da solução do IGA} (60 s): melhora só na jifc09,
+      de 45.384 para 45.413
+
+      \vspace{2mm}
+      {\color{cinza}por isso os resultados usam o modelo padrão}
+    \end{column}
+  \end{columns}
+\end{frame}
+% --- reserva: IGA ---
+
 \begin{frame}{Como manter $C$ conexo sem percorrer o grafo?}
   \begin{columns}[c]
     \begin{column}{0.5\textwidth}
