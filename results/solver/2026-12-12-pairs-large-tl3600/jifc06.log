@@ -1,0 +1,39 @@
+Running HiGHS 1.16.1 (git hash: ae2dc9e): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+MIP has 532067 rows; 16784 cols; 499595681 nonzeros; 1000 integer variables (999 binary)
+Coefficient ranges:
+  Matrix  [1e+00, 3e+03]
+  Cost    [1e+00, 1e+03]
+  Bound   [0e+00, 0e+00] (continuous)
+  Bound   [1e+00, 1e+00] (non-continuous)
+  RHS     [5e+04, 5e+04]
+Presolving model
+532067 rows, 16784 cols, 499595681 nonzeros 1s
+532056 rows, 16783 cols, 499096148 nonzeros 188s
+Presolve reductions: rows 532045(-22); columns 16783(-1); nonzeros 499096137(-499544) 
+
+Src: B => Branching; C => Central rounding; F => Feasibility pump; H => Heuristic;
+     I => Shifting; J => Feasibility jump; L => Sub-MIP; P => Empty MIP; R => Randomized rounding;
+     S => Solve LP; T => Evaluate node; U => Unbounded; X => User solution; Y => HiGHS solution;
+     Z => ZI Round; l => Trivial lower; p => Trivial point; u => Trivial upper; z => Trivial zero
+
+        Nodes      |    B&B Tree     |            Objective Bounds              |  Dynamic Constraints |       Work      
+Src  Proc. InQueue |  Leaves   Expl. | BestBound       BestSol              Gap |   Cuts   InLp Confl. | LpIters     Time
+
+         0       0         0   0.00%   inf             -inf                 inf        0      0      0         0  3613.3s
+
+Solving report
+  Status            Time limit reached
+  Primal bound      -inf
+  Dual bound        inf
+  Gap               0%
+  P-D integral      3613.34
+  Solution status   -
+  Timing            3613.34
+                    3601.46 (Presolve)
+                    11.88 (Solve)
+                    0.00 (Postsolve)
+  Max sub-MIP depth 0
+  Nodes             0
+  Repair LPs        0
+  LP iterations     0

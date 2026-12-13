@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/rayan.raddatz/jifc/src/ilp.py", line 170, in <module>
+    main()
+  File "/home/rayan.raddatz/jifc/src/ilp.py", line 142, in main
+    ncol, nrow = build(h, inst, args.water)
+  File "/home/rayan.raddatz/jifc/src/ilp.py", line 88, in build
+    row(-inf, H, list(range(n)), coef)
+object address  : 0x779e1c66d180
+object refcount : 3
+object type     : 0x779e1d33a6c0
+object type name: MemoryError
+object repr     : MemoryError()
+lost sys.stderr

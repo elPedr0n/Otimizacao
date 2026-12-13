@@ -19,8 +19,16 @@ def main():
     out = os.path.join(ROOT, "results", "heuristic", sys.argv[1])
     sf = {}
     for r in csv.DictReader(open(os.path.join(out, "runs.csv"))):
+        # tag as built by run_heuristic.py; older runs have no refill,
+        # alpha_end or beta_max columns
         tag = (f"{r['instance']}_s{r['seed']}_a{r['alpha']}_b{r['beta']}"
-               f"_{r['destroy']}_r{r['refill']}")
+               f"_{r['destroy']}")
+        if "refill" in r:
+            tag += f"_r{r['refill']}"
+        if r.get("alpha_end", "") not in ("", "-"):
+            tag += f"_ae{r['alpha_end']}"
+        if r.get("beta_max", "") not in ("", "-"):
+            tag += f"_bm{r['beta_max']}"
         sf[tag] = int(r["SF"])
     rows = []
     for tag in sorted(sf):

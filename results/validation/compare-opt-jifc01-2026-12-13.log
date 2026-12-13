@@ -1,0 +1,10 @@
+# experiments/compare_opt.py instances/jifc01.dat results/solver/2026-12-12-tl3600/jifc01.sol results/heuristic/2026-12-12-final/sol/jifc01_s78125_a0.7_b0.05_budget_r1.sol | commit ba5a1f9 | 2026-12-13 12:00
+instance instances/jifc01.dat
+opt results/solver/2026-12-12-tl3600/jifc01.sol
+iga results/heuristic/2026-12-12-final/sol/jifc01_s78125_a0.7_b0.05_budget_r1.sol
+opt: size 130 splendor 88063 sum_a 36040 top2_f [874, 811] (sum 1685) water 37725/37728
+iga: size 126 splendor 87145 sum_a 35891 top2_f [935, 902] (sum 1837) water 37728/37728
+in opt only: 19 [76, 77, 91, 120, 162, 165, 183, 188, 270, 284, 318, 319, 320, 343, 346, 447, 468, 481, 499]
+in iga only: 15 [43, 100, 111, 129, 137, 174, 261, 361, 379, 422, 453, 456, 460, 462, 485]
+symmetric difference: 34
+# exit 0

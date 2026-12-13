@@ -1,0 +1,1 @@
+SI 82135 SF 86118 water 37717/37728 size 120 iterations 1929 time 60.00 time_best 45.71 seed 625 alpha 0.7 beta 0.05 destroy subtree refill 1 alpha_end None beta_max None beta_step 200

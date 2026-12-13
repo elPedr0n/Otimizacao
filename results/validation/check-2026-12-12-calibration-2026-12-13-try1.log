@@ -1,0 +1,10 @@
+# experiments/check_heuristic.py 2026-12-12-calibration | commit ba5a1f9 | 2026-12-13 12:02
+Traceback (most recent call last):
+  File "/Users/rayanraddatz/graduation/estudos/otimizacao/experiments/check_heuristic.py", line 46, in <module>
+    main()
+    ~~~~^^
+  File "/Users/rayanraddatz/graduation/estudos/otimizacao/experiments/check_heuristic.py", line 23, in main
+    f"_{r['destroy']}_r{r['refill']}")
+                        ~^^^^^^^^^^
+KeyError: 'refill'
+# exit 1

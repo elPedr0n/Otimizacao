@@ -1,0 +1,185 @@
+# experiments/verify_report.py | commit 17ee150 (+ uncommitted) | 2026-12-13 14:33
+OK   | Resumo | 12 instâncias | 12
+OK   | 4.1 | n entre 500 e 2000 | (500, 2000)
+OK   | 4.1 | m entre 2802 e 15954 | (2802, 15954)
+OK   | 4.1 | palácio é o setor 1 em todas | {1}
+OK   | 4.1 | n/m dos .dat iguais ao bkv.csv | True
+OK   | 4.1 | 5 sementes por instância (1200 s, 60 s, alpha 0) | {5}
+OK   | 4.1 | sementes 125, 625, 3125, 15625, 78125 | [125, 625, 3125, 15625, 78125]
+OK   | 3.6/4.1 | final: alpha 0.7 beta 0.05 budget refill 1200 s 20000 | {(0.7, 0.05, 'budget', '1', 1200.0, 20000)}
+OK   | 4.1 | rodada 60 s: mesma config, 60 s 1000 | {(0.7, 0.05, 'budget', '1', 60.0, 1000)}
+OK   | 4.3 | IGA puro: alpha 0, beta 0.05, budget, refill, 60 s, 1000 | {(0.0, 0.05, 'budget', '1', 60.0, 1000)}
+OK   | 4.1 | HiGHS 1 thread, semente 125, 3600 s, compacto | {(1, 125, 3600.0, 'compact')}
+OK   | 2.1 | jifc08 n=2000 m=15954 | (2000, 15954)
+OK   | 2.1 | jifc08 35909 colunas e 67816 linhas (fórmula) | (35909, 67816)
+OK   | 2.1 | jifc08 colunas/linhas no modelo do solver | (35909, 67816)
+OK   | 2.1 | fórmula 2n+2m+1 / 2n+4m vale nas 12 | True
+OK   | 2.1 | n=2000: ~2e6 linhas e ~4e9 coeficientes literais | (1999000, 3998000000)
+OK   | Tab2 | jifc01 (87845, 2.56, 457, 36600, 88063, 0.0, 31137) | (87845, 2.56, 457, 36600, 88063, 0.0, 31137)
+OK   | Tab2 | jifc01 literal 62,4e6 não nulos | 62409099
+OK   | Tab2 | jifc01 literal 3600 s, semente 125, 1 thread | (3600.0, 125, 1, 'pairs')
+OK   | Tab2 | jifc05 (949, 6973.55, 163, 37024, 64342, 3.36, 59770) | (949, 6973.55, 163, 37024, 64342, 3.36, 59770)
+OK   | Tab2 | jifc05 literal 62,4e6 não nulos | 62409523
+OK   | Tab2 | jifc05 literal 3600 s, semente 125, 1 thread | (3600.0, 125, 1, 'pairs')
+OK   | Tab2 | jifc09 (44094, 4.72, 307, 37924, 45244, 0.79, 92412) | (44094, 4.72, 307, 37924, 45244, 0.79, 92412)
+OK   | Tab2 | jifc09 literal 62,4e6 não nulos | 62410423
+OK   | Tab2 | jifc09 literal 3600 s, semente 125, 1 thread | (3600.0, 125, 1, 'pairs')
+OK   | 2.1 | de 1646 a 1705 vezes mais coeficientes | [1705, 1686, 1646]
+OK   | 2.1 | 68 a 367 vezes menos nós | [68.1, 366.7, 301.0]
+OK   | 2.1 | jifc05 literal só o palácio (949 = e_p) | (949, 949)
+OK   | 2.1 | jifc01 literal 87845, limite 90098, ótimo 88063 | (87845, 90098.0, 88063)
+OK   | 2.1 | nenhum valor de uma forma passa do limite da outra | True
+OK   | 2.1 | outras nove instâncias rodadas | 9
+OK   | 2.1 | n=1000 jifc02/06/10 | ['jifc02', 'jifc06', 'jifc10']
+OK   | 2.1 | n=1000: 526 a 532 mil linhas, 5,0e8 coef, 45-50 s, sem solução, sem limite, 0 nós | {'jifc02': (526671, 499579479, 49.5, None, inf, 0), 'jifc06': (532067, 499595681, 47.9, None, inf, 0), 'jifc10': (526351, 499578531, 44.6, None, inf, 0)}
+OK   | 2.1 | n>=1500: MemoryError em ~26 s nas seis | {'jifc03': ('1', '26', True), 'jifc04': ('1', '26', True), 'jifc07': ('1', '26', True), 'jifc08': ('1', '25', True), 'jifc11': ('1', '25', True), 'jifc12': ('1', '26', True)}
+OK   | 2.1 | limite de 40 GB (run_pairs_large.sh) | ['CAP_GB] [WAIT_DIR]', 'CAP=${3:-40}']
+OK   | 4.1 | máquina 61 GB, Ryzen AI 7 350, 8 núcleos físicos | ['Model name:                              AMD Ryzen AI 7 350 w/ Radeon 860M', 'Core(s) per socket:                      8', 'Mem:              61']
+OK   | 4.1 | calibração em um Apple M4 | ['Apple M4']
+OK   | 4.1 | solver em adapa, 6 em paralelo | ['parallel 6']
+OK   | 4.1 | 2026-12-12-final-t1200-r2: 5 simultâneas em Linux | ['parallel 5', 'parallel 5']
+OK   | 4.1 | 2026-12-12-final: 6 simultâneas em Linux | ['parallel 6', 'parallel 6']
+OK   | 4.1 | 2026-12-13-final-alpha0: 6 simultâneas em Linux | ['parallel 6', 'parallel 6']
+OK   | 4.1 | 2026-12-12-calibration: 4 simultâneas em macOS | ['parallel 4', 'parallel 4']
+OK   | 4.1 | 2026-12-12-calibration2: 4 simultâneas em macOS | ['parallel 4', 'parallel 4']
+OK   | 4.1 | 2026-12-12-calibration3: 4 simultâneas em macOS | ['parallel 4', 'parallel 4']
+OK   | 4.1 | literal: três processos na primeira hora e um depois (início 11:36 e 12:36 UTC; final de 1200 s começou 11:39 UTC) | (['parallel 3'], ['sequential'], '2026-12-12T11:36:21+00:00', '2026-12-12T12:36:47+00:00')
+OK   | 4.1 | HiGHS 1.16.1 | ['highspy 1.16.1']
+OK   | 4.2 | 300 destruições | {'300'}
+OK   | 4.2 | subárvores beta 0,3: 92% | 0.921
+OK   | 4.2 | subárvores beta 0,05: 52% | 0.52
+OK   | 4.2 | subárvores até k: 24% a 50% | [0.243, 0.309, 0.412, 0.501]
+OK   | 4.2 | calibração em jifc01, jifc06, jifc11 | ['jifc01', 'jifc06', 'jifc11']
+OK   | 4.2 | sementes 125 e 625 | ['125', '625']
+OK   | 4.2 | critérios 60 s e 1000 | {(60.0, 1000)}
+OK   | 4.2 | seis execuções por configuração | {6}
+OK   | 4.2 | rodada 1: alpha {0,0.1,0.3}, beta {0.05..0.3}, 3 modos, sem reposição | ([0.0, 0.1, 0.3], [0.05, 0.1, 0.2, 0.3], ['budget', 'leaves', 'subtree'], ['0'])
+OK   | 4.2 | rodada 2 (calibration2 + calibration4): alpha 0.5/0.7, refill nos três modos, beta <= 0.2 | ([0.3, 0.5, 0.7], [0.05, 0.1, 0.2], ['budget', 'leaves', 'subtree'])
+OK   | 4.2 | rodada 3: alpha 0.9 | [0.9]
+OK   | 4.2 | 12 combinações de modo e beta (sem reposição) | 12
+OK   | 4.2 | rodada 1: alpha 0 pior em 11 das 12 | 11
+OK   | 4.2 | rodada 1: alpha 0,3 melhor em 9 | 9
+OK   | 4.2 | melhor sem reposição 0,50% folhas alpha 0,3 beta 0,1 | (('leaves', 0.3, 0.1, '0'), 0.5)
+OK   | 4.2 | refill melhora 26 de 27 pares | (26, 27)
+OK   | 5 | refill reduz 0,83 ponto em média | 0.83
+OK   | 4.2 | 13 melhores usam reposição | ['1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '0']
+OK   | 4.2 | quantas melhores seguidas usam reposição (de quantas com reposição) | (13, 31)
+OK   | 4.2 | melhor: budget 0,7 0,05 reposição, 0,04% | (('budget', 0.7, 0.05, '1'), 0.04)
+OK   | 4.2 | seguintes 0,09% e 0,17% | [0.09, 0.17]
+OK   | 4.2 | variação entre sementes nas 8 melhores: 0,37 média, até 1,39 | (0.37, 1.39)
+OK   | 4.2 | três rodadas (4 diretórios; calibration4 completa a rodada 2) | 4
+OK   | 4.2 | grade completa 3x6x4x2 = 144, ~14 h (6 x 60 s cada) | ((3, 6, 4, 2), 14.4)
+OK   | 4.2 | rodada 3: leaves e budget, refill, beta 0,05 e 0,1 | [('budget', 0.05, '1'), ('budget', 0.1, '1'), ('leaves', 0.05, '1'), ('leaves', 0.1, '1')]
+OK   | 4.2 | melhor após rodada 2 com alpha 0,7 | ('budget', 0.7, 0.05, '1')
+OK   | 4.2 | rodada 4: subtree com a grade da rodada 2 | True
+OK   | 4.2 | melhor subtree+refill 0,69%, 25a de 85 | (0.69, 25, 85)
+OK   | 4.2 | rodada 1: melhor subtree 0,90 contra 0,50 leaves e 0,54 budget | {'leaves': 0.5, 'budget': 0.54, 'subtree': 0.9}
+OK   | 4.2 | desvio 0,00 fixo / 0,03 (b) / 0,14 (a) | {'fixed': 0.0, 'ae': 0.14, 'bm': 0.03}
+OK   | 4.2 | seis execuções cada | {'fixed': 6, 'ae': 6, 'bm': 6}
+OK   | 4.2 | (a) pior em 5 de 6 | 5
+OK   | 4.2 | (b) empata 3, pior 3 | (3, 3)
+OK   | 4.2 | jifc11 ~470 iterações em 60 s (variante b) | [469, 540]
+OK   | 4.2 | (a) 0,9 -> 0,3 / (b) 0,05 -> 0,3 | ({(0.9, '0.3')}, {(0.05, '0.3')})
+OK   | 4.2 | (b) dobra a cada 200 sem melhora (padrão beta_step) | ['beta_step=200']
+OK   | 4.3 | jifc01 ótimo em 833 s = BKV | ('Optimal', 833, 88063, 88063)
+OK   | Resumo/4.3 | solver prova ótimo de só uma | ['jifc01']
+OK   | 4.3 | n<=1000 restantes: gap 0,79 a 15,86 | {'jifc02': 3.9, 'jifc05': 3.36, 'jifc06': 15.86, 'jifc09': 0.79, 'jifc10': 1.15}
+OK   | 4.3 | solver melhor que BKV em jifc02, 05, 10 | ['jifc02', 'jifc05', 'jifc10']
+OK   | 5 | supera o BKV em outras três, todas com até 1000 setores | [1000, 500, 1000]
+OK   | 4.3 | jifc03 gap 11,87, 2,86% abaixo do BKV | (11.87, 2.86)
+OK   | 4.3 | jifc04 gap 161% | 161.17
+OK   | 4.3 | 07/08/11/12: 184 a 2062 nós | [2062, 241, 914, 184]
+OK   | 4.3 | esplendor de no máximo 377 | [106, 131, 364, 377]
+OK   | 4.3 | solução do HiGHS contém só o palácio (07,08,11,12) | {'jifc07': (106, 106), 'jifc08': (131, 131), 'jifc11': (364, 364), 'jifc12': (377, 377)}
+OK   | 4.3 | jifc07 .sol só com o setor 1 | ['1']
+OK   | 4.3 | jifc08 .sol só com o setor 1 | ['1']
+OK   | 4.3 | jifc11 .sol só com o setor 1 | ['1']
+OK   | 4.3 | jifc12 .sol só com o setor 1 | ['1']
+OK   | 5 | nas maiores gaps de 11,87% a mais de 100000% | [11.87, 161.17, 125440.57, 124010.69, 22128.3, 24661.01]
+OK   | 4.3 | melhoria média 8,82% | 8.82
+OK   | 4.3 | de 2,35 (jifc09) a 14,27 (jifc08) | ('jifc09', 2.35, 'jifc08', 14.27)
+OK   | Resumo/4.3 | média supera BKV em dez, melhor semente em onze | (10, 11)
+OK   | 4.3 | desvio médio -2,69 | -2.69
+OK   | 4.3 | jifc01 1,23 média, 1,03 melhor | (1.23, 1.03)
+OK   | 5 | fica a 1,23% do ótimo | 1.23
+OK   | 4.3 | 60 soluções confirmadas | (60, 60)
+OK   | 4.3 | todos abaixo do limite do solver | True
+OK   | 4.3 | melhor semente ao limite: 0,33 (09) a 7,05 (04) | ('jifc09', 0.33, 'jifc04', 7.05)
+OK   | Resumo/4.3 | melhor semente vence o solver em dez; solver vence 01 e 05 | (10, ['jifc01', 'jifc05'])
+OK   | 4.3 | quatro das dez vitórias contra solução trivial | ['jifc07', 'jifc08', 'jifc11', 'jifc12']
+OK   | 4.3 | superar o BKV em até 9,10% (média jifc04) | {'jifc01': -1.23, 'jifc02': 4.02, 'jifc03': 2.51, 'jifc04': 9.1, 'jifc05': 1.66, 'jifc06': 0.49, 'jifc07': 4.55, 'jifc08': 6.86, 'jifc09': 0.08, 'jifc10': -0.2, 'jifc11': 2.22, 'jifc12': 2.2}
+OK   | 4.3 | 60 s: média supera BKV em sete, melhor vence solver em nove, desvio -1,50 | (7, 9, -1.5)
+OK   | 4.3 | desvio cai 1,19 ponto | 1.19
+OK   | 4.3 | n>=1500: 0,69 a 2,75 pontos | (0.69, 2.75)
+OK   | 4.3 | n=500: 0,09 a 1,17 pontos | (0.09, 1.17)
+OK   | 4.3 | (n=1000, não citado) ganhos | {'jifc02': 0.5, 'jifc06': 1.37, 'jifc10': 0.28}
+OK   | 4.3 | n=500: 14 das 15 pararam por iterações | (14, 15)
+OK   | 4.3 | jifc01 melhor solução aos 163 s (média) | 163.3
+OK   | 4.3 | jifc01 1,33 -> 1,23 | (1.33, 1.23)
+OK   | 4.3 | n>=1500: todas pararam pelo tempo | True
+OK   | 4.3 | time_best médio 849 a 1091 s | (849, 1091)
+OK   | 4.3 | melhor de 60 s na jifc01 é a semente 78125 | ('78125', 87145)
+OK   | 4.3 | 60 s gasta mais com os dois maiores f, 4 setores a menos, incluir 19 e remover 15 | (1837, 1685, 4, 19, 15)
+OK   | 4.3 | alpha 0: desvio 1,04 contra -1,50 | (1.04, -1.5)
+OK   | 4.3 | alpha 0,7 melhor em 10 de 12 (exceções 10 e 12) | ['jifc10', 'jifc12']
+OK   | 4.3 | média supera BKV em quatro (alpha 0) e sete (0,7) | (4, 7)
+OK   | 4.3 | jifc01 alpha 0: 4,85 contra 1,33 | (4.85, 1.33)
+OK   | 4.3 | 28 de 60 pararam por iterações, contra 8 | (28, 8)
+OK   | 4.3 | alpha 0: 60 soluções válidas | 60
+OK   | Tab3 | jifc01 [88063.0, 82135.0, 86976.0, 87157.0, 5.89, 1.23, 672.5, 88063.0, 88063.0, 0.0, 833.0] | [88063, 82135, 86976, 87157, 5.89, 1.23, 672.5, 88063, 88063, 0.0, 833]
+OK   | Tab3 | jifc02 [136257.0, 129877.0, 141741.0, 142252.0, 9.13, -4.02, 1200.1, 139729.0, 145184.0, 3.9, 3600.0] | [136257, 129877, 141741, 142252, 9.13, -4.02, 1200.1, 139729, 145184, 3.9, 3600]
+OK   | Tab3 | jifc03 [186418.0, 169270.0, 191095.0, 193112.0, 12.89, -2.51, 1200.1, 181089.0, 202591.0, 11.87, 3600.0] | [186418, 169270, 191095, 193112, 12.89, -2.51, 1200.1, 181089, 202591, 11.87, 3600]
+OK   | Tab3 | jifc04 [209722.0, 201738.0, 228817.0, 229117.0, 13.42, -9.1, 1200.2, 93915.0, 245280.0, 161.17, 3601.0] | [209722, 201738, 228817, 229117, 13.42, -9.1, 1200.2, 93915, 245280, 161.17, 3601]
+OK   | Tab3 | jifc05 [62273.0, 56018.0, 63309.0, 63702.0, 13.02, -1.66, 443.0, 64342.0, 66503.0, 3.36, 3600.0] | [62273, 56018, 63309, 63702, 13.02, -1.66, 443.0, 64342, 66503, 3.36, 3600]
+OK   | Tab3 | jifc06 [103748.0, 95883.0, 104253.0, 104538.0, 8.73, -0.49, 1200.0, 94028.0, 108939.0, 15.86, 3600.0] | [103748, 95883, 104253, 104538, 8.73, -0.49, 1200.0, 94028, 108939, 15.86, 3600]
+OK   | Tab3 | jifc07 [118878.0, 108947.0, 124292.0, 125047.0, 14.09, -4.55, 1200.1, 106.0, 133073.0, None, 3600.0] | [118878, 108947, 124292, 125047, 14.09, -4.55, 1200.1, 106, 133073, None, 3600]
+OK   | Tab3 | jifc08 [141621.0, 132435.0, 151334.0, 151928.0, 14.27, -6.86, 1200.2, 131.0, 162585.0, None, 3600.0] | [141621, 132435, 151334, 151928, 14.27, -6.86, 1200.2, 131, 162585, None, 3600]
+OK   | Tab3 | jifc09 [45345.0, 44338.0, 45381.0, 45452.0, 2.35, -0.08, 914.6, 45244.0, 45603.0, 0.79, 3600.0] | [45345, 44338, 45381, 45452, 2.35, -0.08, 914.6, 45244, 45603, 0.79, 3600]
+OK   | Tab3 | jifc10 [59368.0, 57410.0, 59250.0, 59544.0, 3.21, 0.2, 1200.0, 59401.0, 60087.0, 1.15, 3600.0] | [59368, 57410, 59250, 59544, 3.21, 0.2, 1200.0, 59401, 60087, 1.15, 3600]
+OK   | Tab3 | jifc11 [76498.0, 74736.0, 78195.0, 78310.0, 4.63, -2.22, 1200.1, 364.0, 80911.0, None, 3600.0] | [76498, 74736, 78195, 78310, 4.63, -2.22, 1200.1, 364, 80911, None, 3600]
+OK   | Tab3 | jifc12 [88180.0, 86477.0, 90117.0, 90756.0, 4.21, -2.2, 1200.2, 377.0, 93349.0, None, 3600.0] | [88180, 86477, 90117, 90756, 4.21, -2.2, 1200.2, 377, 93349, None, 3600]
+OK   | Tab3 | linha Média: 8,82 -2,69 1069,2 3370 | (8.82, -2.69, 1069.2, 3370)
+OK   | 4.4 | jifc08 coeficiente 1999 -> 412 | (1999, 412)
+OK   | 4.4 | K-1 de root_bound igual ao calculado | True
+OK   | 4.4 | (viz) elimina 14,4% em média, até 27,0 na jifc01 | (14.4, 27.0, 'jifc01')
+OK   | 4.4 | K-1 elimina 1,5% | 1.5
+OK   | 5 | reduzem em até 27,6% (ambos) | 27.6
+OK   | 4.4 | com os dois, 9,05 a 9,37 acima em 04, 07, 08 | {'jifc04': 9.05, 'jifc08': 9.18, 'jifc07': 9.37}
+OK   | 4.4 | seis instâncias n<=1000 por 600 s | ['jifc01', 'jifc02', 'jifc05', 'jifc06', 'jifc09', 'jifc10']
+OK   | 4.4 | limite menor em 4 de 6; valor maior em 3, menor em 1 | (4, 3, 1)
+OK   | 4.4 | diferenças nos limites abaixo de 0,6% | 0.573
+OK   | 4.4 | jifc10: 461 -> 58669 | ('461', '58669')
+OK   | 4.4 | (valores base/forte, frase 'pequenas exceto jifc10') | {'jifc01': ('87926', '88021'), 'jifc02': ('406', '406'), 'jifc05': ('63785', '63849'), 'jifc06': ('542', '542'), 'jifc09': ('45126', '44980'), 'jifc10': ('461', '58669')}
+OK   | 4.4 | i5-12450H, doze execuções (6 + 6 iniciadas juntas); 15 GB só em ANALISE_SOLVER.md | ('2026-12-12T12:12:57-03:00', '2026-12-12T12:12:57-03:00')
+OK   | 4.4 | semente 125, 600 s | {(125, 600.0)}
+OK   | 4.4 | nove instâncias com solução inicial | 9
+OK   | 4.4 | as nove em que o IGA de 60 s superava o solver | True
+OK   | 4.4 | solução inicial = melhor semente da rodada de 60 s | {'jifc11': (77850, 77850), 'jifc07': (123522, 123522), 'jifc06': (103392, 103392), 'jifc03': (188385, 188385), 'jifc02': (141500, 141500), 'jifc09': (45384, 45384), 'jifc12': (89732, 89732), 'jifc04': (226846, 226846), 'jifc08': (149418, 149418)}
+OK   | 4.4 | melhorou só a jifc09, 45384 -> 45413 (0,06%) | {'jifc09': (45384, 45413)}
+OK   | 4.4 | limites a menos de 0,6% dos sem solução inicial | 0.532
+OK   | 4.4 | gap final 0,51 (09) a 8,75 (08) | ('jifc09', 0.51, 'jifc08', 8.75)
+OK   | 4.4 | 3600 s | {(3600.0, 125, 1)}
+OK   | 4.4 | warm start na máquina i5, nove ao mesmo tempo | ['parallel 9']
+OK   | Tab1 | ['\\emph{budget}', 'sim', '0,70', '0,05'] (0.04, 1218, 60.0) | (('budget', 0.7, 0.05, '1'), (0.04, 1218, 60.0))
+OK   | Tab1 | ['\\emph{leaves}', 'sim', '0,50', '0,10'] (0.09, 1025, 46.8) | (('leaves', 0.5, 0.1, '1'), (0.09, 1025, 46.8))
+OK   | Tab1 | ['\\emph{leaves}', 'sim', '0,90', '0,10'] (0.17, 1072, 52.8) | (('leaves', 0.9, 0.1, '1'), (0.17, 1072, 52.8))
+OK   | Tab1 | ['\\emph{leaves}', 'sim', '0,70', '0,20'] (0.19, 996, 52.6) | (('leaves', 0.7, 0.2, '1'), (0.19, 996, 52.6))
+OK   | Tab1 | ['\\emph{leaves}', 'sim', '0,70', '0,05'] (0.21, 1119, 46.2) | (('leaves', 0.7, 0.05, '1'), (0.21, 1119, 46.2))
+OK   | Tab1 | ['\\emph{leaves}', 'sim', '0,30', '0,20'] (0.21, 993, 46.3) | (('leaves', 0.3, 0.2, '1'), (0.21, 993, 46.3))
+OK   | Tab1 | ['\\emph{leaves}', 'sim', '0,70', '0,10'] (0.32, 1155, 50.5) | (('leaves', 0.7, 0.1, '1'), (0.32, 1155, 50.5))
+OK   | Tab1 | ['\\emph{leaves}', 'sim', '0,50', '0,05'] (0.33, 1193, 45.7) | (('leaves', 0.5, 0.05, '1'), (0.33, 1193, 45.7))
+OK   | Tab4 | jifc01 (88063.0, 92780.0, 91476.0, 5.36, 3.88, 1.1, 27.0, 27.6) | (88063, 92780, 91476, 5.36, 3.88, 1.1, 27.0, 27.6)
+OK   | Tab4 | jifc02 (142252.0, 150497.0, 149178.0, 5.8, 4.87, 1.3, 14.6, 16.0) | (142252, 150497, 149178, 5.8, 4.87, 1.3, 14.6, 16.0)
+OK   | Tab4 | jifc03 (193112.0, 208043.0, 206060.0, 7.73, 6.7, 1.1, 12.1, 13.3) | (193112, 208043, 206060, 7.73, 6.7, 1.1, 12.1, 13.3)
+OK   | Tab4 | jifc04 (229117.0, 252886.0, 249859.0, 10.37, 9.05, 1.5, 11.5, 12.7) | (229117, 252886, 249859, 10.37, 9.05, 1.5, 11.5, 12.7)
+OK   | Tab4 | jifc05 (64342.0, 70556.0, 69147.0, 9.66, 7.47, 2.8, 20.4, 22.7) | (64342, 70556, 69147, 9.66, 7.47, 2.8, 20.4, 22.7)
+OK   | Tab4 | jifc06 (104538.0, 112733.0, 111511.0, 7.84, 6.67, 1.8, 13.5, 14.9) | (104538, 112733, 111511, 7.84, 6.67, 1.8, 13.5, 14.9)
+OK   | Tab4 | jifc07 (125047.0, 138744.0, 136759.0, 10.95, 9.37, 1.3, 13.2, 14.5) | (125047, 138744, 136759, 10.95, 9.37, 1.3, 13.2, 14.5)
+OK   | Tab4 | jifc08 (151928.0, 167641.0, 165868.0, 10.34, 9.18, 1.7, 9.9, 11.3) | (151928, 167641, 165868, 10.34, 9.18, 1.7, 9.9, 11.3)
+OK   | Tab4 | jifc09 (45452.0, 46782.0, 46655.0, 2.93, 2.65, 1.1, 8.8, 9.6) | (45452, 46782, 46655, 2.93, 2.65, 1.1, 8.8, 9.6)
+OK   | Tab4 | jifc10 (59544.0, 61145.0, 60848.0, 2.69, 2.19, 0.9, 17.9, 18.5) | (59544, 61145, 60848, 2.69, 2.19, 0.9, 17.9, 18.5)
+OK   | Tab4 | jifc11 (78310.0, 82417.0, 81856.0, 5.24, 4.53, 1.3, 13.0, 13.7) | (78310, 82417, 81856, 5.24, 4.53, 1.3, 13.0, 13.7)
+OK   | Tab4 | jifc12 (90756.0, 95241.0, 94718.0, 4.94, 4.37, 1.5, 10.6, 11.7) | (90756, 95241, 94718, 4.94, 4.37, 1.5, 10.6, 11.7)
+
+0 DIFF
+# exit 0

@@ -1,0 +1,5 @@
+2026-12-12T11:37:45+0000
+Linux-6.18.60-x86_64-with-glibc2.42 
+python 3.13.17
+plan final parallel 5 max_time 1200.0 mni 20000
+argv experiments/run_heuristic.py 2026-12-12-final-t1200 final --configs 0.7:0.05:budget:1 --max-time 1200 --mni 20000 --parallel 5

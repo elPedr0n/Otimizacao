@@ -1,0 +1,54 @@
+(eval):3: no such file or directory: .venv/bin/pip
+# experiments/root_bound.py --parallel 6 | highspy  | commit ba5a1f9 | 2026-12-13 12:01
+jifc01 bigm=n     cuts=False lp=92779.6 Optimal 0.2s
+jifc01 bigm=tight cuts=False lp=92728.4 Optimal 0.2s
+jifc01 bigm=n     cuts=True  lp=91504.1 Optimal 0.2s
+jifc01 bigm=tight cuts=True  lp=91476.3 Optimal 0.2s
+jifc02 bigm=n     cuts=False lp=150497.1 Optimal 1.0s
+jifc02 bigm=tight cuts=False lp=150389.7 Optimal 0.9s
+jifc02 bigm=n     cuts=True  lp=149296.4 Optimal 1.1s
+jifc02 bigm=tight cuts=True  lp=149178.2 Optimal 0.9s
+jifc03 bigm=n     cuts=False lp=208043.4 Optimal 2.0s
+jifc03 bigm=tight cuts=False lp=207872.5 Optimal 2.0s
+jifc03 bigm=n     cuts=True  lp=206239.3 Optimal 2.3s
+jifc03 bigm=tight cuts=True  lp=206059.9 Optimal 2.5s
+jifc04 bigm=n     cuts=False lp=252886.5 Optimal 6.0s
+jifc04 bigm=tight cuts=False lp=252532.7 Optimal 5.5s
+jifc04 bigm=n     cuts=True  lp=250158.4 Optimal 5.8s
+jifc04 bigm=tight cuts=True  lp=249858.8 Optimal 5.9s
+jifc05 bigm=n     cuts=False lp=70555.8 Optimal 0.3s
+jifc05 bigm=tight cuts=False lp=70379.0 Optimal 0.3s
+jifc05 bigm=n     cuts=True  lp=69290.3 Optimal 0.3s
+jifc05 bigm=tight cuts=True  lp=69146.8 Optimal 0.3s
+jifc06 bigm=n     cuts=False lp=112733.2 Optimal 2.4s
+jifc06 bigm=tight cuts=False lp=112588.7 Optimal 2.3s
+jifc06 bigm=n     cuts=True  lp=111629.4 Optimal 1.9s
+jifc06 bigm=tight cuts=True  lp=111510.7 Optimal 2.0s
+jifc07 bigm=n     cuts=False lp=138744.4 Optimal 6.8s
+jifc07 bigm=tight cuts=False lp=138561.5 Optimal 7.7s
+jifc07 bigm=n     cuts=True  lp=136929.8 Optimal 6.0s
+jifc07 bigm=tight cuts=True  lp=136758.6 Optimal 7.1s
+jifc08 bigm=n     cuts=False lp=167641.2 Optimal 24.0s
+jifc08 bigm=tight cuts=False lp=167379.8 Optimal 24.2s
+jifc08 bigm=n     cuts=True  lp=166087.8 Optimal 14.5s
+jifc08 bigm=tight cuts=True  lp=165868.4 Optimal 17.0s
+jifc09 bigm=n     cuts=False lp=46782.3 Optimal 0.3s
+jifc09 bigm=tight cuts=False lp=46767.6 Optimal 0.3s
+jifc09 bigm=n     cuts=True  lp=46664.9 Optimal 0.3s
+jifc09 bigm=tight cuts=True  lp=46655.2 Optimal 0.2s
+jifc10 bigm=n     cuts=False lp=61145.0 Optimal 1.2s
+jifc10 bigm=tight cuts=False lp=61129.8 Optimal 1.7s
+jifc10 bigm=n     cuts=True  lp=60859.0 Optimal 1.5s
+jifc10 bigm=tight cuts=True  lp=60848.2 Optimal 1.2s
+jifc11 bigm=n     cuts=False lp=82416.6 Optimal 7.2s
+jifc11 bigm=tight cuts=False lp=82364.3 Optimal 7.4s
+jifc11 bigm=n     cuts=True  lp=81881.9 Optimal 5.2s
+jifc11 bigm=tight cuts=True  lp=81856.0 Optimal 6.4s
+jifc12 bigm=n     cuts=False lp=95241.3 Optimal 22.2s
+jifc12 bigm=tight cuts=False lp=95174.4 Optimal 14.8s
+jifc12 bigm=n     cuts=True  lp=94766.7 Optimal 14.1s
+jifc12 bigm=tight cuts=True  lp=94718.2 Optimal 11.0s
+wrote /Users/rayanraddatz/graduation/estudos/otimizacao/results/analysis/root-bound.csv
+# exit 0
+# max |lp_bound diff| vs committed root-bound.csv:
+48 48 0.0

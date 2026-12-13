@@ -1,0 +1,5 @@
+# experiments/validate_ilp.py 300 | seed 125 | commit ba5a1f9 | 2026-12-13 12:00
+# python 3.13.13 highspy ?
+300 instances, 0 mismatches
+.venv/bin/python experiments/validate_ilp.py 300  44.59s user 11.37s system 98% cpu 56.774 total
+# exit 0

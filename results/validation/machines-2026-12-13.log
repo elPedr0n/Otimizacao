@@ -1,0 +1,14 @@
+# hardware of the machines used (retrieved 2026-12-13 12:22)
+## local Mac (calibration, variants)
+Apple M4
+physical cpus 10 memsize 17179869184
+## adapa (solver, final runs)
+CPU(s):                                  16
+Model name:                              AMD Ryzen AI 7 350 w/ Radeon 860M
+Thread(s) per core:                      2
+Core(s) per socket:                      8
+Socket(s):                               1
+CPU(s) scaling MHz:                      67%
+               total        used        free      shared  buff/cache   available
+Mem:              61           9          50           0           2          52
+## Pedro notebook: no access; i5-12450H from machine.txt, 15 GB from ANALISE_SOLVER.md (Pedro)

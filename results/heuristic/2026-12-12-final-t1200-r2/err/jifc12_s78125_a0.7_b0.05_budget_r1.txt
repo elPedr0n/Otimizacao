@@ -1,0 +1,1 @@
+SI 86477 SF 90047 water 77381/77388 size 229 iterations 5214 time 1200.13 time_best 1128.02 seed 78125 alpha 0.7 beta 0.05 destroy budget refill 1
