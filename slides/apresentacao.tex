@@ -305,7 +305,7 @@
   \centerline{\small o pior par de (3) é o dos dois maiores: \ (3) $\iff \sum_i a_i x_i + v_{(1)} + v_{(2)} \le H$}
 
   \vspace{1mm}
-  \textbf{Compacta $\Rightarrow$ (3):} \ $\mu_i \ge \max(0,\, v_i - \lambda)$; nos índices de $v_{(1)}, v_{(2)}$ e $\mu_i \ge 0$ nos demais:
+  \textbf{Compacta $\Rightarrow$ (3):} \ $\mu_i \ge \max(0,\, v_i - \lambda)$, logo nos índices de $v_{(1)}, v_{(2)}$ e $\mu_i \ge 0$ nos demais:
   \vspace{-2mm}
   \[ v_{(1)} + v_{(2)} = 2\lambda + (v_{(1)} - \lambda) + (v_{(2)} - \lambda) \;\le\; 2\lambda + \textstyle\sum_i \mu_i \;\le\; H - \sum_i a_i x_i \]
   \textbf{(3) $\Rightarrow$ compacta:} \ $\lambda = v_{(2)} \ge 0$, \ $\mu_i = \max(0,\, v_i - v_{(2)})$ (só $v_{(1)}$ passa de $v_{(2)}$):
@@ -317,7 +317,7 @@
     \min\Bigl\{ 2\lambda + \sum_i \mu_i : \mu_i \ge v_i - \lambda,\ \lambda, \mu \ge 0 \Bigr\}
     = \max\Bigl\{ \sum_i v_i t_i : \sum_i t_i \le 2,\ 0 \le t \le 1 \Bigr\}
   \]
-  \centerline{\small vértices da direita: $t \in \{0,1\}^n$ com no máximo dois 1s; \ como $v \ge 0$, o máximo é o pior par $T$ de (3)}
+  \centerline{\small vértices da direita: $t \in \{0,1\}^n$ com no máximo dois 1s. \ Como $v \ge 0$, o máximo é o pior par $T$ de (3)}
 
   \vspace{1mm}
   \centerline{\footnotesize\color{cinza}validado: compacta = literal = força bruta em 300 instâncias aleatórias com $n \le 11$}
@@ -366,7 +366,7 @@
     \begin{column}{0.50\textwidth}
       \small
       \textbf{Relaxação na raiz}: a distância à melhor solução cai, em média,
-      1,5\% ($K - 1$), 14,4\% (corte) e 15,5\% (ambos); até 27,6\% na jifc01,
+      1,5\% ($K - 1$), 14,4\% (corte) e 15,5\% (ambos), até 27,6\% na jifc01,
       mas ainda fica 9\% acima nas 04, 07 e 08
 
       \vspace{2mm}
